@@ -1,0 +1,584 @@
+{
+  "version": "2026.12-mvp",
+  "emergency_numbers": [
+    { "region": "India, EU", "number": "112" },
+    { "region": "UK", "number": "999" },
+    { "region": "US, Canada", "number": "911" }
+  ],
+  "associated_symptoms": {
+    "severe": "Severe or worst-ever pain",
+    "breathless": "Short of breath",
+    "sweating": "Sweating or clammy",
+    "nausea": "Nausea or vomiting",
+    "lightheaded": "Light-headed or faint",
+    "palpitations": "Racing or skipping heartbeat",
+    "cough": "Cough",
+    "fever": "Fever or chills",
+    "blood": "Blood in cough, vomit, stool or urine",
+    "jaundice": "Yellow skin or eyes",
+    "urinary": "Burning or frequent urination",
+    "weakness": "Weakness in an arm or hand",
+    "clumsy_gait": "Clumsy hands or unsteady walking",
+    "bladder_bowel": "Loss of bladder or bowel control",
+    "severe_headache": "Severe headache",
+    "rash": "Rash or blisters",
+    "injury": "Recent fall or injury",
+    "after_eating": "Linked to meals",
+    "worse_breathing": "Worse on a deep breath",
+    "worse_movement": "Worse with movement or pressing",
+    "weight_loss": "Unplanned weight loss"
+  },
+  "sources": {
+    "nhs_chest": { "title": "NHS: Chest pain", "url": "https://www.nhs.uk/symptoms/chest-pain/" },
+    "nhs_heart_attack": { "title": "NHS: Heart attack symptoms", "url": "https://www.nhs.uk/conditions/heart-attack/symptoms/" },
+    "nidirect_chest": { "title": "nidirect: Chest pain", "url": "https://www.nidirect.gov.uk/conditions/chest-pain" },
+    "nhs_stomach": { "title": "NHS: Stomach ache", "url": "https://www.nhs.uk/symptoms/stomach-ache/" },
+    "nhs_jaundice": { "title": "NHS: Jaundice", "url": "https://www.nhs.uk/conditions/jaundice/" },
+    "nidirect_gallstones": { "title": "nidirect: Gallstones", "url": "https://www.nidirect.gov.uk/conditions/gallstones" },
+    "nhs_kidney_infection": { "title": "NHS: Kidney infection", "url": "https://www.nhs.uk/conditions/kidney-infection/" },
+    "nhs_shingles": { "title": "NHS: Shingles", "url": "https://www.nhs.uk/conditions/shingles/" },
+    "nhs_stroke": { "title": "NHS: Symptoms of a stroke", "url": "https://www.nhs.uk/actfast/" },
+    "nhs_meningitis": { "title": "NHS: Meningitis", "url": "https://www.nhs.uk/conditions/meningitis/" },
+    "bjgp_neck": { "title": "BJGP: Cervical radiculopathy and myelopathy", "url": "https://bjgp.org/content/68/666/44" },
+    "aafp_neck": { "title": "AAFP: Neck pain evaluation", "url": "https://www.aafp.org/pubs/afp/issues/2020/0801/p150.html" },
+    "lothian_neck": { "title": "NHS Lothian: Cervical spine red flags", "url": "https://apps.nhslothian.scot/refhelp/?p=27899" }
+  },
+  "regions": [
+    {
+      "id": "chest_skin",
+      "name": "Chest Skin (left)",
+      "subtitle": "T4–T6 dermatome band",
+      "depth_layer": "skin",
+      "anchor": [0.108, 1.2, 0.09],
+      "view": "left",
+      "innervated_by": ["Lateral cutaneous branches T4–T6", "Intercostal nerves T4–T6"],
+      "pathways": [
+        { "id": "band_front", "zone": "Front of the chest band", "via": "Intercostal nerve T5", "points": [[0.108, 1.2, 0.09], [0.075, 1.185, 0.112], [0.035, 1.18, 0.12], [0.006, 1.18, 0.12]] },
+        { "id": "band_back", "zone": "Beside the spine", "via": "Dorsal ramus T5", "points": [[0.108, 1.2, 0.09], [0.158, 1.21, 0.02], [0.14, 1.23, -0.07], [0.07, 1.25, -0.112], [0.015, 1.26, -0.115]] }
+      ],
+      "associated": ["rash", "severe", "breathless", "sweating", "nausea", "lightheaded", "fever", "worse_movement", "injury"],
+      "referral": { "baseline": "routine", "first_contact": "Primary care doctor or pharmacist", "specialties": ["Dermatology", "Pain medicine"] },
+      "questions": [
+        "Does the pattern follow a single skin nerve, and what could cause that?",
+        "Could this be coming from deeper than the skin?",
+        "What changes in the skin should bring me back sooner?"
+      ],
+      "differentials": [
+        { "id": "shingles", "name": "Shingles", "system": "Skin & nerve", "summary": "Reactivated chickenpox virus along one skin nerve, usually on one side.", "features": { "sensations": ["sharp", "numbness"], "associated": ["rash", "fever"], "onset": [], "duration": ["days"], "key": ["rash", "numbness"] } },
+        { "id": "skin_strain", "name": "Skin or surface irritation", "system": "Skin & nerve", "summary": "Contact irritation, friction or a minor surface injury.", "features": { "sensations": ["sharp"], "associated": ["injury", "rash"], "onset": [], "duration": ["hours", "days"], "key": ["injury"] } },
+        { "id": "intercostal_neuralgia", "name": "Intercostal nerve pain", "system": "Musculoskeletal", "summary": "Irritation of a nerve running between two ribs.", "features": { "sensations": ["sharp", "radiating", "numbness"], "associated": ["worse_movement"], "onset": [], "duration": ["weeks", "months"], "key": ["radiating", "worse_movement"] } },
+        { "id": "acs", "name": "Heart-related pain felt at the surface", "system": "Cardiovascular", "serious": true, "summary": "Reduced blood flow to the heart can be felt across the chest wall.", "features": { "sensations": ["tightness", "radiating"], "associated": ["sweating", "breathless", "nausea", "lightheaded"], "onset": ["sudden"], "duration": ["minutes", "hours"], "key": ["tightness", "sweating"] } }
+      ]
+    },
+    {
+      "id": "chest_wall",
+      "name": "Chest Wall",
+      "subtitle": "Sternum, ribs and pectorals",
+      "depth_layer": "msk",
+      "anchor": [0.0, 1.3, 0.112],
+      "view": "anterior",
+      "innervated_by": ["Intercostal nerves T1–T6", "Medial and lateral pectoral nerves C5–T1"],
+      "pathways": [
+        { "id": "left_arm", "zone": "Left shoulder and inner arm", "via": "Shared T1–T5 segments", "points": [[0.0, 1.3, 0.112], [0.08, 1.37, 0.085], [0.185, 1.395, 0.04], [0.226, 1.25, 0.03], [0.25, 1.1, 0.025], [0.292, 0.9, 0.045]] },
+        { "id": "jaw", "zone": "Neck and jaw", "via": "Upper thoracic and cervical overlap", "points": [[0.0, 1.3, 0.112], [0.03, 1.4, 0.07], [0.045, 1.48, 0.04], [0.045, 1.555, 0.06]] },
+        { "id": "rib_wrap", "zone": "Around the ribs to the back", "via": "Intercostal nerve T4", "points": [[0.0, 1.3, 0.112], [-0.09, 1.29, 0.1], [-0.158, 1.3, 0.01], [-0.12, 1.32, -0.085], [-0.02, 1.34, -0.115]] }
+      ],
+      "associated": ["severe", "breathless", "sweating", "nausea", "lightheaded", "palpitations", "worse_movement", "worse_breathing", "injury", "fever", "blood"],
+      "referral": { "baseline": "soon", "first_contact": "Primary care doctor", "specialties": ["Cardiology", "Musculoskeletal medicine"] },
+      "questions": [
+        "Has a heart or lung cause been excluded, and how?",
+        "Do I need an ECG or a blood test?",
+        "Which changes mean I should call emergency services?"
+      ],
+      "differentials": [
+        { "id": "acs", "name": "Heart attack or angina", "system": "Cardiovascular", "serious": true, "summary": "Reduced blood flow to the heart muscle.", "features": { "sensations": ["tightness", "radiating", "dull"], "associated": ["sweating", "breathless", "nausea", "lightheaded"], "onset": ["sudden"], "duration": ["minutes", "hours"], "key": ["tightness", "radiating", "sweating"] } },
+        { "id": "costochondritis", "name": "Costochondritis", "system": "Musculoskeletal", "summary": "Inflamed cartilage where the ribs meet the breastbone.", "features": { "sensations": ["sharp"], "associated": ["worse_movement", "worse_breathing"], "onset": ["gradual"], "duration": ["days", "weeks"], "key": ["sharp", "worse_movement"] } },
+        { "id": "muscle_strain", "name": "Chest muscle strain or rib injury", "system": "Musculoskeletal", "summary": "Overuse, heavy lifting or a knock to the ribs.", "features": { "sensations": ["sharp", "dull"], "associated": ["worse_movement", "injury"], "onset": [], "duration": ["days"], "key": ["worse_movement", "injury"] } },
+        { "id": "reflux", "name": "Acid reflux", "system": "Digestive", "summary": "Stomach acid irritating the food pipe behind the breastbone.", "features": { "sensations": ["dull", "tightness"], "associated": ["nausea"], "onset": ["gradual"], "duration": ["weeks", "months"], "key": ["dull", "gradual"] } }
+      ]
+    },
+    {
+      "id": "heart",
+      "name": "Heart",
+      "subtitle": "Mediastinum, left of midline",
+      "depth_layer": "visceral",
+      "anchor": [0.026, 1.262, 0.04],
+      "view": "anterior",
+      "innervated_by": ["Cardiac sympathetic afferents T1–T5", "Vagus nerve (CN X)"],
+      "pathways": [
+        { "id": "left_arm", "zone": "Left shoulder and inner arm", "via": "T1–T5 segments, medial brachial cutaneous nerve", "points": [[0.026, 1.262, 0.04], [0.08, 1.36, 0.06], [0.185, 1.395, 0.035], [0.226, 1.25, 0.03], [0.25, 1.1, 0.025], [0.292, 0.9, 0.045]] },
+        { "id": "jaw", "zone": "Neck and jaw", "via": "Vagal and upper cervical overlap", "points": [[0.026, 1.262, 0.04], [0.036, 1.37, 0.045], [0.045, 1.47, 0.035], [0.045, 1.555, 0.06]] },
+        { "id": "upper_back", "zone": "Between the shoulder blades", "via": "Dorsal rami T1–T5", "points": [[0.026, 1.262, 0.04], [0.05, 1.3, -0.03], [0.045, 1.33, -0.09], [0.03, 1.33, -0.12]] }
+      ],
+      "associated": ["severe", "breathless", "sweating", "nausea", "lightheaded", "palpitations", "worse_breathing", "worse_movement", "fever"],
+      "referral": { "baseline": "soon", "first_contact": "Primary care doctor", "specialties": ["Cardiology"] },
+      "questions": [
+        "Do I need an ECG, a troponin test or a stress test?",
+        "Do my risk factors change how worried I should be?",
+        "Which changes mean I should call emergency services?"
+      ],
+      "differentials": [
+        { "id": "acs", "name": "Heart attack", "system": "Cardiovascular", "serious": true, "summary": "A blocked artery starving heart muscle of oxygen.", "features": { "sensations": ["tightness", "radiating", "dull"], "associated": ["sweating", "breathless", "nausea", "lightheaded"], "onset": ["sudden"], "duration": ["minutes", "hours"], "key": ["tightness", "radiating", "sweating"] } },
+        { "id": "angina", "name": "Angina", "system": "Cardiovascular", "serious": true, "summary": "Narrowed arteries causing pain with effort that settles with rest.", "features": { "sensations": ["tightness", "radiating", "dull"], "associated": ["breathless"], "onset": [], "duration": ["minutes", "weeks", "months"], "key": ["tightness", "breathless"] } },
+        { "id": "pericarditis", "name": "Pericarditis", "system": "Cardiovascular", "serious": true, "summary": "Inflammation of the sac around the heart.", "features": { "sensations": ["sharp", "radiating"], "associated": ["worse_breathing", "fever"], "onset": ["sudden"], "duration": ["hours", "days"], "key": ["sharp", "worse_breathing"] } },
+        { "id": "arrhythmia", "name": "Heart rhythm disturbance", "system": "Cardiovascular", "serious": true, "summary": "A heartbeat that is too fast, too slow or irregular.", "features": { "sensations": ["tightness"], "associated": ["palpitations", "lightheaded", "breathless"], "onset": ["sudden"], "duration": ["minutes"], "key": ["palpitations"] } },
+        { "id": "reflux", "name": "Acid reflux", "system": "Digestive", "summary": "Can closely mimic heart pain, so a heart cause is checked first.", "features": { "sensations": ["dull", "tightness"], "associated": ["nausea"], "onset": ["gradual"], "duration": ["weeks", "months"], "key": ["dull", "gradual"] } },
+        { "id": "panic", "name": "Panic attack", "system": "Other", "summary": "Considered only after heart and lung causes are excluded.", "features": { "sensations": ["tightness", "sharp"], "associated": ["palpitations", "sweating", "lightheaded", "breathless"], "onset": ["sudden"], "duration": ["minutes"], "key": ["palpitations", "minutes"] } }
+      ]
+    },
+    {
+      "id": "lungs",
+      "name": "Lungs",
+      "subtitle": "Lungs and pleura",
+      "depth_layer": "visceral",
+      "anchor": [-0.085, 1.29, 0.045],
+      "view": "anterior",
+      "innervated_by": ["Pulmonary plexus (vagus, T2–T5)", "Parietal pleura: intercostal nerves", "Diaphragmatic pleura: phrenic nerve C3–C5"],
+      "pathways": [
+        { "id": "shoulder_tip", "zone": "Shoulder tip, same side", "via": "Phrenic nerve C3–C5", "points": [[-0.085, 1.29, 0.045], [-0.045, 1.39, 0.02], [-0.045, 1.46, 0.0], [-0.11, 1.445, 0.0], [-0.18, 1.42, 0.0]] },
+        { "id": "chest_side", "zone": "Side of the chest", "via": "Intercostal nerves", "points": [[-0.085, 1.29, 0.045], [-0.13, 1.25, 0.05], [-0.155, 1.19, 0.03]] }
+      ],
+      "associated": ["severe", "breathless", "cough", "blood", "worse_breathing", "fever", "sweating", "lightheaded", "palpitations", "injury", "weight_loss"],
+      "referral": { "baseline": "soon", "first_contact": "Primary care doctor", "specialties": ["Respiratory medicine"] },
+      "questions": [
+        "Do I need a chest X-ray or an oxygen level check?",
+        "Could this be a clot, an infection or the lining of the lung?",
+        "Which changes in my breathing mean I should call emergency services?"
+      ],
+      "differentials": [
+        { "id": "pe", "name": "Pulmonary embolism", "system": "Cardiovascular", "serious": true, "summary": "A blood clot lodged in a lung artery.", "features": { "sensations": ["sharp"], "associated": ["breathless", "worse_breathing", "blood", "palpitations", "lightheaded"], "onset": ["sudden"], "duration": ["minutes", "hours", "days"], "key": ["breathless", "sudden"] } },
+        { "id": "pneumothorax", "name": "Collapsed lung (pneumothorax)", "system": "Respiratory", "serious": true, "summary": "Air leaking into the space around the lung.", "features": { "sensations": ["sharp", "tightness"], "associated": ["breathless", "injury", "worse_breathing"], "onset": ["sudden"], "duration": ["minutes", "hours"], "key": ["sharp", "breathless", "sudden"] } },
+        { "id": "pneumonia", "name": "Chest infection or pneumonia", "system": "Respiratory", "serious": true, "summary": "Infection of the airways or lung tissue.", "features": { "sensations": ["sharp", "dull"], "associated": ["cough", "fever", "breathless", "worse_breathing"], "onset": ["gradual"], "duration": ["days", "weeks"], "key": ["cough", "fever"] } },
+        { "id": "pleurisy", "name": "Pleurisy", "system": "Respiratory", "summary": "Inflamed lining of the lung that catches on each breath.", "features": { "sensations": ["sharp", "radiating"], "associated": ["worse_breathing", "cough"], "onset": [], "duration": ["days"], "key": ["sharp", "worse_breathing"] } },
+        { "id": "asthma", "name": "Asthma or airway spasm", "system": "Respiratory", "summary": "Narrowed airways that make the chest feel tight.", "features": { "sensations": ["tightness"], "associated": ["breathless", "cough"], "onset": [], "duration": ["hours", "months"], "key": ["tightness", "cough"] } }
+      ]
+    },
+    {
+      "id": "liver",
+      "name": "Liver & Gallbladder",
+      "subtitle": "Right upper quadrant",
+      "depth_layer": "visceral",
+      "anchor": [-0.07, 1.14, 0.06],
+      "view": "anterior",
+      "innervated_by": ["Celiac plexus, greater splanchnic T7–T9", "Capsule and diaphragm: right phrenic nerve C3–C5"],
+      "pathways": [
+        { "id": "ruq", "zone": "Right upper quadrant", "via": "T7–T9 body wall", "points": [[-0.07, 1.14, 0.06], [-0.095, 1.11, 0.09], [-0.085, 1.07, 0.098]] },
+        { "id": "right_shoulder", "zone": "Right shoulder tip", "via": "Phrenic nerve C3–C5", "points": [[-0.07, 1.14, 0.06], [-0.045, 1.26, 0.03], [-0.04, 1.39, 0.01], [-0.045, 1.46, 0.0], [-0.11, 1.445, 0.0], [-0.18, 1.42, 0.0]] },
+        { "id": "right_scapula", "zone": "Below the right shoulder blade", "via": "Dorsal rami T7–T9", "points": [[-0.07, 1.14, 0.06], [-0.12, 1.16, -0.02], [-0.11, 1.22, -0.09], [-0.09, 1.26, -0.115]] }
+      ],
+      "associated": ["severe", "jaundice", "fever", "nausea", "after_eating", "sweating", "breathless", "lightheaded", "worse_breathing", "weight_loss"],
+      "referral": { "baseline": "routine", "first_contact": "Primary care doctor", "specialties": ["Gastroenterology", "General surgery"] },
+      "questions": [
+        "Do I need an ultrasound or liver blood tests?",
+        "Could my gallbladder cause pain in my shoulder?",
+        "Are any of my medicines or drinks affecting my liver?"
+      ],
+      "differentials": [
+        { "id": "biliary_colic", "name": "Gallstone pain (biliary colic)", "system": "Digestive", "summary": "A stone briefly blocking the outlet of the gallbladder.", "features": { "sensations": ["sharp", "dull", "radiating"], "associated": ["after_eating", "nausea"], "onset": ["sudden"], "duration": ["hours"], "key": ["after_eating", "radiating"] } },
+        { "id": "cholecystitis", "name": "Inflamed gallbladder or bile duct", "system": "Digestive", "serious": true, "summary": "A blocked, inflamed or infected biliary system.", "features": { "sensations": ["sharp", "radiating"], "associated": ["fever", "jaundice", "nausea", "severe", "worse_breathing"], "onset": ["sudden"], "duration": ["hours", "days"], "key": ["fever", "severe"] } },
+        { "id": "hepatitis", "name": "Hepatitis or fatty liver", "system": "Digestive", "summary": "Liver inflammation stretching its outer capsule.", "features": { "sensations": ["dull"], "associated": ["jaundice", "nausea", "fever", "weight_loss"], "onset": ["gradual"], "duration": ["days", "weeks", "months"], "key": ["dull", "jaundice"] } },
+        { "id": "lower_lung", "name": "Right lower lung infection", "system": "Respiratory", "serious": true, "summary": "Can irritate the diaphragm and be felt below the ribs.", "features": { "sensations": ["sharp"], "associated": ["worse_breathing", "breathless", "fever"], "onset": [], "duration": ["days"], "key": ["breathless", "fever"] } },
+        { "id": "acs", "name": "Heart-related pain", "system": "Cardiovascular", "serious": true, "summary": "Heart pain is sometimes felt in the upper abdomen.", "features": { "sensations": ["tightness", "radiating"], "associated": ["sweating", "breathless", "lightheaded", "nausea"], "onset": ["sudden"], "duration": ["minutes", "hours"], "key": ["tightness", "sweating"] } }
+      ]
+    },
+    {
+      "id": "stomach",
+      "name": "Stomach",
+      "subtitle": "Epigastrium, left upper quadrant",
+      "depth_layer": "visceral",
+      "anchor": [0.05, 1.115, 0.06],
+      "view": "anterior",
+      "innervated_by": ["Celiac plexus, greater splanchnic T6–T9", "Vagus nerve (CN X)"],
+      "pathways": [
+        { "id": "epigastrium", "zone": "Upper middle abdomen", "via": "T6–T9 body wall", "points": [[0.05, 1.115, 0.06], [0.025, 1.135, 0.092], [0.0, 1.13, 0.1]] },
+        { "id": "mid_back", "zone": "Middle of the back", "via": "Dorsal rami T6–T9", "points": [[0.05, 1.115, 0.06], [0.085, 1.13, 0.0], [0.06, 1.15, -0.07], [0.015, 1.16, -0.105]] },
+        { "id": "retrosternal", "zone": "Behind the breastbone", "via": "Esophageal plexus", "points": [[0.05, 1.115, 0.06], [0.02, 1.18, 0.075], [0.0, 1.26, 0.1]] }
+      ],
+      "associated": ["severe", "nausea", "after_eating", "blood", "fever", "sweating", "breathless", "lightheaded", "jaundice", "weight_loss"],
+      "referral": { "baseline": "routine", "first_contact": "Primary care doctor or pharmacist", "specialties": ["Gastroenterology"] },
+      "questions": [
+        "Should I be tested for H. pylori or an ulcer?",
+        "Could painkillers or other medicines be causing this?",
+        "Which symptoms mean I should go to hospital?"
+      ],
+      "differentials": [
+        { "id": "gastritis", "name": "Indigestion or gastritis", "system": "Digestive", "summary": "An irritated stomach lining, often linked to meals or medicines.", "features": { "sensations": ["dull"], "associated": ["after_eating", "nausea"], "onset": ["gradual"], "duration": ["days", "weeks", "months"], "key": ["dull", "after_eating"] } },
+        { "id": "ulcer", "name": "Peptic ulcer", "system": "Digestive", "serious": true, "summary": "An open sore in the stomach or first part of the bowel.", "features": { "sensations": ["sharp", "dull", "radiating"], "associated": ["after_eating", "blood", "nausea", "weight_loss"], "onset": [], "duration": ["weeks", "months"], "key": ["after_eating", "weeks"] } },
+        { "id": "pancreatitis", "name": "Pancreatitis", "system": "Digestive", "serious": true, "summary": "An inflamed pancreas, often felt through to the back.", "features": { "sensations": ["dull", "sharp", "radiating"], "associated": ["severe", "nausea", "fever"], "onset": ["sudden"], "duration": ["hours", "days"], "key": ["severe", "radiating"] } },
+        { "id": "acs", "name": "Heart-related pain", "system": "Cardiovascular", "serious": true, "summary": "Heart pain can feel like indigestion.", "features": { "sensations": ["tightness", "radiating"], "associated": ["sweating", "breathless", "lightheaded", "nausea"], "onset": ["sudden"], "duration": ["minutes", "hours"], "key": ["tightness", "sweating"] } }
+      ]
+    },
+    {
+      "id": "kidneys",
+      "name": "Kidneys",
+      "subtitle": "Behind the abdomen, T12–L3",
+      "depth_layer": "visceral",
+      "anchor": [0.066, 1.045, -0.05],
+      "view": "posterior",
+      "innervated_by": ["Renal plexus T10–L1", "Least splanchnic nerve T12"],
+      "pathways": [
+        { "id": "flank_groin_left", "zone": "Left flank to groin", "via": "Ilioinguinal and genitofemoral nerves L1–L2", "points": [[0.066, 1.045, -0.05], [0.12, 1.01, -0.02], [0.115, 0.95, 0.05], [0.07, 0.885, 0.085]] },
+        { "id": "flank_groin_right", "zone": "Right flank to groin", "via": "Ilioinguinal and genitofemoral nerves L1–L2", "points": [[-0.066, 1.045, -0.05], [-0.12, 1.01, -0.02], [-0.115, 0.95, 0.05], [-0.07, 0.885, 0.085]] },
+        { "id": "low_back", "zone": "Lower back", "via": "Dorsal rami T10–L1", "points": [[0.066, 1.045, -0.05], [0.05, 1.01, -0.085], [0.02, 0.98, -0.1]] }
+      ],
+      "associated": ["severe", "fever", "blood", "urinary", "nausea", "lightheaded", "worse_movement", "injury"],
+      "referral": { "baseline": "routine", "first_contact": "Primary care doctor", "specialties": ["Urology", "Nephrology"] },
+      "questions": [
+        "Do I need a urine test, blood test or scan for a stone?",
+        "Could this be my back muscles and not my kidneys?",
+        "What should I do if I get a fever or stop passing urine?"
+      ],
+      "differentials": [
+        { "id": "stone", "name": "Kidney stone", "system": "Urinary", "serious": true, "summary": "A stone moving down the tube from kidney to bladder.", "features": { "sensations": ["sharp", "radiating"], "associated": ["severe", "blood", "nausea", "urinary"], "onset": ["sudden"], "duration": ["minutes", "hours"], "key": ["radiating", "blood"] } },
+        { "id": "infection", "name": "Kidney infection", "system": "Urinary", "serious": true, "summary": "A urinary infection that has reached the kidney.", "features": { "sensations": ["dull"], "associated": ["fever", "urinary", "nausea", "blood"], "onset": [], "duration": ["hours", "days"], "key": ["fever", "urinary"] } },
+        { "id": "back_strain", "name": "Lower back muscle strain", "system": "Musculoskeletal", "summary": "Overworked muscles lying directly behind the kidneys.", "features": { "sensations": ["dull", "tightness"], "associated": ["worse_movement", "injury"], "onset": [], "duration": ["days", "weeks"], "key": ["worse_movement"] } },
+        { "id": "aortic_aneurysm", "name": "Aortic aneurysm", "system": "Cardiovascular", "serious": true, "summary": "A swollen main artery. Rare, but leaking is life-threatening.", "features": { "sensations": ["sharp", "radiating"], "associated": ["severe", "lightheaded"], "onset": ["sudden"], "duration": ["minutes", "hours"], "key": ["severe", "sudden", "lightheaded"] } }
+      ]
+    },
+    {
+      "id": "left_shoulder",
+      "name": "Left Shoulder",
+      "subtitle": "Glenohumeral joint and brachial plexus",
+      "depth_layer": "neural",
+      "anchor": [0.17, 1.39, 0.02],
+      "view": "anterior",
+      "innervated_by": ["Brachial plexus C5–T1", "Suprascapular nerve C5–C6", "Axillary nerve C5–C6"],
+      "pathways": [
+        { "id": "lateral_arm", "zone": "Outer arm to thumb", "via": "C5–C6 roots, median and radial nerves", "points": [[0.012, 1.47, -0.03], [0.08, 1.43, 0.0], [0.17, 1.39, 0.02], [0.238, 1.25, 0.012], [0.272, 1.1, 0.012], [0.292, 0.95, 0.045], [0.3, 0.83, 0.06]] },
+        { "id": "medial_arm", "zone": "Inner forearm to little finger", "via": "C8–T1 roots, ulnar nerve", "points": [[0.012, 1.42, -0.04], [0.08, 1.4, 0.0], [0.165, 1.365, 0.01], [0.218, 1.24, -0.01], [0.248, 1.1, -0.03], [0.29, 0.93, -0.002], [0.312, 0.78, 0.012]] }
+      ],
+      "associated": ["worse_movement", "weakness", "injury", "breathless", "sweating", "nausea", "lightheaded", "fever", "severe"],
+      "referral": { "baseline": "routine", "first_contact": "Primary care doctor or physiotherapist", "specialties": ["Orthopedics", "Neurology"] },
+      "questions": [
+        "Is this coming from my shoulder, my neck or my heart?",
+        "Do I need a nerve test or a scan?",
+        "Which movements are safe while I wait for treatment?"
+      ],
+      "differentials": [
+        { "id": "rotator_cuff", "name": "Rotator cuff problem", "system": "Musculoskeletal", "summary": "Irritated or torn tendons that steady the shoulder.", "features": { "sensations": ["dull", "sharp"], "associated": ["worse_movement", "injury", "weakness"], "onset": [], "duration": ["weeks", "months"], "key": ["worse_movement"] } },
+        { "id": "plexopathy", "name": "Brachial plexus irritation", "system": "Nerve", "summary": "Stretched, compressed or inflamed nerves between neck and arm.", "features": { "sensations": ["numbness", "radiating", "sharp"], "associated": ["weakness", "injury"], "onset": [], "duration": ["days", "weeks"], "key": ["numbness", "weakness"] } },
+        { "id": "radiculopathy", "name": "Pinched nerve in the neck", "system": "Nerve", "summary": "A nerve root pressed on in the neck and felt in the arm.", "features": { "sensations": ["radiating", "numbness", "sharp"], "associated": ["weakness"], "onset": [], "duration": ["days", "weeks", "months"], "key": ["radiating", "numbness"] } },
+        { "id": "acs", "name": "Heart pain referred to the shoulder", "system": "Cardiovascular", "serious": true, "summary": "Heart pain can be felt in the left arm, sometimes without chest pain.", "features": { "sensations": ["tightness", "radiating", "dull"], "associated": ["breathless", "sweating", "nausea", "lightheaded"], "onset": ["sudden"], "duration": ["minutes", "hours"], "key": ["tightness", "breathless", "sweating"] } }
+      ]
+    },
+    {
+      "id": "cervical_spine",
+      "name": "Cervical Spine",
+      "subtitle": "C1–C7 and nerve roots",
+      "depth_layer": "neural",
+      "anchor": [0.0, 1.475, -0.055],
+      "view": "posterior",
+      "innervated_by": ["Cervical nerve roots C1–C8", "Dorsal rami, medial branches"],
+      "pathways": [
+        { "id": "left_arm", "zone": "Left arm and hand", "via": "C6–C7 nerve roots", "points": [[0.0, 1.475, -0.055], [0.07, 1.435, -0.025], [0.17, 1.4, -0.01], [0.235, 1.25, -0.02], [0.262, 1.08, -0.02], [0.3, 0.86, 0.02]] },
+        { "id": "right_arm", "zone": "Right arm and hand", "via": "C6–C7 nerve roots", "points": [[0.0, 1.475, -0.055], [-0.07, 1.435, -0.025], [-0.17, 1.4, -0.01], [-0.235, 1.25, -0.02], [-0.262, 1.08, -0.02], [-0.3, 0.86, 0.02]] },
+        { "id": "occiput", "zone": "Base of the skull", "via": "Greater occipital nerve C2", "points": [[0.0, 1.475, -0.055], [0.02, 1.53, -0.065], [0.03, 1.6, -0.085]] },
+        { "id": "scapula", "zone": "Between the shoulder blades", "via": "Dorsal scapular nerve C5", "points": [[0.0, 1.475, -0.055], [0.03, 1.42, -0.09], [0.045, 1.33, -0.118]] }
+      ],
+      "associated": ["weakness", "clumsy_gait", "bladder_bowel", "injury", "fever", "severe_headache", "worse_movement", "sweating", "breathless", "weight_loss"],
+      "referral": { "baseline": "routine", "first_contact": "Primary care doctor or physiotherapist", "specialties": ["Spine surgery", "Neurology"] },
+      "questions": [
+        "Is a nerve or the spinal cord being pressed on?",
+        "Do I need an MRI now, or can we wait?",
+        "Which exercises help, and which should I avoid?"
+      ],
+      "differentials": [
+        { "id": "neck_strain", "name": "Neck muscle strain", "system": "Musculoskeletal", "summary": "Posture, sleep position or sudden loading of the neck.", "features": { "sensations": ["dull", "tightness"], "associated": ["worse_movement"], "onset": [], "duration": ["days", "weeks"], "key": ["worse_movement"] } },
+        { "id": "radiculopathy", "name": "Cervical radiculopathy", "system": "Nerve", "summary": "A pinched nerve root, usually from a disc or bony wear.", "features": { "sensations": ["radiating", "numbness", "sharp"], "associated": ["weakness"], "onset": [], "duration": ["days", "weeks", "months"], "key": ["radiating", "numbness"] } },
+        { "id": "myelopathy", "name": "Spinal cord compression (myelopathy)", "system": "Nerve", "serious": true, "summary": "Pressure on the cord itself. Often slow and easy to miss.", "features": { "sensations": ["numbness", "dull"], "associated": ["clumsy_gait", "weakness", "bladder_bowel"], "onset": ["gradual"], "duration": ["weeks", "months"], "key": ["clumsy_gait", "numbness"] } },
+        { "id": "meningitis", "name": "Meningitis", "system": "Infection", "serious": true, "summary": "Infection of the lining around the brain and cord.", "features": { "sensations": ["tightness"], "associated": ["fever", "severe_headache"], "onset": ["sudden"], "duration": ["hours", "days"], "key": ["fever", "severe_headache"] } },
+        { "id": "acs", "name": "Heart pain referred to the neck", "system": "Cardiovascular", "serious": true, "summary": "Heart pain can be felt in the neck or jaw.", "features": { "sensations": ["tightness", "radiating"], "associated": ["sweating", "breathless"], "onset": ["sudden"], "duration": ["minutes", "hours"], "key": ["tightness", "sweating"] } }
+      ]
+    }
+  ],
+  "red_flags": [
+    {
+      "id": "chest_tight_radiating",
+      "level": "emergency",
+      "title": "Chest tightness that spreads",
+      "guidance": "Tight or squeezing chest pain that spreads to the arm, neck, jaw or back can be a heart attack.",
+      "question": "Did I have a heart attack, and which tests show that?",
+      "source": "nhs_chest",
+      "when": { "regions": ["chest_skin", "chest_wall", "heart", "lungs"], "all_sensations": ["tightness", "radiating"] }
+    },
+    {
+      "id": "chest_with_systemic",
+      "level": "emergency",
+      "title": "Chest symptoms with breathlessness, sweating, sickness or faintness",
+      "guidance": "These together can mean a heart attack or a clot in the lung.",
+      "question": "Have a heart attack and a lung clot both been excluded?",
+      "source": "nhs_chest",
+      "when": { "regions": ["chest_skin", "chest_wall", "heart", "lungs"], "any_associated": ["breathless", "sweating", "nausea", "lightheaded"] }
+    },
+    {
+      "id": "chest_sudden",
+      "level": "emergency",
+      "title": "Sudden tight, spreading or severe chest pain",
+      "guidance": "Sudden chest pain that does not go away needs immediate assessment.",
+      "question": "What caused the sudden onset, and could it happen again?",
+      "source": "nhs_chest",
+      "when": { "regions": ["chest_skin", "chest_wall", "heart", "lungs"], "any_sensations": ["tightness", "radiating"], "onset": ["sudden"] }
+    },
+    {
+      "id": "chest_severe",
+      "level": "emergency",
+      "title": "Severe chest pain",
+      "guidance": "Severe chest pain should be assessed as an emergency, even without other symptoms.",
+      "question": "Has a tear or blockage in a major vessel been excluded?",
+      "source": "nidirect_chest",
+      "when": { "regions": ["chest_skin", "chest_wall", "heart", "lungs"], "all_associated": ["severe"] }
+    },
+    {
+      "id": "chest_blood",
+      "level": "emergency",
+      "title": "Chest symptoms with coughing up blood",
+      "guidance": "Coughing up blood with chest pain needs emergency assessment.",
+      "question": "Where is the blood coming from?",
+      "source": "nidirect_chest",
+      "when": { "regions": ["chest_wall", "lungs"], "all_associated": ["blood"] }
+    },
+    {
+      "id": "chest_tight_or_spreading",
+      "level": "urgent",
+      "title": "Chest tightness or spreading pain",
+      "guidance": "Either one alone needs same-day advice. If it is happening now and not going away, call emergency services.",
+      "question": "Could this be angina, even if it comes and goes?",
+      "source": "nhs_heart_attack",
+      "when": { "regions": ["chest_skin", "chest_wall", "heart", "lungs"], "any_sensations": ["tightness", "radiating"] }
+    },
+    {
+      "id": "chest_palpitations",
+      "level": "urgent",
+      "title": "Chest symptoms with a racing or skipping heartbeat",
+      "guidance": "A changed heart rhythm with chest symptoms needs same-day advice.",
+      "question": "Can my heart rhythm be recorded while it happens?",
+      "source": "nhs_heart_attack",
+      "when": { "regions": ["chest_wall", "heart", "lungs"], "all_associated": ["palpitations"] }
+    },
+    {
+      "id": "chest_fever",
+      "level": "urgent",
+      "title": "Chest symptoms with fever",
+      "guidance": "This can be a chest infection and is best checked today.",
+      "question": "Do I have a chest infection, and does it need treatment?",
+      "source": "nhs_chest",
+      "when": { "regions": ["chest_wall", "heart", "lungs"], "all_associated": ["fever"] }
+    },
+    {
+      "id": "skin_rash",
+      "level": "urgent",
+      "title": "Painful area with a rash or blisters",
+      "guidance": "This can be shingles. Antiviral medicine works best within 3 days of the rash appearing.",
+      "question": "Is this shingles, and am I in time for antivirals?",
+      "source": "nhs_shingles",
+      "when": { "regions": ["chest_skin"], "all_associated": ["rash"] }
+    },
+    {
+      "id": "arm_neck_cardiac",
+      "level": "emergency",
+      "title": "Arm or neck symptoms with signs of heart strain",
+      "guidance": "A heart attack can be felt only in the arm, neck or jaw, without chest pain.",
+      "question": "Could this be my heart, even without chest pain?",
+      "source": "nhs_heart_attack",
+      "when": { "regions": ["left_shoulder", "cervical_spine"], "any_associated": ["breathless", "sweating", "nausea", "lightheaded"] }
+    },
+    {
+      "id": "arm_neck_tight_radiating",
+      "level": "urgent",
+      "title": "Tightness that spreads through the arm or neck",
+      "guidance": "Heart pain can feel like this. If you also have chest pain, sweating or breathlessness, call emergency services.",
+      "question": "Should I have an ECG to exclude a heart cause?",
+      "source": "nhs_heart_attack",
+      "when": { "regions": ["left_shoulder", "cervical_spine"], "all_sensations": ["tightness", "radiating"] }
+    },
+    {
+      "id": "sudden_arm_weakness",
+      "level": "emergency",
+      "title": "Sudden weakness or numbness in an arm",
+      "guidance": "Sudden arm weakness or numbness can be a stroke. Check for face drooping and slurred speech.",
+      "question": "Has a stroke or mini-stroke been excluded?",
+      "source": "nhs_stroke",
+      "when": { "regions": ["left_shoulder", "cervical_spine"], "all_associated": ["weakness"], "onset": ["sudden"] }
+    },
+    {
+      "id": "sudden_arm_numbness",
+      "level": "emergency",
+      "title": "Sudden numbness",
+      "guidance": "Sudden numbness on one side can be a stroke. Check for face drooping and slurred speech.",
+      "question": "Has a stroke or mini-stroke been excluded?",
+      "source": "nhs_stroke",
+      "when": { "regions": ["left_shoulder", "cervical_spine"], "all_sensations": ["numbness"], "onset": ["sudden"] }
+    },
+    {
+      "id": "arm_weakness",
+      "level": "urgent",
+      "title": "Arm or hand weakness",
+      "guidance": "Loss of strength suggests a nerve is affected and should be examined promptly.",
+      "question": "Which nerve is affected, and will the strength come back?",
+      "source": "lothian_neck",
+      "when": { "regions": ["left_shoulder", "cervical_spine"], "all_associated": ["weakness"] }
+    },
+    {
+      "id": "cord_bladder_bowel",
+      "level": "emergency",
+      "title": "Loss of bladder or bowel control with neck symptoms",
+      "guidance": "This can mean the spinal cord is being compressed.",
+      "question": "Do I need an emergency MRI of my spine?",
+      "source": "aafp_neck",
+      "when": { "regions": ["cervical_spine"], "all_associated": ["bladder_bowel"] }
+    },
+    {
+      "id": "cord_clumsy_gait",
+      "level": "urgent",
+      "title": "Clumsy hands or unsteady walking with neck symptoms",
+      "guidance": "These are recognised warning signs of pressure on the spinal cord.",
+      "question": "Do I have signs of spinal cord compression?",
+      "source": "bjgp_neck",
+      "when": { "regions": ["cervical_spine"], "all_associated": ["clumsy_gait"] }
+    },
+    {
+      "id": "neck_fever_headache",
+      "level": "emergency",
+      "title": "Neck symptoms with fever and severe headache",
+      "guidance": "Together these can mean meningitis. Do not wait for a rash.",
+      "question": "Has meningitis been excluded?",
+      "source": "nhs_meningitis",
+      "when": { "regions": ["cervical_spine"], "all_associated": ["fever", "severe_headache"] }
+    },
+    {
+      "id": "neck_injury_nerve",
+      "level": "emergency",
+      "title": "Neck injury with nerve symptoms",
+      "guidance": "Keep the head and neck still and call for help.",
+      "question": "Is my neck stable, and is the cord safe?",
+      "source": "lothian_neck",
+      "when": { "regions": ["cervical_spine"], "all_associated": ["injury"], "any_sensations": ["numbness", "radiating"] }
+    },
+    {
+      "id": "neck_injury",
+      "level": "urgent",
+      "title": "Neck pain after an injury",
+      "guidance": "Neck pain that starts with an injury should be examined today.",
+      "question": "Do I need an X-ray or a CT scan of my neck?",
+      "source": "lothian_neck",
+      "when": { "regions": ["cervical_spine"], "all_associated": ["injury"] }
+    },
+    {
+      "id": "neck_shoulder_fever",
+      "level": "urgent",
+      "title": "Neck or shoulder pain with fever",
+      "guidance": "This can mean an infection in a joint or the spine.",
+      "question": "Could there be an infection in the joint or spine?",
+      "source": "bjgp_neck",
+      "when": { "regions": ["left_shoulder", "cervical_spine"], "all_associated": ["fever"] }
+    },
+    {
+      "id": "abdomen_severe",
+      "level": "emergency",
+      "title": "Severe abdominal or flank pain",
+      "guidance": "Severe pain in this area needs emergency assessment.",
+      "question": "What serious causes have been excluded?",
+      "source": "nhs_stomach",
+      "when": { "regions": ["liver", "stomach", "kidneys"], "all_associated": ["severe"] }
+    },
+    {
+      "id": "abdomen_sudden",
+      "level": "urgent",
+      "title": "Abdominal or flank pain that started suddenly",
+      "guidance": "Get same-day advice. If it is also severe, call emergency services.",
+      "question": "Why did this start so suddenly?",
+      "source": "nhs_stomach",
+      "when": { "regions": ["liver", "stomach", "kidneys"], "onset": ["sudden"], "any_sensations": ["sharp", "dull", "radiating", "tightness"] }
+    },
+    {
+      "id": "stomach_blood",
+      "level": "emergency",
+      "title": "Stomach pain with blood in vomit or stool",
+      "guidance": "Vomiting blood, or black and sticky stools, can mean internal bleeding.",
+      "question": "Where am I bleeding from, and do I need an endoscopy?",
+      "source": "nhs_stomach",
+      "when": { "regions": ["stomach"], "all_associated": ["blood"] }
+    },
+    {
+      "id": "upper_abdomen_cardiac",
+      "level": "emergency",
+      "title": "Upper abdominal symptoms with signs of heart strain",
+      "guidance": "A heart attack can feel like indigestion or upper abdominal pain.",
+      "question": "Could this be my heart and not my stomach?",
+      "source": "nhs_heart_attack",
+      "when": { "regions": ["stomach", "liver"], "any_associated": ["breathless", "sweating", "lightheaded"] }
+    },
+    {
+      "id": "upper_abdomen_tight_radiating",
+      "level": "urgent",
+      "title": "Upper abdominal tightness that spreads",
+      "guidance": "Heart pain can feel like this. If you also have chest pain, sweating or breathlessness, call emergency services.",
+      "question": "Should I have an ECG to exclude a heart cause?",
+      "source": "nhs_heart_attack",
+      "when": { "regions": ["stomach", "liver"], "all_sensations": ["tightness", "radiating"] }
+    },
+    {
+      "id": "jaundice_fever",
+      "level": "emergency",
+      "title": "Yellow skin or eyes with fever",
+      "guidance": "Together with abdominal pain this can mean an infected, blocked bile duct.",
+      "question": "Is a bile duct blocked or infected?",
+      "source": "nidirect_gallstones",
+      "when": { "regions": ["liver", "stomach"], "all_associated": ["jaundice", "fever"] }
+    },
+    {
+      "id": "jaundice",
+      "level": "urgent",
+      "title": "Yellow skin or eyes",
+      "guidance": "Jaundice can be a sign of something serious and needs urgent assessment.",
+      "question": "What is causing the jaundice?",
+      "source": "nhs_jaundice",
+      "when": { "regions": ["liver", "stomach"], "all_associated": ["jaundice"] }
+    },
+    {
+      "id": "liver_fever",
+      "level": "urgent",
+      "title": "Right upper abdominal pain with fever",
+      "guidance": "This can be an inflamed gallbladder and should be checked today.",
+      "question": "Is my gallbladder inflamed, and will I need surgery?",
+      "source": "nidirect_gallstones",
+      "when": { "regions": ["liver"], "all_associated": ["fever"] }
+    },
+    {
+      "id": "kidney_fever",
+      "level": "urgent",
+      "title": "Flank pain with fever",
+      "guidance": "This can be a kidney infection, which can lead to sepsis if untreated.",
+      "question": "Do I have a kidney infection, and do I need antibiotics today?",
+      "source": "nhs_kidney_infection",
+      "when": { "regions": ["kidneys"], "all_associated": ["fever"] }
+    },
+    {
+      "id": "kidney_blood",
+      "level": "urgent",
+      "title": "Flank pain with blood in the urine",
+      "guidance": "This can be a stone or an infection and should be checked today.",
+      "question": "Why is there blood in my urine?",
+      "source": "nhs_kidney_infection",
+      "when": { "regions": ["kidneys"], "all_associated": ["blood"] }
+    },
+    {
+      "id": "kidney_faint",
+      "level": "emergency",
+      "title": "Flank or back pain with faintness",
+      "guidance": "This can mean serious internal bleeding or a severe infection.",
+      "question": "Has my main artery been checked?",
+      "source": "nhs_stomach",
+      "when": { "regions": ["kidneys"], "all_associated": ["lightheaded"] }
+    },
+    {
+      "id": "weight_loss",
+      "level": "soon",
+      "title": "Unplanned weight loss",
+      "guidance": "Losing weight without trying should be looked into within days.",
+      "question": "Which tests look into unplanned weight loss?",
+      "source": "aafp_neck",
+      "when": { "regions": ["lungs", "liver", "stomach", "cervical_spine"], "all_associated": ["weight_loss"] }
+    }
+  ]
+}

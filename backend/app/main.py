@@ -1,0 +1,35 @@
+from __future__ import annotations
+
+import os
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+
+from .engine import load_graph
+from .routes import router
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    load_graph()  # Fail at startup, not on the first request, if the graph is invalid.
+    yield
+
+
+app = FastAPI(title="BioScope 3D API", version="0.1.0", lifespan=lifespan)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=os.getenv(
+        "BIOSCOPE_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
+    ).split(","),
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
+)
+app.include_router(router)
+
+# After `npm run build`, this one process serves the UI and the API.
+DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+if DIST.is_dir():
+    app.mount("/", StaticFiles(directory=DIST, html=True), name="frontend")
