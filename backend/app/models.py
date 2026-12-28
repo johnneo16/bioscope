@@ -164,6 +164,18 @@ class RegionsResponse(BaseModel):
     emergency_numbers: list[EmergencyNumber]
     associated_symptoms: dict[str, str]
     regions: list[RegionOut]
+    # The server can read text with AI. The person must still agree first.
+    ai_reading: bool = False
+
+
+class Suggestion(Strict):
+    """Things the person may have meant. Never applied until they confirm."""
+
+    region_id: str | None = None
+    sensations: list[Sensation] = Field(default=[], max_length=5)
+    associated: list[str] = Field(default=[], max_length=30)
+    onset: Onset | None = None
+    duration: Duration | None = None
 
 
 class AnalyzeRequest(Strict):
@@ -172,6 +184,8 @@ class AnalyzeRequest(Strict):
     associated: list[str] = Field(default=[], max_length=30)
     onset: Onset | None = None
     duration: Duration | None = None
+    # Not part of the result. Only used to tell whether an answer could raise it.
+    unconfirmed: Suggestion | None = None
 
 
 class DifferentialOut(BaseModel):
@@ -210,6 +224,8 @@ class AnalyzeResponse(BaseModel):
     region_id: str
     has_input: bool
     triage: Triage
+    # Confirming something in `unconfirmed` could make this more urgent.
+    may_rise: bool = False
     red_flags: list[TriggeredFlag]
     differentials: list[DifferentialGroup]
     questions: list[str]
@@ -220,16 +236,6 @@ class ParseRequest(Strict):
     text: str = Field(min_length=1, max_length=2000)
     # True only after the person agreed to send this text to the AI service.
     use_ai: bool = False
-
-
-class Suggestion(BaseModel):
-    """Things the person may have meant. Never applied until they confirm."""
-
-    region_id: str | None = None
-    sensations: list[Sensation] = []
-    associated: list[str] = []
-    onset: Onset | None = None
-    duration: Duration | None = None
 
 
 class ParseResponse(BaseModel):

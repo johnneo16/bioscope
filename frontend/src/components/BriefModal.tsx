@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { briefToText, buildBrief } from '../lib/brief'
 import { LEVELS } from '../lib/labels'
+import { EMPTY_REVIEW } from '../lib/review'
 import type { Analysis, Region } from '../lib/types'
 import { useEntry, useSelectedRegion, useStore } from '../store'
 
@@ -28,9 +29,10 @@ function BriefContent({ region, analysis }: { region: Region; analysis: Analysis
   const close = useStore((s) => s.setBriefOpen)
   const names = useStore((s) => s.graph?.associated_symptoms) ?? {}
   const entry = useEntry()
+  const review = useStore((s) => s.reviews[region.id]) ?? EMPTY_REVIEW
   const [image, setImage] = useState<string | null>(null)
   const [copied, setCopied] = useState<'idle' | 'done' | 'failed'>('idle')
-  const [brief] = useState(() => buildBrief(region, entry, analysis, names))
+  const [brief] = useState(() => buildBrief(region, entry, analysis, names, review))
 
   useEffect(() => {
     const el = dialog.current
@@ -107,6 +109,11 @@ function BriefContent({ region, analysis }: { region: Region; analysis: Analysis
         <section className="mt-6">
           <h3 className="text-[15px] font-semibold">Red-flag check</h3>
           <p className="mt-1 text-[14px]">{brief.flagStatus}</p>
+          {brief.gaps.map((gap) => (
+            <p key={gap} className="mt-1 text-[14px] break-words">
+              {gap}
+            </p>
+          ))}
           <ul className="mt-2 space-y-2">
             {analysis.red_flags.map((f) => (
               <li key={f.id} className="text-[14px] leading-snug">

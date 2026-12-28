@@ -87,7 +87,7 @@ frontend/scripts/build-anatomy.mjs              builds the 3D body from open dat
 
 **Change the 3D body.** The two files in `frontend/public/anatomy/` come from `frontend/scripts/build-anatomy.mjs`. Its header lists the tools it needs, and `ATTRIBUTION.md` names the exact source commits. Pathways and markers live in `anatomy_graph.json`, so move those too if the body changes.
 
-**AI reader.** `backend/app/ai_reader.py` can ask a Claude model to turn free text into the app's tags. The rules still decide urgency. It is off, and no screen uses it yet. It runs only when the server has `BIOSCOPE_AI=1` and the request has `use_ai: true`, which must mean the person agreed to send their text to Anthropic. Any failure, or no answer in 6 seconds, gives the keyword result with `ai_unavailable: true`.
+**AI reader.** `backend/app/ai_reader.py` can ask a Claude model to turn free text into the app's tags. The rules still decide urgency. It is off, so the app shows no AI option. With the switch on, the text box offers it behind a notice, asks "Did you mean...?" when unsure, and quotes what it could not check. It runs only when the server has `BIOSCOPE_AI=1` and the request has `use_ai: true`, which must mean the person agreed to send their text to Anthropic. Any failure, or no answer in 6 seconds, gives the keyword result with `ai_unavailable: true`.
 
 | Variable | Default |
 |---|---|

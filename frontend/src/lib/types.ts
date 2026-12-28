@@ -34,6 +34,8 @@ export interface RegionsResponse {
   emergency_numbers: { region: string; number: string }[]
   associated_symptoms: Record<string, string>
   regions: Region[]
+  /** The server can read text with AI. The person must still agree first. */
+  ai_reading: boolean
 }
 
 export interface Entry {
@@ -41,6 +43,11 @@ export interface Entry {
   associated: string[]
   onset: Onset | null
   duration: Duration | null
+}
+
+/** Things the person may have meant. Never applied until they confirm. */
+export interface Suggested extends Entry {
+  region_id: string | null
 }
 
 export interface Differential {
@@ -64,6 +71,8 @@ export interface Analysis {
     first_contact: string
     specialties: string[]
   }
+  /** Confirming an open suggestion could make this more urgent. */
+  may_rise: boolean
   red_flags: {
     id: string
     level: TriageLevel
@@ -80,8 +89,7 @@ export interface ParseResponse extends Entry {
   engine: string
   region_id: string | null
   negated: string[]
-  /** Things the person may have meant. Never apply without their confirmation. */
-  suggested: Entry & { region_id: string | null }
+  suggested: Suggested
   incomplete: boolean
   not_covered: string[]
   /** AI was asked for but did not answer, so this is the keyword result. */

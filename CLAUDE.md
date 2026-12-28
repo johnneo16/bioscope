@@ -10,6 +10,7 @@ React + Vite + TypeScript + three.js UI in `frontend/`, FastAPI rules service in
 - A failed request must never leave an old "no red flag" result on screen.
 - `frontend/src/lib/types.ts` mirrors `backend/app/models.py`. Change both together.
 - What people type is health information. Never log or save it, and send it to the AI reader only after they agree.
+- A calm result (routine, soon) stays hidden while an open question could raise it (`may_rise`, `holdReason`). "Today" and "Emergency" are never hidden.
 
 ## Conventions
 
@@ -28,6 +29,6 @@ React + Vite + TypeScript + three.js UI in `frontend/`, FastAPI rules service in
 ## Not built yet
 
 - Clinician review of the graph
-- Screen for the AI reader: consent notice, "Did you mean...?" choices, fallback note. Until then nothing sends `use_ai`
+- Any run of the AI reader against the real API: so far only simulated replies
 - Comparison of the AI reader's models on `backend/evals` (paid)
 - Labels or picking for single muscles, bones and nerves: each tissue is one point cloud

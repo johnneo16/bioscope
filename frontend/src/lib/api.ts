@@ -1,4 +1,4 @@
-import type { Analysis, Entry, ParseResponse, RegionsResponse } from './types'
+import type { Analysis, Entry, ParseResponse, RegionsResponse, Suggested } from './types'
 
 // Empty by default: the Vite proxy (dev) or FastAPI itself (production) serves /api.
 const BASE = import.meta.env.VITE_API_BASE ?? ''
@@ -16,7 +16,9 @@ async function request<T>(path: string, body?: unknown, signal?: AbortSignal): P
 
 export const fetchRegions = () => request<RegionsResponse>('/regions')
 
-export const analyze = (regionId: string, entry: Entry, signal: AbortSignal) =>
-  request<Analysis>('/analyze', { region_id: regionId, ...entry }, signal)
+export const analyze = (regionId: string, entry: Entry, unconfirmed: Suggested | null, signal: AbortSignal) =>
+  request<Analysis>('/analyze', { region_id: regionId, ...entry, unconfirmed }, signal)
 
-export const parseSymptoms = (text: string) => request<ParseResponse>('/parse-symptoms', { text })
+/** `useAI` only after the person agreed to send this text to the AI service. */
+export const parseSymptoms = (text: string, useAI: boolean, signal: AbortSignal) =>
+  request<ParseResponse>('/parse-symptoms', { text, use_ai: useAI }, signal)

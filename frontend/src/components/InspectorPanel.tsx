@@ -2,7 +2,8 @@ import { ChevronDown, ChevronUp, ExternalLink, RefreshCw, TriangleAlert, X } fro
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { DURATIONS, FITS, formatCoordinates, LAYERS, LEVELS, ONSETS, SENSATIONS } from '../lib/labels'
 import type { Analysis, Region } from '../lib/types'
-import { toggle, useEntry, useSelectedRegion, useStore } from '../store'
+import type { Hold } from '../lib/review'
+import { toggle, useEntry, useHold, useSelectedRegion, useStore } from '../store'
 import { SymptomInput } from './SymptomInput'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -58,9 +59,56 @@ function RegionList() {
   )
 }
 
+const HOLDS: Record<Hold, { headline: string; text: string }> = {
+  question: {
+    headline: 'Answer one question first',
+    text: 'Your text may mention something that changes this result. See “Did you mean” below.',
+  },
+  empty: {
+    headline: 'Pick your symptoms first',
+    text: 'No symptoms were recognized in your text, so it has not been checked. Choose them below.',
+  },
+  unread: {
+    headline: 'Your last text was not read',
+    text: 'Try again, or choose your symptoms below. If you feel seriously unwell, call emergency services now.',
+  },
+}
+
+/** Takes the place of a calm result that does not cover what the person wrote. */
+function NotFinished({ hold }: { hold: Hold }) {
+  return (
+    <div
+      className="mx-4 mb-4 rounded-md border border-caution bg-caution/10 p-3"
+      aria-live="polite"
+      data-testid="not-finished"
+    >
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="text-[14px] font-semibold">{HOLDS[hold].headline}</p>
+        <p className="shrink-0 text-[12px] font-medium text-caution">Not finished</p>
+      </div>
+      <p className="mt-1 text-[13px] leading-snug text-[#c9d5e2]">{HOLDS[hold].text}</p>
+      {hold === 'question' && (
+        // On phones the question starts below the visible part of the sheet.
+        <button
+          type="button"
+          className="chip mt-2.5 lg:hidden"
+          onClick={() => {
+            const card = document.getElementById('open-questions')
+            card?.focus({ preventScroll: true })
+            card?.scrollIntoView({ block: 'center' })
+          }}
+        >
+          Show the question
+        </button>
+      )}
+    </div>
+  )
+}
+
 function TriageStatus({ analysis, stale }: { analysis: Analysis; stale: boolean }) {
   const { level, headline, action } = analysis.triage
   const { color, label } = LEVELS[level]
+  const incomplete = useStore((s) => (s.selectedId ? s.reviews[s.selectedId]?.incomplete : false))
   return (
     <div
       className="mx-4 mb-4 rounded-md border p-3 transition-opacity"
@@ -79,6 +127,14 @@ function TriageStatus({ analysis, stale }: { analysis: Analysis; stale: boolean 
         </p>
       </div>
       <p className="mt-1 text-[13px] leading-snug text-[#c9d5e2]">{action}</p>
+      {analysis.may_rise && (
+        <p className="mt-1 text-[13px] leading-snug text-[#fcd34d]">
+          This may be more urgent. See “Did you mean” below.
+        </p>
+      )}
+      {incomplete && (
+        <p className="mt-1 text-[13px] leading-snug text-[#fcd34d]">Does not cover everything you wrote.</p>
+      )}
     </div>
   )
 }
@@ -245,6 +301,8 @@ export function InspectorPanel() {
   const analysis = useStore((s) => s.analysis)
   const analysisStatus = useStore((s) => s.analysisStatus)
   const runAnalysis = useStore((s) => s.runAnalysis)
+  const reading = useStore((s) => s.reading)
+  const hold = useHold()
   const select = useStore((s) => s.select)
   const setPreset = useStore((s) => s.setPreset)
   const [collapsed, setCollapsed] = useState(false)
@@ -324,7 +382,10 @@ export function InspectorPanel() {
             </ErrorNotice>
           </div>
         )}
-        {region && analysis && <TriageStatus analysis={analysis} stale={analysisStatus === 'loading'} />}
+        {region && analysis && hold && <NotFinished hold={hold} />}
+        {region && analysis && !hold && (
+          <TriageStatus analysis={analysis} stale={reading || analysisStatus === 'loading'} />
+        )}
 
         {status === 'ready' && (
           <div className="border-t border-hairline px-4 py-4">
@@ -335,7 +396,7 @@ export function InspectorPanel() {
         {region ? (
           <>
             <SymptomForm region={region} />
-            {analysis && <Results region={region} analysis={analysis} />}
+            {analysis && !hold && <Results region={region} analysis={analysis} />}
             <p className="border-t border-hairline px-4 py-3 text-[12px] text-soft">
               For education only. This is not a medical diagnosis.
             </p>

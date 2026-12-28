@@ -17,8 +17,8 @@ def health() -> dict[str, str]:
 
 
 @router.get("/regions")
-def get_regions() -> RegionsResponse:
-    return list_regions(load_graph())
+def get_regions(ai: Annotated[AIReader | None, Depends(get_ai_reader)]) -> RegionsResponse:
+    return list_regions(load_graph()).model_copy(update={"ai_reading": ai is not None})
 
 
 @router.post("/analyze")

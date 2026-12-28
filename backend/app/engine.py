@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 from functools import lru_cache
+from itertools import product
 from pathlib import Path
 
 from .models import (
@@ -205,21 +206,57 @@ def evaluate_differential(
     )
 
 
-def analyze(graph: AnatomyGraph, req: AnalyzeRequest) -> AnalyzeResponse:
-    region = find_region(graph, req.region_id)
-    unknown = set(req.associated) - set(graph.associated_symptoms)
-    if unknown:
-        raise UnknownSymptomError(f"Unknown associated symptom: {', '.join(sorted(unknown))}")
-
-    has_input = bool(req.sensations or req.associated or req.onset or req.duration)
+def triage(graph: AnatomyGraph, req: AnalyzeRequest) -> tuple[list[RedFlagRule], str]:
+    """The rules that match, most urgent first, and the resulting level."""
     triggered = sorted(
         (r for r in graph.red_flags if rule_matches(r, req)),
         key=lambda r: -LEVEL_RANK[r.level],
     )
-    level = max(
-        [region.referral.baseline, *(r.level for r in triggered)],
-        key=LEVEL_RANK.__getitem__,
+    baseline = find_region(graph, req.region_id).referral.baseline
+    level = max([baseline, *(r.level for r in triggered)], key=LEVEL_RANK.__getitem__)
+    return triggered, level
+
+
+def may_rise(graph: AnatomyGraph, req: AnalyzeRequest, level: str) -> bool:
+    """Could confirming the unconfirmed parts give a more urgent level?
+
+    Adding a symptom never lowers the level, so all of them together is the worst
+    case. Region, onset and duration replace each other, so each pairing is tried.
+    """
+    maybe = req.unconfirmed
+    if maybe is None:
+        return False
+    return any(
+        LEVEL_RANK[
+            triage(
+                graph,
+                AnalyzeRequest(
+                    region_id=region,
+                    sensations=list({*req.sensations, *maybe.sensations}),
+                    associated=list({*req.associated, *maybe.associated}),
+                    onset=onset,
+                    duration=duration,
+                ),
+            )[1]
+        ]
+        > LEVEL_RANK[level]
+        for region, onset, duration in product(
+            {req.region_id, maybe.region_id or req.region_id},
+            {req.onset, maybe.onset or req.onset},
+            {req.duration, maybe.duration or req.duration},
+        )
     )
+
+
+def analyze(graph: AnatomyGraph, req: AnalyzeRequest) -> AnalyzeResponse:
+    region = find_region(graph, req.region_id)
+    maybe = req.unconfirmed.associated if req.unconfirmed else []
+    unknown = {*req.associated, *maybe} - set(graph.associated_symptoms)
+    if unknown:
+        raise UnknownSymptomError(f"Unknown associated symptom: {', '.join(sorted(unknown))}")
+
+    has_input = bool(req.sensations or req.associated or req.onset or req.duration)
+    triggered, level = triage(graph, req)
     headline, action = TRIAGE_COPY[level]
     if level == "soon" and not triggered:
         headline = "Worth a check-up, even without a red flag"
@@ -245,6 +282,7 @@ def analyze(graph: AnatomyGraph, req: AnalyzeRequest) -> AnalyzeResponse:
     return AnalyzeResponse(
         region_id=region.id,
         has_input=has_input,
+        may_rise=may_rise(graph, req, level),
         triage=Triage(
             level=level,
             headline=headline,
