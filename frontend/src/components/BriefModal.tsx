@@ -61,14 +61,14 @@ function BriefContent({ region, analysis }: { region: Region; analysis: Analysis
             type="button"
             aria-label="Close brief"
             onClick={() => dialog.current?.close()}
-            className="no-print -mt-1 -mr-2 grid size-10 place-items-center rounded-lg text-soft hover:text-ink"
+            className="no-print -mt-1 -mr-2 grid size-10 place-items-center rounded-md text-soft hover:text-ink"
           >
             <X className="size-5" />
           </button>
         </header>
 
         <section
-          className="mt-5 rounded-[10px] border p-4"
+          className="mt-5 rounded-md border p-4"
           style={{
             borderColor: `var(--color-${levelVar})`,
             background: `color-mix(in srgb, var(--color-${levelVar}) 10%, transparent)`,
@@ -95,7 +95,7 @@ function BriefContent({ region, analysis }: { region: Region; analysis: Analysis
               <img
                 src={image}
                 alt={`3D view of ${region.name} with its referral pathways`}
-                className="aspect-square w-full rounded-[10px] border border-hairline object-cover max-sm:max-h-56"
+                className="aspect-square w-full rounded-md border border-hairline object-cover max-sm:max-h-56"
               />
               <figcaption className="mt-1.5 text-[12px] leading-snug text-soft">
                 Can be felt in: {region.referred_zones.join(', ')}
@@ -132,7 +132,7 @@ function BriefContent({ region, analysis }: { region: Region; analysis: Analysis
               const ok = await copyText(briefToText(brief, analysis), dialog.current!)
               setCopied(ok ? 'done' : 'failed')
             }}
-            className="inline-flex min-h-10 items-center gap-2 rounded-[10px] bg-signal px-4 text-[13px] font-semibold text-[#04121b] hover:bg-[#7dd3fc]"
+            className="inline-flex min-h-10 items-center gap-2 rounded-md bg-signal px-4 text-[13px] font-semibold text-[#15120c] hover:bg-[#ffffff]"
           >
             {copied === 'done' ? <Check className="size-4" /> : <Copy className="size-4" />}
             <span aria-live="polite">
@@ -142,7 +142,7 @@ function BriefContent({ region, analysis }: { region: Region; analysis: Analysis
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex min-h-10 items-center gap-2 rounded-[10px] border border-hairline px-4 text-[13px] font-medium hover:border-signal"
+            className="inline-flex min-h-10 items-center gap-2 rounded-md border border-hairline px-4 text-[13px] font-medium hover:border-signal"
           >
             <Printer className="size-4" /> Print or save as PDF
           </button>

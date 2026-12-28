@@ -67,20 +67,20 @@ export function SymptomInput() {
           maxLength={2000}
           autoComplete="off"
           placeholder="Dull ache in my stomach after meals"
-          className="min-h-10 w-full min-w-0 rounded-[9px] border border-hairline bg-ground/70 px-3 text-base text-ink placeholder:text-[#7c8a9c] lg:text-[13px]"
+          className="min-h-10 w-full min-w-0 rounded-md border border-hairline bg-ground/70 px-3 text-base text-ink placeholder:text-[#7c8a9c] lg:text-[13px]"
         />
         <button
           type="submit"
           disabled={!text.trim() || busy}
           aria-label="Read description"
-          className="grid size-10 shrink-0 place-items-center rounded-[9px] border border-hairline text-ink transition-colors hover:border-signal disabled:text-[#64748b] disabled:hover:border-hairline"
+          className="grid size-10 shrink-0 place-items-center rounded-md border border-hairline text-ink transition-colors hover:border-signal disabled:text-[#64748b] disabled:hover:border-hairline"
         >
           {busy ? <LoaderCircle className="size-4 animate-spin" /> : <ArrowRight className="size-4" />}
         </button>
       </div>
       <div aria-live="polite">
         {note && note.region === selectedId && (
-          <p className={`mt-2 text-[13px] leading-snug ${note.tone === 'ok' ? 'text-[#bae6fd]' : 'text-[#fcd34d]'}`}>
+          <p className={`mt-2 text-[13px] leading-snug ${note.tone === 'ok' ? 'text-[#f0e6d2]' : 'text-[#fcd34d]'}`}>
             {note.lines.join(' ')}
           </p>
         )}

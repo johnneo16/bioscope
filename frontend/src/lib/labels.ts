@@ -29,8 +29,8 @@ export const DURATIONS: { id: Duration; label: string; long: string }[] = [
 ]
 
 export const LEVELS: Record<TriageLevel, { label: string; color: string }> = {
-  routine: { label: 'Routine', color: '#38BDF8' },
-  soon: { label: 'Within days', color: '#38BDF8' },
+  routine: { label: 'Routine', color: '#F0E3CB' },
+  soon: { label: 'Within days', color: '#F0E3CB' },
   urgent: { label: 'Today', color: '#F59E0B' },
   emergency: { label: 'Emergency', color: '#EF4444' },
 }

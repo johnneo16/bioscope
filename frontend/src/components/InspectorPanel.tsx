@@ -16,7 +16,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 function ErrorNotice({ children, onRetry }: { children: ReactNode; onRetry: () => void }) {
   return (
-    <div role="alert" className="rounded-[10px] border border-caution/60 bg-caution/10 p-3 text-[13px] leading-snug">
+    <div role="alert" className="rounded-md border border-caution/60 bg-caution/10 p-3 text-[13px] leading-snug">
       <p>{children}</p>
       <button type="button" onClick={onRetry} className="chip mt-2.5 inline-flex items-center gap-2">
         <RefreshCw className="size-3.5" aria-hidden /> Try again
@@ -44,7 +44,7 @@ function RegionList() {
                     onClick={() => select(r.id)}
                     onPointerEnter={(e) => e.pointerType === 'mouse' && hover(r.id)}
                     onPointerLeave={() => hover(null)}
-                    className="-mx-2 flex min-h-10 w-[calc(100%+16px)] items-baseline justify-between gap-3 rounded-lg px-2 py-2 text-left hover:bg-signal/10"
+                    className="-mx-2 flex min-h-10 w-[calc(100%+16px)] items-baseline justify-between gap-3 rounded-md px-2 py-2 text-left hover:bg-signal/10"
                   >
                     <span className="text-[14px]">{r.name}</span>
                     <span className="text-right text-[12px] text-soft">{r.subtitle}</span>
@@ -63,7 +63,7 @@ function TriageStatus({ analysis, stale }: { analysis: Analysis; stale: boolean 
   const { color, label } = LEVELS[level]
   return (
     <div
-      className="mx-4 mb-4 rounded-[10px] border p-3 transition-opacity"
+      className="mx-4 mb-4 rounded-md border p-3 transition-opacity"
       style={{
         borderColor: color,
         background: `color-mix(in srgb, ${color} ${level === 'emergency' ? 22 : 9}%, transparent)`,
@@ -194,7 +194,7 @@ function Results({ region, analysis }: { region: Region; analysis: Analysis }) {
                 {group.items.map((d) => (
                   <li
                     key={d.id}
-                    className="rounded-[10px] border border-hairline p-3 text-[13px] leading-snug"
+                    className="rounded-md border border-hairline p-3 text-[13px] leading-snug"
                     style={{ opacity: d.fit === 'weak' && !d.serious ? 0.72 : 1 }}
                   >
                     <div className="flex items-baseline justify-between gap-3">
@@ -258,7 +258,7 @@ export function InspectorPanel() {
   return (
     <aside
       aria-label="Region inspector"
-      className="glass pointer-events-auto flex min-h-0 flex-col overflow-hidden lg:absolute lg:top-4 lg:right-4 lg:bottom-4 lg:h-auto lg:max-h-none lg:w-96"
+      className="glass pointer-events-auto flex min-h-0 flex-col overflow-hidden lg:absolute lg:top-4 lg:right-4 lg:bottom-4 lg:h-auto lg:max-h-none lg:w-[352px]"
       style={{ maxHeight: collapsed ? undefined : 'var(--sheet)' }}
     >
       <button
@@ -286,7 +286,7 @@ export function InspectorPanel() {
                   select(null)
                   setPreset('anterior')
                 }}
-                className="-mt-1 -mr-2 grid size-9 place-items-center rounded-lg text-soft hover:text-ink"
+                className="-mt-1 -mr-2 grid size-9 place-items-center rounded-md text-soft hover:text-ink"
               >
                 <X className="size-4" />
               </button>

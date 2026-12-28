@@ -23,6 +23,8 @@ interface State {
   analysis: Analysis | null
   analysisStatus: 'idle' | 'loading' | 'ready' | 'error'
   briefOpen: boolean
+  /** Lower edge of the emergency banner in CSS pixels, or 0. The body is framed below it. */
+  bannerBottom: number
   /** Set by the canvas: returns a still of the current 3D view. */
   capture: (() => string | null) | null
 
@@ -35,6 +37,7 @@ interface State {
   applyParsed: (parsed: ParseResponse) => string | null
   runAnalysis: () => void
   setBriefOpen: (open: boolean) => void
+  setBannerBottom: (bottom: number) => void
   setCapture: (capture: State['capture']) => void
 }
 
@@ -57,6 +60,7 @@ export const useStore = create<State>((set, get) => ({
   analysis: null,
   analysisStatus: 'idle',
   briefOpen: false,
+  bannerBottom: 0,
   capture: null,
 
   loadGraph: async () => {
@@ -142,6 +146,7 @@ export const useStore = create<State>((set, get) => ({
   },
 
   setBriefOpen: (briefOpen) => set({ briefOpen }),
+  setBannerBottom: (bannerBottom) => set({ bannerBottom }),
   setCapture: (capture) => set({ capture }),
 }))
 

@@ -18,7 +18,7 @@ export function LeftDock() {
   return (
     <nav
       aria-label="View controls"
-      className="glass pointer-events-auto p-2 lg:absolute lg:top-4 lg:left-4 lg:w-56 lg:p-4"
+      className="glass pointer-events-auto p-2 lg:absolute lg:top-4 lg:left-4 lg:w-48 lg:p-3.5"
     >
       <h1 className="hidden text-[15px] font-semibold lg:block">BioScope 3D</h1>
       <p className="mt-1 hidden text-[13px] leading-snug text-soft lg:block">
@@ -47,8 +47,8 @@ export function LeftDock() {
                 type="button"
                 aria-pressed={nearest === i}
                 onClick={() => setDepth(i)}
-                className={`min-h-9 flex-1 rounded-lg px-2 text-[13px] transition-colors lg:min-h-8 lg:flex-none lg:text-left ${
-                  nearest === i ? 'bg-signal/15 text-[#e0f4ff]' : 'text-soft hover:text-ink'
+                className={`min-h-9 flex-1 rounded-md px-2 text-[13px] transition-colors lg:min-h-8 lg:flex-none lg:text-left ${
+                  nearest === i ? 'bg-signal/15 text-[#fffaf0]' : 'text-soft hover:text-ink'
                 }`}
               >
                 <span className="lg:hidden">{layer.short}</span>
@@ -70,8 +70,8 @@ export function LeftDock() {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setPreset(id)}
-                className={`flex min-h-9 flex-1 items-center justify-center gap-2 rounded-lg px-2 text-[13px] transition-colors lg:justify-start ${
-                  active ? 'bg-signal/15 text-[#e0f4ff]' : 'text-soft hover:text-ink'
+                className={`flex min-h-9 flex-1 items-center justify-center gap-2 rounded-md px-2 text-[13px] transition-colors lg:justify-start ${
+                  active ? 'bg-signal/15 text-[#fffaf0]' : 'text-soft hover:text-ink'
                 }`}
               >
                 <Icon className="size-4 shrink-0" aria-hidden />

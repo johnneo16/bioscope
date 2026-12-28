@@ -11,26 +11,27 @@ import {
   type Mesh,
   type MeshBasicMaterial,
   type PerspectiveCamera,
-  type ShaderMaterial,
   TubeGeometry,
   Vector3,
 } from 'three'
 import { LEVELS } from '../lib/labels'
+import { DESKTOP, insetsFor } from '../lib/layout'
 import type { Pathway, Region, Vec3 } from '../lib/types'
 import { type AnatomyParts, getProceduralAnatomy } from '../three/proceduralAnatomy'
 import { createFresnelMaterial, createPathMaterial } from '../three/materials'
+import { createOrganMaterial, createPointMaterial, samplePoints } from '../three/pointCloud'
 import { useGltfAnatomy } from '../three/useGltfAnatomy'
 import { type Preset, useSelectedRegion, useStore } from '../store'
+import { LeaderDriver, Leaders } from './Leaders'
 
 const GLB_URL: string | undefined = import.meta.env.VITE_BODY_GLB_URL
 const FOV = 30
-const DESKTOP = 1024
 
 /** Opacity of each tissue at depth 0 (skin), 1 (msk), 2 (organs) and 3 (neural). */
 const DEPTH_CURVES = {
-  skin: [1, 0.62, 0.5, 0.42],
+  skin: [1, 0.7, 0.75, 0.7],
   muscle: [0, 1, 0.16, 0.08],
-  skeleton: [0.05, 1, 0.2, 0.12],
+  skeleton: [0.22, 1, 0.85, 0.5],
   organs: [0.42, 0.26, 1, 0.16],
   vessels: [0.05, 0.1, 0.85, 0.12],
   nerves: [0.03, 0.12, 0.14, 1],
@@ -42,13 +43,6 @@ function sampleCurve(curve: number[], depth: number): number {
 }
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-/** Space covered by panels, in CSS pixels, so the camera can centre on what is left. */
-function insetsFor(width: number, height: number, hasRegion: boolean) {
-  // With a region open, the top strip stays free for the emergency banner.
-  if (width >= DESKTOP) return { left: 256, right: 400, top: hasRegion ? 136 : 24, bottom: 72 }
-  return { left: 0, right: 0, top: 112, bottom: hasRegion ? height * 0.5 : height * 0.36 }
-}
 
 /** Selected regions take the triage colour, so the 3D view and the panel agree. */
 function useAccent(): string {
@@ -87,35 +81,23 @@ function Organ({
   const known = useStore((s) => s.graph?.regions.some((r) => r.id === id) ?? false)
   const accent = useAccent()
   const pointer = useRegionPointer(known ? id : undefined)
-  const material = useMemo(
-    () =>
-      createFresnelMaterial({
-        color: '#4C7391',
-        rim: '#A9D8F2',
-        base: 0.5,
-        edge: 0.5,
-        power: 2,
-        depthWrite: true,
-      }),
-    [],
-  )
-  const target = useMemo(() => ({ color: new Color(), rim: new Color() }), [])
+  const material = useMemo(createOrganMaterial, [])
+  useEffect(() => () => material.dispose(), [material])
+  const target = useMemo(() => new Color(), [])
 
   useFrame((_, dt) => {
     const { selectedId, hoveredId } = useStore.getState()
     const active = selectedId === id
     const hovered = hoveredId === id
-    target.color.set(active ? accent : hovered ? '#38BDF8' : '#4C7391')
-    target.rim.set(active ? '#FFFFFF' : hovered ? '#E0F4FF' : '#A9D8F2')
+    target.set(active ? accent : hovered ? '#FFFFFF' : '#9AA3AD')
     const t = 1 - Math.exp(-dt * 9)
     const u = material.uniforms
-    u.uColor.value.lerp(target.color, t)
-    u.uRim.value.lerp(target.rim, t)
-    const floor = active ? 0.95 : hovered ? 0.8 : 0
-    const opacity = Math.max(layer.current.organs * (selectedId && !active ? 0.62 : 1), floor)
+    u.uColor.value.lerp(target, t)
+    u.uSolid.value = MathUtils.lerp(u.uSolid.value, active ? 1 : hovered ? 0.35 : 0, t)
+    const opacity = active || hovered ? 1 : layer.current.organs * (selectedId ? 0.3 : 0.7)
     u.uOpacity.value = MathUtils.lerp(u.uOpacity.value, opacity, t)
     // A faint organ must not punch a hole in the bones and nerves behind it.
-    material.depthWrite = u.uOpacity.value > 0.5
+    material.depthWrite = u.uSolid.value > 0.6
   })
 
   return <mesh geometry={geometry} material={material} renderOrder={1} {...pointer} />
@@ -129,7 +111,7 @@ function RegionMarker({ region }: { region: Region }) {
   const hovered = useStore((s) => s.hoveredId === region.id)
   const quiet = useStore((s) => s.selectedId !== null)
   const accent = useAccent()
-  const color = active ? accent : '#38BDF8'
+  const color = active ? accent : '#F4F1EA'
   const still = useMemo(reducedMotion, [])
 
   useFrame(({ camera, clock }) => {
@@ -162,11 +144,11 @@ function RegionMarker({ region }: { region: Region }) {
         <sphereGeometry args={[0.02, 12, 10]} />
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
-      {(hovered || active) && (
+      {hovered && !active && (
         <Html zIndexRange={[15, 0]} style={{ pointerEvents: 'none' }}>
-          <div className="canvas-label" data-active={active || undefined}>
+          <div className="canvas-label">
             <strong>{region.name}</strong>
-            {hovered && !active && <span>{region.subtitle}</span>}
+            <span>{region.subtitle}</span>
           </div>
         </Html>
       )}
@@ -174,12 +156,9 @@ function RegionMarker({ region }: { region: Region }) {
   )
 }
 
-const projected = new Vector3()
-
 function ReferralPath({ path, color, delay }: { path: Pathway; color: string; delay: number }) {
   const end = useRef<Group>(null)
   const pulse = useRef<Mesh>(null)
-  const label = useRef<HTMLDivElement>(null)
   const start = useRef<number | null>(null)
   const [arrived, setArrived] = useState(false)
   const still = useMemo(reducedMotion, [])
@@ -212,7 +191,7 @@ function ReferralPath({ path, color, delay }: { path: Pathway; color: string; de
     [core, halo, materials],
   )
 
-  useFrame(({ camera, clock, size }) => {
+  useFrame(({ camera, clock }) => {
     start.current ??= clock.elapsedTime
     const t = still ? 1 : MathUtils.clamp((clock.elapsedTime - start.current - delay) / 0.95, 0, 1)
     const progress = 1 - (1 - t) ** 3
@@ -222,12 +201,6 @@ function ReferralPath({ path, color, delay }: { path: Pathway; color: string; de
     }
     if (progress > 0.97 && !arrived) setArrived(true)
     end.current?.quaternion.copy(camera.quaternion)
-    if (label.current) {
-      // Open towards the left when the label would run under a panel or off screen.
-      const x = ((projected.set(...tip.point).project(camera).x + 1) / 2) * size.width
-      const edge = size.width - insetsFor(size.width, size.height, true).right
-      label.current.dataset.flip = String(x + 14 + label.current.offsetWidth > edge)
-    }
     if (pulse.current) {
       const wave = still ? 0.3 : (clock.elapsedTime * 0.8 + delay) % 1
       pulse.current.scale.setScalar(0.5 + wave * 1.5)
@@ -251,9 +224,6 @@ function ReferralPath({ path, color, delay }: { path: Pathway; color: string; de
               <meshBasicMaterial color={color} transparent depthTest={false} blending={AdditiveBlending} />
             </mesh>
           </group>
-          <Html zIndexRange={[14, 0]} style={{ pointerEvents: 'none' }}>
-            <div ref={label} className="canvas-label canvas-label--zone">{path.zone}</div>
-          </Html>
         </group>
       )}
     </group>
@@ -265,25 +235,53 @@ function Anatomy({ parts }: { parts: AnatomyParts }) {
   const selected = useSelectedRegion()
   const accent = useAccent()
 
-  const mats = useMemo(
-    () => ({
-      skin: createFresnelMaterial({ color: '#12293B', rim: '#7DD3FC', base: 0.1, edge: 0.92, power: 2.3 }),
-      muscle: createFresnelMaterial({
-        color: '#1C3A50',
-        rim: '#5FA8CC',
-        base: 0.05,
-        edge: 0.3,
+  const muscle = useMemo(
+    () =>
+      createFresnelMaterial({
+        color: '#3A4048',
+        rim: '#AEB6C0',
+        base: 0.03,
+        edge: 0.2,
         power: 1.7,
         inset: 0.009,
-        slices: 0.1,
+        slices: 0.08,
       }),
-      skeleton: createFresnelMaterial({ color: '#8FA6B8', rim: '#EAF4FB', base: 0.42, edge: 0.55, power: 1.6 }),
-      vessels: createFresnelMaterial({ color: '#4F86A8', rim: '#BAE6FD', base: 0.4, edge: 0.4, power: 1.6 }),
-      nerves: createFresnelMaterial({ color: '#7CC7EC', rim: '#F0FAFF', base: 0.55, edge: 0.45, power: 1.4 }),
-    }),
     [],
   )
-  useEffect(() => () => Object.values(mats).forEach((m: ShaderMaterial) => m.dispose()), [mats])
+  useEffect(() => () => muscle.dispose(), [muscle])
+
+  const clouds = useMemo(() => {
+    // Phones get fewer dots: the body is smaller there, and so is the GPU.
+    const n = (count: number) => Math.round(window.innerWidth < DESKTOP ? count * 0.55 : count)
+    const cloud = (
+      layer: keyof typeof DEPTH_CURVES,
+      geometry: AnatomyParts['skin'],
+      count: number,
+      size: number,
+      base: number,
+      edge: number,
+    ) => ({
+      layer,
+      geometry: samplePoints(geometry, n(count)),
+      material: createPointMaterial({ color: '#E9EDF2', size, base, edge }),
+    })
+    return [
+      cloud('skin', parts.skin, 80000, 0.0013, 0.12, 0.8),
+      cloud('skeleton', parts.skeleton, 90000, 0.0013, 0.46, 0.5),
+      cloud('vessels', parts.vessels, 12000, 0.0011, 0.4, 0.4),
+      cloud('nerves', parts.nerves, 22000, 0.0011, 0.45, 0.45),
+      ...Object.values(parts.organs).map((g) => cloud('organs', g, 9000, 0.0011, 0.2, 0.55)),
+    ]
+  }, [parts])
+  useEffect(
+    () => () => {
+      for (const c of clouds) {
+        c.geometry.dispose()
+        c.material.dispose()
+      }
+    },
+    [clouds],
+  )
 
   const depth = useRef(useStore.getState().depth)
   const layer = useRef(
@@ -293,21 +291,30 @@ function Anatomy({ parts }: { parts: AnatomyParts }) {
     >,
   )
   const still = useMemo(reducedMotion, [])
+  const gather = useRef(still ? 1 : 0)
+  const focus = useRef({ amount: 0, point: new Vector3() })
 
-  useFrame((_, dt) => {
+  useFrame(({ size, viewport }, dt) => {
     const goal = useStore.getState().depth
     depth.current = still ? goal : MathUtils.damp(depth.current, goal, 5.5, dt)
     for (const key of Object.keys(DEPTH_CURVES) as (keyof typeof DEPTH_CURVES)[])
       layer.current[key] = sampleCurve(DEPTH_CURVES[key], depth.current)
 
-    for (const [key, material] of Object.entries(mats)) {
-      material.uniforms.uOpacity.value = layer.current[key as keyof typeof mats]
-    }
-    const focus = mats.skin.uniforms
-    focus.uFocusAmount.value = MathUtils.damp(focus.uFocusAmount.value, selected ? 1 : 0, 6, dt)
-    if (selected) {
-      focus.uFocus.value.lerp(new Vector3(...selected.anchor), 1 - Math.exp(-dt * 8))
-      focus.uFocusColor.value.lerp(new Color(accent), 1 - Math.exp(-dt * 8))
+    muscle.uniforms.uOpacity.value = layer.current.muscle
+    // Cap the step: the first frame after loading can be very long.
+    gather.current = Math.min(1, gather.current + Math.min(dt, 0.05) / 1.9)
+
+    focus.current.amount = MathUtils.damp(focus.current.amount, selected ? 1 : 0, 6, dt)
+    if (selected) focus.current.point.set(...selected.anchor)
+    const scale = (size.height * viewport.dpr) / (2 * Math.tan(MathUtils.degToRad(FOV / 2)))
+    for (const cloud of clouds) {
+      const u = cloud.material.uniforms
+      u.uOpacity.value = layer.current[cloud.layer]
+      u.uGather.value = gather.current
+      u.uScale.value = scale
+      u.uPixelRatio.value = viewport.dpr
+      u.uFocusAmount.value = focus.current.amount
+      u.uFocus.value.copy(focus.current.point)
     }
   })
 
@@ -316,11 +323,17 @@ function Anatomy({ parts }: { parts: AnatomyParts }) {
       {Object.entries(parts.organs).map(([id, geometry]) => (
         <Organ key={id} id={id} geometry={geometry} layer={layer} />
       ))}
-      <mesh geometry={parts.vessels} material={mats.vessels} renderOrder={2} raycast={() => null} />
-      <mesh geometry={parts.skeleton} material={mats.skeleton} renderOrder={3} raycast={() => null} />
-      <mesh geometry={parts.nerves} material={mats.nerves} renderOrder={4} raycast={() => null} />
-      <mesh geometry={parts.skin} material={mats.muscle} renderOrder={5} raycast={() => null} />
-      <mesh geometry={parts.skin} material={mats.skin} renderOrder={6} raycast={() => null} />
+      <mesh geometry={parts.skin} material={muscle} renderOrder={2} raycast={() => null} />
+      {clouds.map((c, i) => (
+        <points
+          key={i}
+          geometry={c.geometry}
+          material={c.material}
+          renderOrder={3}
+          frustumCulled={false}
+          raycast={() => null}
+        />
+      ))}
 
       {regions?.map((region) => <RegionMarker key={region.id} region={region} />)}
       {selected?.pathways.map((path, i) => (
@@ -365,6 +378,7 @@ function CameraRig() {
   const nonce = useStore((s) => s.viewNonce)
   const regions = useStore((s) => s.graph?.regions)
   const hasRegion = useStore((s) => s.selectedId !== null)
+  const bannerBottom = useStore((s) => s.bannerBottom)
   const setCapture = useStore((s) => s.setCapture)
   const first = useRef(true)
 
@@ -386,7 +400,7 @@ function CameraRig() {
       from = REGION_VIEWS[region.view]
     }
 
-    const inset = insetsFor(size.width, size.height, hasRegion)
+    const inset = insetsFor(size.width, size.height, hasRegion, bannerBottom)
     const freeW = size.width - inset.left - inset.right
     const freeH = size.height - inset.top - inset.bottom
     const extent = box.getSize(new Vector3())
@@ -408,12 +422,12 @@ function CameraRig() {
       0,
       animate,
     )
-  }, [view, nonce, regions, hasRegion, size.width, size.height])
+  }, [view, nonce, regions, hasRegion, bannerBottom, size.width, size.height])
 
   useEffect(() => {
     setCapture(() => {
       gl.render(scene, camera)
-      const inset = insetsFor(size.width, size.height, true)
+      const inset = insetsFor(size.width, size.height, true, bannerBottom)
       const ratio = gl.domElement.width / size.width
       const w = size.width - inset.left - inset.right
       const h = size.height - inset.top - inset.bottom
@@ -422,7 +436,7 @@ function CameraRig() {
       out.width = out.height = 720
       const ctx = out.getContext('2d')
       if (!ctx) return null
-      ctx.fillStyle = '#07090D'
+      ctx.fillStyle = '#060708'
       ctx.fillRect(0, 0, 720, 720)
       ctx.drawImage(
         gl.domElement,
@@ -438,7 +452,7 @@ function CameraRig() {
       return out.toDataURL('image/jpeg', 0.9)
     })
     return () => setCapture(null)
-  }, [gl, scene, camera, size.width, size.height, setCapture])
+  }, [gl, scene, camera, size.width, size.height, bannerBottom, setCapture])
 
   return (
     <CameraControls
@@ -457,6 +471,8 @@ function CameraRig() {
 
 export function BodyScannerCanvas() {
   const hovered = useStore((s) => s.hoveredId !== null)
+  const accent = useAccent()
+  const leaders = useRef<HTMLDivElement>(null)
   return (
     <div
       className="absolute inset-0"
@@ -465,14 +481,16 @@ export function BodyScannerCanvas() {
       aria-label="3D body. Every region can also be opened from the region list."
     >
       <Canvas flat dpr={[1, 2]} camera={{ fov: FOV, near: 0.05, far: 30, position: [0, 0.9, 4] }}>
-        <color attach="background" args={['#07090D']} />
+        <color attach="background" args={['#060708']} />
         <ModelBoundary>
           <Suspense fallback={null}>
             {GLB_URL ? <GltfModel url={GLB_URL} /> : <ProceduralModel />}
           </Suspense>
         </ModelBoundary>
         <CameraRig />
+        <LeaderDriver layer={leaders} />
       </Canvas>
+      <Leaders layer={leaders} color={accent} />
     </div>
   )
 }

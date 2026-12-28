@@ -1,16 +1,37 @@
 import { Phone, TriangleAlert } from 'lucide-react'
+import { useEffect, useRef } from 'react'
 import { useStore } from '../store'
 
 export function AlertBanner() {
   const analysis = useStore((s) => s.analysis)
   const numbers = useStore((s) => s.graph?.emergency_numbers)
-  if (analysis?.triage.level !== 'emergency') return null
+  const setBottom = useStore((s) => s.setBannerBottom)
+  const box = useRef<HTMLDivElement>(null)
+  const shown = analysis?.triage.level === 'emergency'
+
+  // The camera frames the body below the banner, so report where it ends.
+  useEffect(() => {
+    const el = box.current
+    if (!shown || !el) return
+    const report = () => setBottom(Math.round(el.getBoundingClientRect().bottom))
+    const observer = new ResizeObserver(report)
+    observer.observe(el)
+    window.addEventListener('resize', report)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', report)
+      setBottom(0)
+    }
+  }, [shown, setBottom])
+
+  if (!analysis || !shown) return null
 
   // On phones the region sheet carries the full wording, so the body stays visible.
   return (
     <div
+      ref={box}
       role="alert"
-      className="pointer-events-auto rounded-xl border border-alert bg-[#2a0a0d] p-2.5 text-white lg:absolute lg:top-4 lg:left-[272px] lg:right-[416px] lg:mx-auto lg:max-w-xl lg:p-4"
+      className="pointer-events-auto rounded-md border border-alert bg-[#2a0a0d] p-2.5 text-white lg:absolute lg:top-4 lg:left-[240px] lg:right-[400px] lg:mx-auto lg:max-w-xl lg:p-3"
     >
       <div className="flex gap-3">
         <TriangleAlert className="mt-0.5 size-5 shrink-0 text-[#fca5a5]" aria-hidden />
@@ -22,7 +43,7 @@ export function AlertBanner() {
               <a
                 key={n.number}
                 href={`tel:${n.number}`}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-white px-2 lg:px-3 text-[13px] font-semibold text-[#7f1d1d] hover:bg-[#fee2e2]"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-md bg-white px-2 lg:px-3 text-[13px] font-semibold text-[#7f1d1d] hover:bg-[#fee2e2]"
               >
                 <Phone className="size-3.5" aria-hidden />
                 <span className="tabular-nums">{n.number}</span>
