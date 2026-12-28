@@ -169,6 +169,16 @@
       0 0 10px var(--color-ground);
     animation: leader-in 0.5s ease-out backwards;
   }
+  /* Dims the dots behind the words, without a visible box. */
+  .leader::before {
+    content: '';
+    position: absolute;
+    inset: -4px -6px;
+    z-index: -1;
+    background: var(--color-ground);
+    opacity: 0.82;
+    filter: blur(7px);
+  }
   .leader[data-side='left'] {
     text-align: right;
   }

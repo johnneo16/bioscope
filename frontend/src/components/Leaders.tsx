@@ -7,6 +7,7 @@ import { useSelectedRegion, useStore } from '../store'
 
 const GAP = 22
 const MARGIN = 16
+const SIDE_MARGIN = 5
 
 /** The first point is the organ, the rest are the places its pain can be felt. */
 const pointsOf = (region: Region) => [region.anchor, ...region.pathways.map((p) => p.points.at(-1)!)]
@@ -63,10 +64,11 @@ export function LeaderDriver({ layer }: { layer: RefObject<HTMLDivElement | null
       v.set(...p).project(camera)
       const x = ((v.x + 1) / 2) * size.width
       const y = ((1 - v.y) / 2) * size.height
-      // A label changes side only once its point is clearly across the middle.
+      // A small margin stops flicker. Keep it small: a left and a right point can sit
+      // close to the middle, and a label stuck on the wrong side reads as the wrong side.
       if (i === 0) left[i] = true
       else if (left[i] === undefined) left[i] = x < middle
-      else if (Math.abs(x - middle) > 36) left[i] = x < middle
+      else if (Math.abs(x - middle) > SIDE_MARGIN) left[i] = x < middle
       return { i, x, y, h: labels[i].offsetHeight, w: labels[i].offsetWidth, top: 0 }
     })
 

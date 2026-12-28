@@ -27,6 +27,8 @@ import { LeaderDriver, Leaders } from './Leaders'
 const FOV = 30
 /** Far enough to fit a whole pathway in the strip a phone has left during an emergency. */
 const MAX_DISTANCE = 14
+/** Metres of body a region view always shows, so labels have clear space beside the torso. */
+const MIN_REGION_HEIGHT = 0.8
 
 /** Opacity of each tissue at depth 0 (skin), 1 (msk), 2 (organs) and 3 (neural). */
 const DEPTH_CURVES = {
@@ -395,7 +397,8 @@ function CameraRig() {
     // Metres per pixel needed to fit the box into the uncovered area.
     // With a region open, leave a column on each side for its labels.
     const roomW = Math.min(freeW * 0.86, view.kind === 'region' ? freeW - LABEL_ROOM * 2 : freeW)
-    const fit = Math.max(extent.y / (freeH * 0.94), Math.max(extent.x, 0.3) / roomW)
+    const tall = view.kind === 'region' ? Math.max(extent.y, MIN_REGION_HEIGHT) : extent.y
+    const fit = Math.max(tall / (freeH * 0.94), Math.max(extent.x, 0.3) / roomW)
     const perMetre = size.height / (2 * Math.tan(MathUtils.degToRad(FOV / 2)))
     const distance = MathUtils.clamp(fit * perMetre, 0.8, MAX_DISTANCE)
     // The offset below must match the distance in use, not the one asked for.
