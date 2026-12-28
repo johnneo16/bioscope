@@ -1,21 +1,15 @@
-"""Free text -> standard tags.
+"""Free text -> standard tags, by keywords.
 
-`KeywordParser` is the stand-in for an LLM. To plug one in, write a class with
-the same `parse` signature, have the model return `ParseResponse` as structured
-output, and return it from `get_parser`. Nothing else has to change, because the
-triage rules only ever see validated tags and never the raw text.
+This runs when the person has not agreed to AI reading, and whenever the AI
+reader (`ai_reader.py`) cannot answer. The triage rules only ever see validated
+tags, never the raw text.
 """
 
 from __future__ import annotations
 
 import re
-from typing import Protocol
 
 from .models import ParseResponse
-
-
-class SymptomParser(Protocol):
-    def parse(self, text: str) -> ParseResponse: ...
 
 
 # The earliest mention wins, because people name where it starts before where it
@@ -136,8 +130,3 @@ class KeywordParser:
             duration=first(DURATION_PATTERNS),
             negated=negated,
         )
-
-
-def get_parser() -> SymptomParser:
-    """FastAPI dependency: swap the return value to plug in an LLM parser."""
-    return KeywordParser()

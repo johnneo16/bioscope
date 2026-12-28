@@ -80,4 +80,10 @@ export interface ParseResponse extends Entry {
   engine: string
   region_id: string | null
   negated: string[]
+  /** Things the person may have meant. Never apply without their confirmation. */
+  suggested: Entry & { region_id: string | null }
+  incomplete: boolean
+  not_covered: string[]
+  /** AI was asked for but did not answer, so this is the keyword result. */
+  ai_unavailable: boolean
 }

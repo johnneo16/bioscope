@@ -218,6 +218,18 @@ class AnalyzeResponse(BaseModel):
 
 class ParseRequest(Strict):
     text: str = Field(min_length=1, max_length=2000)
+    # True only after the person agreed to send this text to the AI service.
+    use_ai: bool = False
+
+
+class Suggestion(BaseModel):
+    """Things the person may have meant. Never applied until they confirm."""
+
+    region_id: str | None = None
+    sensations: list[Sensation] = []
+    associated: list[str] = []
+    onset: Onset | None = None
+    duration: Duration | None = None
 
 
 class ParseResponse(BaseModel):
@@ -228,3 +240,9 @@ class ParseResponse(BaseModel):
     onset: Onset | None
     duration: Duration | None
     negated: list[str]
+    suggested: Suggestion = Suggestion()
+    # Part of the text fits no tag, so the result does not cover all of it.
+    incomplete: bool = False
+    not_covered: list[str] = []
+    # AI was asked for but did not answer, so this is the keyword result.
+    ai_unavailable: bool = False

@@ -9,6 +9,7 @@ React + Vite + TypeScript + three.js UI in `frontend/`, FastAPI rules service in
 - Every red-flag rule needs a `source`. Adding a symptom must never lower the triage level.
 - A failed request must never leave an old "no red flag" result on screen.
 - `frontend/src/lib/types.ts` mirrors `backend/app/models.py`. Change both together.
+- What people type is health information. Never log or save it, and send it to the AI reader only after they agree.
 
 ## Conventions
 
@@ -27,5 +28,6 @@ React + Vite + TypeScript + three.js UI in `frontend/`, FastAPI rules service in
 ## Not built yet
 
 - Clinician review of the graph
-- LLM parser behind `get_parser()`
+- Screen for the AI reader: consent notice, "Did you mean...?" choices, fallback note. Until then nothing sends `use_ai`
+- Comparison of the AI reader's models on `backend/evals` (paid)
 - Labels or picking for single muscles, bones and nerves: each tissue is one point cloud

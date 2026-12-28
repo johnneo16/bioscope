@@ -57,7 +57,7 @@ The response has `"level": "emergency"`.
 | --- | --- |
 | `GET /api/regions` | Regions, anchors, nerve supply, pathway control points, possible red flags |
 | `POST /api/analyze` | Tags in; triage level, matched rules, reasoning and three questions out |
-| `POST /api/parse-symptoms` | Free text in, standard tags out. A keyword stub for now |
+| `POST /api/parse-symptoms` | Free text in, standard tags out. Keywords by default; `use_ai: true` asks the AI reader |
 | `GET /api/health` | Status and graph version |
 
 ## Where things are
@@ -65,7 +65,9 @@ The response has `"level": "emergency"`.
 ```
 backend/app/data/anatomy_graph.json   all medical content and rules
 backend/app/engine.py                 rule matching and reasoning text
-backend/app/parser.py                 free-text parser, the LLM plug-in point
+backend/app/parser.py                 free-text parser by keywords, the fallback
+backend/app/ai_reader.py              free-text reader by a Claude model, off by default
+backend/evals/                        60 test sentences and the script that scores a reader
 frontend/src/store.ts                 zustand state and the analyze call
 frontend/src/components/BodyScannerCanvas.tsx   scene, camera, pathways
 frontend/src/components/Leaders.tsx             side labels and dotted lines
@@ -85,7 +87,17 @@ frontend/scripts/build-anatomy.mjs              builds the 3D body from open dat
 
 **Change the 3D body.** The two files in `frontend/public/anatomy/` come from `frontend/scripts/build-anatomy.mjs`. Its header lists the tools it needs, and `ATTRIBUTION.md` names the exact source commits. Pathways and markers live in `anatomy_graph.json`, so move those too if the body changes.
 
-**Plug in an LLM.** Write a class with `parse(text) -> ParseResponse` and return it from `get_parser()` in `parser.py`. Keep triage in the rules: the model should only produce tags.
+**AI reader.** `backend/app/ai_reader.py` can ask a Claude model to turn free text into the app's tags. The rules still decide urgency. It is off, and no screen uses it yet. It runs only when the server has `BIOSCOPE_AI=1` and the request has `use_ai: true`, which must mean the person agreed to send their text to Anthropic. Any failure, or no answer in 6 seconds, gives the keyword result with `ai_unavailable: true`.
+
+| Variable | Default |
+|---|---|
+| `BIOSCOPE_AI` | off; `1` turns it on |
+| `BIOSCOPE_AI_MODEL` | `claude-opus-5-5` |
+| `BIOSCOPE_AI_DAILY_LIMIT` | `200` requests per server process |
+
+It uses the Anthropic SDK's normal sign-in: `ant auth login` or `ANTHROPIC_API_KEY` (ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart). Do not set `ANTHROPIC_LOG=debug`: it can write what people typed to the log.
+
+**Score a reader.** `cd backend && python -m evals.run` scores the keywords, free and offline. Adding `--ai` calls the paid API.
 
 **Change medical content.** Edit `anatomy_graph.json`, then run the tests.
 

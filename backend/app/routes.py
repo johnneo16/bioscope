@@ -4,9 +4,9 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
 
+from .ai_reader import AIReader, get_ai_reader, read_symptoms
 from .engine import UnknownRegionError, UnknownSymptomError, analyze, list_regions, load_graph
 from .models import AnalyzeRequest, AnalyzeResponse, ParseRequest, ParseResponse, RegionsResponse
-from .parser import SymptomParser, get_parser
 
 router = APIRouter(prefix="/api", tags=["anatomy"])
 
@@ -32,7 +32,7 @@ def post_analyze(req: AnalyzeRequest) -> AnalyzeResponse:
 
 
 @router.post("/parse-symptoms")
-def post_parse_symptoms(
-    req: ParseRequest, parser: Annotated[SymptomParser, Depends(get_parser)]
+async def post_parse_symptoms(
+    req: ParseRequest, ai: Annotated[AIReader | None, Depends(get_ai_reader)]
 ) -> ParseResponse:
-    return parser.parse(req.text)
+    return await read_symptoms(req.text, use_ai=req.use_ai, ai=ai)
