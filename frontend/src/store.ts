@@ -22,6 +22,7 @@ interface State {
   entries: Record<string, Entry>
   analysis: Analysis | null
   analysisStatus: 'idle' | 'loading' | 'ready' | 'error'
+  bodyStatus: 'loading' | 'ready' | 'error'
   briefOpen: boolean
   /** Lower edge of the emergency banner in CSS pixels, or 0. The body is framed below it. */
   bannerBottom: number
@@ -36,6 +37,7 @@ interface State {
   patchEntry: (patch: Partial<Entry>) => void
   applyParsed: (parsed: ParseResponse) => string | null
   runAnalysis: () => void
+  setBodyStatus: (status: State['bodyStatus']) => void
   setBriefOpen: (open: boolean) => void
   setBannerBottom: (bottom: number) => void
   setCapture: (capture: State['capture']) => void
@@ -59,6 +61,7 @@ export const useStore = create<State>((set, get) => ({
   entries: {},
   analysis: null,
   analysisStatus: 'idle',
+  bodyStatus: 'loading',
   briefOpen: false,
   bannerBottom: 0,
   capture: null,
@@ -145,6 +148,7 @@ export const useStore = create<State>((set, get) => ({
     }, 80)
   },
 
+  setBodyStatus: (bodyStatus) => set({ bodyStatus }),
   setBriefOpen: (briefOpen) => set({ briefOpen }),
   setBannerBottom: (bannerBottom) => set({ bannerBottom }),
   setCapture: (capture) => set({ capture }),

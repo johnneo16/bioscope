@@ -1,4 +1,6 @@
 export const DESKTOP = 1024
+/** Width kept free for one column of side labels. */
+export const LABEL_ROOM = 112
 
 /** Space covered by panels, in CSS pixels, so the scene can centre on what is left. */
 export function insetsFor(width: number, height: number, hasRegion: boolean, bannerBottom: number) {

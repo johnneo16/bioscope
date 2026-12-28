@@ -38,14 +38,14 @@ export function AlertBanner() {
         <div className="min-w-0">
           <p className="font-semibold">{analysis.triage.headline}</p>
           <p className="mt-0.5 hidden text-[13px] lg:block leading-snug text-[#fecaca]">{analysis.triage.action}</p>
-          <div className="mt-2 flex flex-wrap gap-1.5 lg:gap-2">
+          <div className="mt-2 -ml-8 flex flex-wrap gap-1 lg:ml-0 lg:gap-2">
             {numbers?.map((n) => (
               <a
                 key={n.number}
                 href={`tel:${n.number}`}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-md bg-white px-2 lg:px-3 text-[13px] font-semibold text-[#7f1d1d] hover:bg-[#fee2e2]"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-md bg-white px-1.5 lg:px-3 text-[13px] font-semibold text-[#7f1d1d] hover:bg-[#fee2e2]"
               >
-                <Phone className="size-3.5" aria-hidden />
+                <Phone className="size-3.5 max-[389px]:hidden" aria-hidden />
                 <span className="tabular-nums">{n.number}</span>
                 <span className="font-normal">{n.region}</span>
               </a>

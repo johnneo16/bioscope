@@ -343,6 +343,13 @@ export function InspectorPanel() {
         ) : (
           status === 'ready' && <RegionList />
         )}
+        <p className="px-4 pb-4 text-[12px] leading-snug text-soft">
+          Anatomy adapted from{' '}
+          <a className="underline hover:text-ink" href="/anatomy/ATTRIBUTION.md" target="_blank" rel="noreferrer">
+            BodyParts3D (CC BY 4.0) and Z-Anatomy (CC BY-SA 4.0)
+          </a>
+          .
+        </p>
       </div>
     </aside>
   )

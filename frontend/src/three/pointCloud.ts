@@ -1,41 +1,4 @@
-import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, Mesh, ShaderMaterial, Vector3 } from 'three'
-import { MeshSurfaceSampler } from 'three/examples/jsm/math/MeshSurfaceSampler.js'
-
-/** Small seeded generator, so the body has the same grain on every visit. */
-function seeded(seed: number) {
-  let s = seed
-  return () => {
-    s = (s + 0x6d2b79f5) | 0
-    let t = Math.imul(s ^ (s >>> 15), 1 | s)
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
-}
-
-/** Spreads `count` dots evenly over a surface. */
-export function samplePoints(source: BufferGeometry, count: number): BufferGeometry {
-  const random = seeded(count)
-  const sampler = new MeshSurfaceSampler(new Mesh(source))
-  // Present in three.js, but missing from its type definitions.
-  ;(sampler as unknown as { setRandomGenerator(fn: () => number): void }).setRandomGenerator(random)
-  sampler.build()
-  const positions = new Float32Array(count * 3)
-  const normals = new Float32Array(count * 3)
-  const seeds = new Float32Array(count)
-  const p = new Vector3()
-  const n = new Vector3()
-  for (let i = 0; i < count; i++) {
-    sampler.sample(p, n)
-    p.toArray(positions, i * 3)
-    n.toArray(normals, i * 3)
-    seeds[i] = random()
-  }
-  const out = new BufferGeometry()
-  out.setAttribute('position', new BufferAttribute(positions, 3))
-  out.setAttribute('normal', new BufferAttribute(normals, 3))
-  out.setAttribute('aSeed', new BufferAttribute(seeds, 1))
-  return out
-}
+import { AdditiveBlending, Color, ShaderMaterial, Vector3 } from 'three'
 
 interface PointOptions {
   color: string
@@ -120,9 +83,12 @@ export function createOrganMaterial(): ShaderMaterial {
     vertexShader: /* glsl */ `
       varying vec3 vNormalView;
       varying vec3 vToEye;
+      attribute float aTone;
       varying vec3 vBody;
+      varying float vTone;
       void main() {
         vBody = position;
+        vTone = aTone;
         vec4 view = modelViewMatrix * vec4(position, 1.0);
         vNormalView = normalMatrix * normal;
         vToEye = -view.xyz;
@@ -134,6 +100,7 @@ export function createOrganMaterial(): ShaderMaterial {
       varying vec3 vNormalView;
       varying vec3 vToEye;
       varying vec3 vBody;
+      varying float vTone;
 
       float hash(vec3 p) {
         p = fract(p * 0.3183099 + 0.1);
@@ -160,7 +127,9 @@ export function createOrganMaterial(): ShaderMaterial {
         float diffuse = clamp(dot(n, key) * 0.6 + 0.4, 0.0, 1.0);
         float rim = pow(1.0 - abs(dot(n, eye)), 2.2);
         float gloss = pow(max(dot(n, normalize(key + eye)), 0.0), 34.0);
-        vec3 lit = uColor * (0.05 + 0.8 * diffuse * diffuse) * (0.5 + 0.6 * grain);
+        // Surface vessels are a darker shade of the same colour, never red on their own.
+        vec3 tissue = uColor * mix(vec3(1.0), vec3(0.5, 0.36, 0.3), vTone);
+        vec3 lit = tissue * (0.05 + 0.85 * diffuse * diffuse) * (0.74 + 0.32 * grain);
         lit += uColor * rim * 0.45 + vec3(1.0, 0.97, 0.92) * gloss * 0.32;
 
         vec3 color = mix(uColor, lit, uSolid);

@@ -13,7 +13,8 @@ React + Vite + TypeScript + three.js UI in `frontend/`, FastAPI rules service in
 ## Conventions
 
 - Body space is metres: +x patient left, +y up from the floor, +z towards the front. Height is 1.75.
-- Colors: cyan is normal, amber is urgent, crimson is only for emergencies.
+- Colors: ivory is normal, amber is urgent, crimson is only for emergencies.
+- The body comes from `frontend/scripts/build-anatomy.mjs`. Keep the credits in `frontend/public/anatomy/ATTRIBUTION.md` and the link to them in the app. `nerves-lungs.glb` is CC BY-SA 4.0, so keep it a separate file. Never add Z-Anatomy's kidney or inner ear: they are non-commercial.
 - Animations respect `prefers-reduced-motion`.
 - Scene state that changes every frame stays in refs and shader uniforms, not in React state.
 
@@ -27,5 +28,4 @@ React + Vite + TypeScript + three.js UI in `frontend/`, FastAPI rules service in
 
 - Clinician review of the graph
 - LLM parser behind `get_parser()`
-- Real anatomy model through `VITE_BODY_GLB_URL`
-- Muscle detail: the musculoskeletal layer shows bones and a contour shell only
+- Labels or picking for single muscles, bones and nerves: each tissue is one point cloud

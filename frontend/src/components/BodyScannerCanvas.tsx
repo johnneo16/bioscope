@@ -4,6 +4,7 @@ import { Component, type ReactNode, Suspense, useEffect, useMemo, useRef, useSta
 import {
   AdditiveBlending,
   Box3,
+  type BufferGeometry,
   CatmullRomCurve3,
   Color,
   type Group,
@@ -15,22 +16,22 @@ import {
   Vector3,
 } from 'three'
 import { LEVELS } from '../lib/labels'
-import { DESKTOP, insetsFor } from '../lib/layout'
+import { DESKTOP, LABEL_ROOM, insetsFor } from '../lib/layout'
 import type { Pathway, Region, Vec3 } from '../lib/types'
-import { type AnatomyParts, getProceduralAnatomy } from '../three/proceduralAnatomy'
-import { createFresnelMaterial, createPathMaterial } from '../three/materials'
-import { createOrganMaterial, createPointMaterial, samplePoints } from '../three/pointCloud'
-import { useGltfAnatomy } from '../three/useGltfAnatomy'
+import { type AnatomyParts, type DotLayer, useAnatomy } from '../three/anatomy'
+import { createPathMaterial } from '../three/materials'
+import { createOrganMaterial, createPointMaterial } from '../three/pointCloud'
 import { type Preset, useSelectedRegion, useStore } from '../store'
 import { LeaderDriver, Leaders } from './Leaders'
 
-const GLB_URL: string | undefined = import.meta.env.VITE_BODY_GLB_URL
 const FOV = 30
+/** Far enough to fit a whole pathway in the strip a phone has left during an emergency. */
+const MAX_DISTANCE = 14
 
 /** Opacity of each tissue at depth 0 (skin), 1 (msk), 2 (organs) and 3 (neural). */
 const DEPTH_CURVES = {
   skin: [1, 0.7, 0.75, 0.7],
-  muscle: [0, 1, 0.16, 0.08],
+  muscles: [0, 1, 0.1, 0.05],
   skeleton: [0.22, 1, 0.85, 0.5],
   organs: [0.42, 0.26, 1, 0.16],
   vessels: [0.05, 0.1, 0.85, 0.12],
@@ -75,7 +76,7 @@ function Organ({
   layer,
 }: {
   id: string
-  geometry: AnatomyParts['skin']
+  geometry: BufferGeometry
   layer: { current: Record<keyof typeof DEPTH_CURVES, number> }
 }) {
   const known = useStore((s) => s.graph?.regions.some((r) => r.id === id) ?? false)
@@ -235,50 +236,33 @@ function Anatomy({ parts }: { parts: AnatomyParts }) {
   const selected = useSelectedRegion()
   const accent = useAccent()
 
-  const muscle = useMemo(
-    () =>
-      createFresnelMaterial({
-        color: '#3A4048',
-        rim: '#AEB6C0',
-        base: 0.03,
-        edge: 0.2,
-        power: 1.7,
-        inset: 0.009,
-        slices: 0.08,
-      }),
-    [],
-  )
-  useEffect(() => () => muscle.dispose(), [muscle])
-
   const clouds = useMemo(() => {
-    // Phones get fewer dots: the body is smaller there, and so is the GPU.
-    const n = (count: number) => Math.round(window.innerWidth < DESKTOP ? count * 0.55 : count)
-    const cloud = (
-      layer: keyof typeof DEPTH_CURVES,
-      geometry: AnatomyParts['skin'],
-      count: number,
-      size: number,
-      base: number,
-      edge: number,
-    ) => ({
-      layer,
-      geometry: samplePoints(geometry, n(count)),
-      material: createPointMaterial({ color: '#E9EDF2', size, base, edge }),
+    // Phones draw fewer dots: the body is smaller there, and so is the GPU.
+    const share = window.innerWidth < DESKTOP ? 0.55 : 1
+    const looks: Record<DotLayer, [curve: keyof typeof DEPTH_CURVES, size: number, base: number, edge: number]> = {
+      skin: ['skin', 0.0013, 0.12, 0.8],
+      skeleton: ['skeleton', 0.0013, 0.46, 0.5],
+      muscles: ['muscles', 0.0012, 0.22, 0.55],
+      vessels: ['vessels', 0.0011, 0.4, 0.4],
+      brain: ['nerves', 0.0012, 0.35, 0.5],
+      nerves: ['nerves', 0.0012, 0.5, 0.45],
+      heart: ['organs', 0.0011, 0.2, 0.55],
+      lungs: ['organs', 0.0011, 0.2, 0.55],
+      liver: ['organs', 0.0011, 0.2, 0.55],
+      stomach: ['organs', 0.0011, 0.2, 0.55],
+      kidneys: ['organs', 0.0011, 0.2, 0.55],
+    }
+    return (Object.keys(looks) as DotLayer[]).map((name) => {
+      const [layer, size, base, edge] = looks[name]
+      const geometry = parts.dots[name]
+      // The dots are stored in random order, so a prefix is still an even scan.
+      geometry.setDrawRange(0, Math.round(geometry.getAttribute('position').count * share))
+      return { layer, geometry, material: createPointMaterial({ color: '#E9EDF2', size, base, edge }) }
     })
-    return [
-      cloud('skin', parts.skin, 80000, 0.0013, 0.12, 0.8),
-      cloud('skeleton', parts.skeleton, 90000, 0.0013, 0.46, 0.5),
-      cloud('vessels', parts.vessels, 12000, 0.0011, 0.4, 0.4),
-      cloud('nerves', parts.nerves, 22000, 0.0011, 0.45, 0.45),
-      ...Object.values(parts.organs).map((g) => cloud('organs', g, 9000, 0.0011, 0.2, 0.55)),
-    ]
   }, [parts])
   useEffect(
     () => () => {
-      for (const c of clouds) {
-        c.geometry.dispose()
-        c.material.dispose()
-      }
+      for (const c of clouds) c.material.dispose()
     },
     [clouds],
   )
@@ -300,7 +284,6 @@ function Anatomy({ parts }: { parts: AnatomyParts }) {
     for (const key of Object.keys(DEPTH_CURVES) as (keyof typeof DEPTH_CURVES)[])
       layer.current[key] = sampleCurve(DEPTH_CURVES[key], depth.current)
 
-    muscle.uniforms.uOpacity.value = layer.current.muscle
     // Cap the step: the first frame after loading can be very long.
     gather.current = Math.min(1, gather.current + Math.min(dt, 0.05) / 1.9)
 
@@ -323,7 +306,6 @@ function Anatomy({ parts }: { parts: AnatomyParts }) {
       {Object.entries(parts.organs).map(([id, geometry]) => (
         <Organ key={id} id={id} geometry={geometry} layer={layer} />
       ))}
-      <mesh geometry={parts.skin} material={muscle} renderOrder={2} raycast={() => null} />
       {clouds.map((c, i) => (
         <points
           key={i}
@@ -343,27 +325,32 @@ function Anatomy({ parts }: { parts: AnatomyParts }) {
   )
 }
 
-const ProceduralModel = () => <Anatomy parts={getProceduralAnatomy()} />
-const GltfModel = ({ url }: { url: string }) => <Anatomy parts={useGltfAnatomy(url)} />
+function Body() {
+  const parts = useAnatomy()
+  const setBodyStatus = useStore((s) => s.setBodyStatus)
+  useEffect(() => setBodyStatus('ready'), [setBodyStatus])
+  return <Anatomy parts={parts} />
+}
 
-/** A missing or malformed .glb falls back to the built-in body. */
-class ModelBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+/** Without the anatomy files the region list and the red-flag check still work. */
+class BodyBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false }
   static getDerivedStateFromError() {
     return { failed: true }
   }
   componentDidCatch(error: unknown) {
-    console.warn('Could not use VITE_BODY_GLB_URL, showing the built-in body instead.', error)
+    console.error('Could not load the anatomy files.', error)
+    useStore.getState().setBodyStatus('error')
   }
   render() {
-    return this.state.failed ? <ProceduralModel /> : this.props.children
+    return this.state.failed ? null : this.props.children
   }
 }
 
 const PRESETS: Record<Preset, { min: Vec3; max: Vec3; from: Vec3 }> = {
   anterior: { min: [-0.36, 0, 0], max: [0.36, 1.76, 0], from: [0, 0.03, 1] },
   posterior: { min: [-0.36, 0, 0], max: [0.36, 1.76, 0], from: [0, 0.03, -1] },
-  thorax: { min: [-0.24, 1.0, 0], max: [0.24, 1.52, 0], from: [0.12, 0.06, 1] },
+  thorax: { min: [-0.24, 1.06, 0], max: [0.24, 1.58, 0], from: [0.12, 0.06, 1] },
 }
 const REGION_VIEWS: Record<Region['view'], Vec3> = {
   anterior: [0.2, 0.08, 1],
@@ -406,12 +393,13 @@ function CameraRig() {
     const extent = box.getSize(new Vector3())
     const center = box.getCenter(new Vector3())
     // Metres per pixel needed to fit the box into the uncovered area.
-    const scale = Math.max(extent.y / (freeH * 0.94), Math.max(extent.x, 0.3) / (freeW * 0.86))
-    const distance = MathUtils.clamp(
-      (scale * size.height) / (2 * Math.tan(MathUtils.degToRad(FOV / 2))),
-      0.8,
-      8,
-    )
+    // With a region open, leave a column on each side for its labels.
+    const roomW = Math.min(freeW * 0.86, view.kind === 'region' ? freeW - LABEL_ROOM * 2 : freeW)
+    const fit = Math.max(extent.y / (freeH * 0.94), Math.max(extent.x, 0.3) / roomW)
+    const perMetre = size.height / (2 * Math.tan(MathUtils.degToRad(FOV / 2)))
+    const distance = MathUtils.clamp(fit * perMetre, 0.8, MAX_DISTANCE)
+    // The offset below must match the distance in use, not the one asked for.
+    const scale = distance / perMetre
     const eye = new Vector3(...from).normalize().multiplyScalar(distance).add(center)
     const animate = !first.current && !reducedMotion()
     first.current = false
@@ -459,7 +447,7 @@ function CameraRig() {
       ref={controls}
       camera={camera as PerspectiveCamera}
       minDistance={0.5}
-      maxDistance={9}
+      maxDistance={MAX_DISTANCE}
       minPolarAngle={0.25}
       maxPolarAngle={Math.PI - 0.35}
       smoothTime={0.42}
@@ -473,6 +461,7 @@ export function BodyScannerCanvas() {
   const hovered = useStore((s) => s.hoveredId !== null)
   const accent = useAccent()
   const leaders = useRef<HTMLDivElement>(null)
+  const status = useStore((s) => s.bodyStatus)
   return (
     <div
       className="absolute inset-0"
@@ -482,15 +471,23 @@ export function BodyScannerCanvas() {
     >
       <Canvas flat dpr={[1, 2]} camera={{ fov: FOV, near: 0.05, far: 30, position: [0, 0.9, 4] }}>
         <color attach="background" args={['#060708']} />
-        <ModelBoundary>
+        <BodyBoundary>
           <Suspense fallback={null}>
-            {GLB_URL ? <GltfModel url={GLB_URL} /> : <ProceduralModel />}
+            <Body />
           </Suspense>
-        </ModelBoundary>
+        </BodyBoundary>
         <CameraRig />
         <LeaderDriver layer={leaders} />
       </Canvas>
-      <Leaders layer={leaders} color={accent} />
+      {status === 'ready' ? (
+        <Leaders layer={leaders} color={accent} />
+      ) : (
+        <p className="body-status" role="status">
+          {status === 'loading'
+            ? 'Loading the 3D body…'
+            : 'The 3D body could not load. You can still use the list and the red-flag check. Reload the page to try again.'}
+        </p>
+      )}
     </div>
   )
 }

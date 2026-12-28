@@ -68,8 +68,9 @@ backend/app/engine.py                 rule matching and reasoning text
 backend/app/parser.py                 free-text parser, the LLM plug-in point
 frontend/src/store.ts                 zustand state and the analyze call
 frontend/src/components/BodyScannerCanvas.tsx   scene, camera, pathways
-frontend/src/three/proceduralAnatomy.ts         the built-in body
-frontend/src/three/useGltfAnatomy.ts            .glb loader
+frontend/src/components/Leaders.tsx             side labels and dotted lines
+frontend/src/three/anatomy.ts                   loads the 3D body
+frontend/scripts/build-anatomy.mjs              builds the 3D body from open data
 ```
 
 ## How triage works
@@ -82,8 +83,17 @@ frontend/src/three/useGltfAnatomy.ts            .glb loader
 
 ## Extend it
 
-**Use a real anatomy model.** Put a `.glb` in `frontend/public/`, set `VITE_BODY_GLB_URL=/your-file.glb` in `frontend/.env.local`, and restart. Meshes are matched by name (`heart`, `skull`, `aorta` and so on). Missing parts use the built-in ones. The model must be Y-up and face +Z. Pathways and markers keep their coordinates from `anatomy_graph.json`, so adjust those to fit your model. Check the licence and attribution terms of BodyParts3D or Z-Anatomy before you ship them.
+**Change the 3D body.** The two files in `frontend/public/anatomy/` come from `frontend/scripts/build-anatomy.mjs`. Its header lists the tools it needs, and `ATTRIBUTION.md` names the exact source commits. Pathways and markers live in `anatomy_graph.json`, so move those too if the body changes.
 
 **Plug in an LLM.** Write a class with `parse(text) -> ParseResponse` and return it from `get_parser()` in `parser.py`. Keep triage in the rules: the model should only produce tags.
 
 **Change medical content.** Edit `anatomy_graph.json`, then run the tests.
+
+## Anatomy credits
+
+The body is adapted from open data, and these credits have to stay visible in the app:
+
+- `body.glb`: BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International
+- `nerves-lungs.glb`: Z-Anatomy and BodyParts3D, CC BY-SA 4.0. Adaptations of this file must keep the same licence.
+
+Full credits and changes: `frontend/public/anatomy/ATTRIBUTION.md`.

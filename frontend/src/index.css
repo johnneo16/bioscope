@@ -144,6 +144,17 @@
     stroke-linecap: round;
     animation: leader-in 0.5s ease-out backwards;
   }
+  .body-status {
+    position: absolute;
+    top: 38%;
+    left: 50%;
+    width: min(300px, 80vw);
+    transform: translate(-50%, -50%);
+    color: var(--color-soft);
+    font-size: 14px;
+    line-height: 1.45;
+    text-align: center;
+  }
   .leader {
     position: absolute;
     top: 0;

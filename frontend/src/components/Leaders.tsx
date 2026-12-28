@@ -53,7 +53,7 @@ export function LeaderDriver({ layer }: { layer: RefObject<HTMLDivElement | null
     if (labels.length !== points.length) return
 
     const inset = insetsFor(size.width, size.height, true, useStore.getState().bannerBottom)
-    const x0 = inset.left + MARGIN
+    const x0 = inset.left || MARGIN
     const x1 = size.width - inset.right - MARGIN
     const middle = (x0 + x1) / 2
     if (sides.current.id !== region.id) sides.current = { id: region.id, left: [] }
