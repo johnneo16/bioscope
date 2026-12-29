@@ -38,6 +38,17 @@ A person can finish onboarding in about three minutes, see which topics to raise
 - **REQ-09 — Leave:** The app shall export a profile as a file and delete it completely.
 - **REQ-10 — Adults:** The app shall accept only people aged 18 or over.
 
+- **REQ-11 — Body:** WHEN an answer belongs to a place on the body, the app shall light that place. Facts with no single place, such as high blood pressure, are listed as "Affects the whole body" and never drawn on an organ.
+- **REQ-12 — Check and save:** The app shall show all answers for correction before they are saved.
+
+## Screen decisions (second opinion, 2026-12-29)
+
+- The 3D body stays on screen on a computer in every step. On phones it shows where it helps.
+- Long choices are rows with checkboxes, short ones are a single switch row. Topics are a plain list, not cards.
+- The recovery code has its own screen and must be confirmed.
+- Delete and export sit in Settings, away from the main button.
+- Topic texts in the drawings are examples. Each needs a source that was read before it is built.
+
 ## Stories
 
 1. **Login, onboarding and encrypted profile** (REQ-01 to 06, 09, 10)
