@@ -1,0 +1,927 @@
+{
+  "about": "Topics worth raising with a doctor. Never a diagnosis. Each has a source whose page was read on the given day; `says` is what the page supports, in our words. `when` lists alternatives: one of them must be met in full. `unless` stops a topic. Topics with `symptoms` appear only while a symptom is checked. Not yet reviewed by a clinician.",
+  "reasons": {
+    "conditions:asthma": "you have asthma",
+    "conditions:high_blood_pressure": "you have high blood pressure",
+    "conditions:diabetes": "you have diabetes",
+    "conditions:heart_disease": "you have heart disease",
+    "conditions:kidney_disease": "you have kidney disease",
+    "conditions:arthritis": "you have arthritis",
+    "conditions:copd": "you have COPD",
+    "conditions:epilepsy": "you have epilepsy",
+    "conditions:heart_failure": "you have heart failure",
+    "conditions:high_cholesterol": "you have high cholesterol",
+    "conditions:irregular_heartbeat": "you have an irregular heartbeat",
+    "conditions:liver_disease": "you have liver disease",
+    "conditions:osteoporosis": "you have osteoporosis",
+    "conditions:thyroid": "you have a thyroid problem",
+    "conditions:weak_immune_system": "you have a weakened immune system",
+    "conditions:stroke": "you had a stroke or mini-stroke",
+    "conditions:blood_clot": "you had a blood clot",
+    "conditions:cancer": "you have or had cancer",
+    "conditions:stomach_ulcer": "you have or had a stomach ulcer",
+    "family:early_heart_disease": "heart disease before 60 runs in your family",
+    "family:stroke": "stroke runs in your family",
+    "family:high_blood_pressure": "high blood pressure runs in your family",
+    "family:breast_ovarian_cancer": "breast or ovarian cancer runs in your family",
+    "family:bowel_cancer": "bowel cancer runs in your family",
+    "blood_thinner:yes": "you take a blood thinner",
+    "pregnant:yes": "you could be pregnant",
+    "pregnant:unsure": "you are not sure if you are pregnant",
+    "medicines": "you take medicines",
+    "smoking:yes": "you smoke",
+    "alcohol:most": "you drink alcohol on most days",
+    "active_days:0": "you are rarely active for 30 minutes",
+    "sleep:under_6": "you sleep under 6 hours",
+    "age:40_to_74": "you are aged 40 to 74",
+    "age:65_plus": "you are 65 or over"
+  },
+  "topics": [
+    {
+      "id": "asthma_plan",
+      "title": "Your asthma plan",
+      "ask": "Is my asthma plan still right for me, and am I using my inhaler correctly?",
+      "see": "Your doctor or care team",
+      "source": {
+        "title": "NHS: Asthma",
+        "url": "https://www.nhs.uk/conditions/asthma/",
+        "read": "2026-12-29",
+        "says": "Check-ups at least once a year, including inhaler use and the action plan."
+      },
+      "when": [
+        [
+          "conditions:asthma"
+        ]
+      ]
+    },
+    {
+      "id": "copd_flare_up",
+      "title": "COPD flare-ups",
+      "ask": "What should I do if my breathing gets worse?",
+      "see": "Your doctor or care team",
+      "source": {
+        "title": "NHS: COPD",
+        "url": "https://www.nhs.uk/conditions/chronic-obstructive-pulmonary-disease-copd/",
+        "read": "2026-12-29",
+        "says": "Flare-ups can happen; a rescue pack may be given to keep at home."
+      },
+      "when": [
+        [
+          "conditions:copd"
+        ]
+      ]
+    },
+    {
+      "id": "bp_follow_up",
+      "title": "Blood pressure check-ups",
+      "ask": "When is my next blood pressure check, and is my treatment working?",
+      "see": "Your doctor",
+      "source": {
+        "title": "NHS: Health Check",
+        "url": "https://www.nhs.uk/tests-and-treatments/nhs-health-check/",
+        "read": "2026-12-29",
+        "says": "People already diagnosed should be offered regular check-ups."
+      },
+      "when": [
+        [
+          "conditions:high_blood_pressure"
+        ]
+      ]
+    },
+    {
+      "id": "heart_follow_up",
+      "title": "Heart and circulation check-ups",
+      "ask": "How often should my heart and circulation be checked?",
+      "see": "Your doctor or care team",
+      "source": {
+        "title": "NHS: Health Check",
+        "url": "https://www.nhs.uk/tests-and-treatments/nhs-health-check/",
+        "read": "2026-12-29",
+        "says": "Regular check-ups should be offered to people with heart disease, heart failure or a past stroke or TIA."
+      },
+      "when": [
+        [
+          "conditions:heart_disease"
+        ],
+        [
+          "conditions:heart_failure"
+        ],
+        [
+          "conditions:stroke"
+        ]
+      ]
+    },
+    {
+      "id": "rhythm_follow_up",
+      "title": "Your heartbeat",
+      "ask": "How is my heart rhythm being checked, and do I need to lower my risk of clots?",
+      "see": "Your doctor or care team",
+      "source": {
+        "title": "NHS: Atrial fibrillation",
+        "url": "https://www.nhs.uk/conditions/atrial-fibrillation/",
+        "read": "2026-12-29",
+        "says": "Regular check-ups after a diagnosis; medicine may be given to lower the risk of clots or stroke."
+      },
+      "when": [
+        [
+          "conditions:irregular_heartbeat"
+        ]
+      ]
+    },
+    {
+      "id": "diabetes_checks",
+      "title": "Diabetes checks",
+      "ask": "Are my eye, foot, kidney, blood pressure and cholesterol checks up to date?",
+      "see": "Your doctor or care team",
+      "source": {
+        "title": "NHS: Type 2 diabetes: treatment",
+        "url": "https://www.nhs.uk/conditions/type-2-diabetes/treatment/",
+        "read": "2026-12-29",
+        "says": "Foot, eye, weight, cholesterol, blood pressure and kidney checks are part of regular care."
+      },
+      "when": [
+        [
+          "conditions:diabetes"
+        ]
+      ]
+    },
+    {
+      "id": "kidney_test",
+      "title": "A kidney test",
+      "ask": "Should my kidneys be tested regularly?",
+      "see": "Your doctor",
+      "source": {
+        "title": "NHS: Chronic kidney disease",
+        "url": "https://www.nhs.uk/conditions/kidney-disease/",
+        "read": "2026-12-29",
+        "says": "People with high blood pressure or diabetes may be advised to have regular tests."
+      },
+      "when": [
+        [
+          "conditions:high_blood_pressure"
+        ],
+        [
+          "conditions:diabetes"
+        ]
+      ],
+      "unless": [
+        "conditions:kidney_disease"
+      ]
+    },
+    {
+      "id": "kidney_medicines",
+      "title": "Medicines and your kidneys",
+      "ask": "Which painkillers and supplements are safe for my kidneys?",
+      "see": "Your doctor or a pharmacist",
+      "source": {
+        "title": "NHS: Living with chronic kidney disease",
+        "url": "https://www.nhs.uk/conditions/kidney-disease/living-with/",
+        "read": "2026-12-29",
+        "says": "Check before taking over-the-counter painkillers or supplements."
+      },
+      "when": [
+        [
+          "conditions:kidney_disease"
+        ]
+      ]
+    },
+    {
+      "id": "epilepsy_review",
+      "title": "Your epilepsy review",
+      "ask": "Is my yearly epilepsy check-up due?",
+      "see": "Your doctor or care team",
+      "source": {
+        "title": "NHS: Epilepsy",
+        "url": "https://www.nhs.uk/conditions/epilepsy/",
+        "read": "2026-12-29",
+        "says": "Check-ups at least once a year."
+      },
+      "when": [
+        [
+          "conditions:epilepsy"
+        ]
+      ]
+    },
+    {
+      "id": "thyroid_test",
+      "title": "A thyroid blood test",
+      "ask": "Do I need regular blood tests for my thyroid?",
+      "see": "Your doctor",
+      "source": {
+        "title": "NHS: Underactive thyroid",
+        "url": "https://www.nhs.uk/conditions/underactive-thyroid-hypothyroidism/",
+        "read": "2026-12-29",
+        "says": "Regular blood tests check the levothyroxine dose in underactive thyroid."
+      },
+      "when": [
+        [
+          "conditions:thyroid"
+        ]
+      ]
+    },
+    {
+      "id": "ulcer_painkillers",
+      "title": "Painkillers and stomach ulcers",
+      "ask": "Which painkillers are safe for my stomach?",
+      "see": "Your doctor or a pharmacist",
+      "source": {
+        "title": "NHS: Stomach ulcer",
+        "url": "https://www.nhs.uk/conditions/stomach-ulcer/",
+        "read": "2026-12-29",
+        "says": "Regular use of anti-inflammatory painkillers is a main cause."
+      },
+      "when": [
+        [
+          "conditions:stomach_ulcer"
+        ]
+      ]
+    },
+    {
+      "id": "clot_prevention",
+      "title": "Preventing another clot",
+      "ask": "What should I do before an operation or a long journey?",
+      "see": "Your doctor",
+      "source": {
+        "title": "NHS: DVT (deep vein thrombosis)",
+        "url": "https://www.nhs.uk/conditions/deep-vein-thrombosis-dvt/",
+        "read": "2026-12-29",
+        "says": "A past DVT, surgery and journeys over 4 hours raise the chance of DVT."
+      },
+      "when": [
+        [
+          "conditions:blood_clot"
+        ]
+      ]
+    },
+    {
+      "id": "blood_thinner_plan",
+      "title": "Your blood thinner",
+      "ask": "What should I do before an operation, or before I take another medicine?",
+      "see": "Your doctor or a pharmacist",
+      "source": {
+        "title": "NHS: Anticoagulant medicines",
+        "url": "https://www.nhs.uk/medicines/anticoagulants/",
+        "read": "2026-12-29",
+        "says": "Tell the surgeon, and ask before taking other medicines."
+      },
+      "when": [
+        [
+          "blood_thinner:yes"
+        ]
+      ]
+    },
+    {
+      "id": "flu_vaccine",
+      "title": "Flu vaccine",
+      "ask": "Should I have a flu vaccine this year?",
+      "see": "Your doctor or a pharmacist",
+      "source": {
+        "title": "NHS: Flu vaccine",
+        "url": "https://www.nhs.uk/vaccinations/flu-vaccine/",
+        "read": "2026-12-29",
+        "says": "Recommended from 65, in pregnancy, and with listed long-term conditions."
+      },
+      "when": [
+        [
+          "age:65_plus"
+        ],
+        [
+          "pregnant:yes"
+        ],
+        [
+          "conditions:asthma"
+        ],
+        [
+          "conditions:copd"
+        ],
+        [
+          "conditions:heart_disease"
+        ],
+        [
+          "conditions:heart_failure"
+        ],
+        [
+          "conditions:kidney_disease"
+        ],
+        [
+          "conditions:liver_disease"
+        ],
+        [
+          "conditions:diabetes"
+        ],
+        [
+          "conditions:weak_immune_system"
+        ]
+      ]
+    },
+    {
+      "id": "heart_check",
+      "title": "A heart health check",
+      "ask": "Should I have a heart health check?",
+      "see": "Your doctor",
+      "source": {
+        "title": "NHS: Health Check",
+        "url": "https://www.nhs.uk/tests-and-treatments/nhs-health-check/",
+        "read": "2026-12-29",
+        "says": "For ages 40 to 74 without the listed conditions."
+      },
+      "when": [
+        [
+          "age:40_to_74"
+        ]
+      ],
+      "unless": [
+        "conditions:heart_disease",
+        "conditions:kidney_disease",
+        "conditions:diabetes",
+        "conditions:high_blood_pressure",
+        "conditions:irregular_heartbeat",
+        "conditions:stroke",
+        "conditions:heart_failure"
+      ]
+    },
+    {
+      "id": "heart_risk",
+      "title": "Your risk of heart disease",
+      "ask": "How high is my risk of heart disease or stroke, and can I lower it?",
+      "see": "Your doctor",
+      "source": {
+        "title": "NHS: Cardiovascular disease",
+        "url": "https://www.nhs.uk/conditions/cardiovascular-disease/",
+        "read": "2026-12-29",
+        "says": "Family members with CVD, diabetes, high blood pressure, high cholesterol, smoking, too much alcohol and inactivity make CVD more likely. See a GP if you think you are at higher risk."
+      },
+      "when": [
+        [
+          "family:early_heart_disease"
+        ],
+        [
+          "family:stroke"
+        ],
+        [
+          "conditions:diabetes"
+        ],
+        [
+          "conditions:high_blood_pressure"
+        ],
+        [
+          "conditions:high_cholesterol"
+        ],
+        [
+          "smoking:yes"
+        ]
+      ],
+      "unless": [
+        "conditions:heart_disease",
+        "conditions:heart_failure",
+        "conditions:stroke"
+      ]
+    },
+    {
+      "id": "bp_test",
+      "title": "A blood pressure check",
+      "ask": "When should my blood pressure be checked?",
+      "see": "Your doctor or a pharmacist",
+      "source": {
+        "title": "NHS: High blood pressure",
+        "url": "https://www.nhs.uk/conditions/high-blood-pressure/",
+        "read": "2026-12-29",
+        "says": "Get checked if at risk; close relatives, smoking and too much alcohol raise the chance."
+      },
+      "when": [
+        [
+          "family:high_blood_pressure"
+        ],
+        [
+          "smoking:yes"
+        ],
+        [
+          "alcohol:most"
+        ]
+      ],
+      "unless": [
+        "conditions:high_blood_pressure"
+      ]
+    },
+    {
+      "id": "ovarian_breast_family",
+      "title": "Breast or ovarian cancer in the family",
+      "ask": "Should I see a specialist about genetic testing?",
+      "see": "Your doctor",
+      "source": {
+        "title": "NHS: Causes of ovarian cancer",
+        "url": "https://www.nhs.uk/conditions/ovarian-cancer/causes/",
+        "read": "2026-12-29",
+        "says": "Talk with a GP if ovarian cancer runs in the family; they may refer for genetic testing."
+      },
+      "when": [
+        [
+          "family:breast_ovarian_cancer"
+        ]
+      ]
+    },
+    {
+      "id": "bowel_family",
+      "title": "Bowel cancer in the family",
+      "ask": "Does my family history change when I should be checked?",
+      "see": "Your doctor",
+      "source": {
+        "title": "NHS: Causes of bowel cancer",
+        "url": "https://www.nhs.uk/conditions/bowel-cancer/causes/",
+        "read": "2026-12-29",
+        "says": "A close relative with bowel cancer makes it more likely."
+      },
+      "when": [
+        [
+          "family:bowel_cancer"
+        ]
+      ]
+    },
+    {
+      "id": "pregnancy_medicines",
+      "title": "Medicines and pregnancy",
+      "ask": "Are my medicines right for pregnancy?",
+      "see": "Your doctor or a pharmacist",
+      "source": {
+        "title": "NHS: Medicines in pregnancy",
+        "url": "https://www.nhs.uk/pregnancy/keeping-well/medicines/",
+        "read": "2026-12-29",
+        "says": "Talk to a GP about regular medicines. Do not stop a prescribed medicine first."
+      },
+      "when": [
+        [
+          "pregnant:yes",
+          "medicines"
+        ],
+        [
+          "pregnant:yes",
+          "blood_thinner:yes"
+        ],
+        [
+          "pregnant:unsure",
+          "medicines"
+        ],
+        [
+          "pregnant:unsure",
+          "blood_thinner:yes"
+        ]
+      ],
+      "note": "Do not stop a prescribed medicine before you have talked to a doctor."
+    },
+    {
+      "id": "stop_smoking",
+      "title": "Help to stop smoking",
+      "ask": "What help can I get to stop smoking?",
+      "see": "Your doctor or a pharmacist",
+      "source": {
+        "title": "NHS: stop smoking services",
+        "url": "https://www.nhs.uk/live-well/quit-smoking/nhs-stop-smoking-services-help-you-quit/",
+        "read": "2026-12-29",
+        "says": "Services offer advice and treatment; a GP or pharmacist can refer."
+      },
+      "when": [
+        [
+          "smoking:yes"
+        ]
+      ]
+    },
+    {
+      "id": "alcohol_amount",
+      "title": "How much you drink",
+      "ask": "Is the amount I drink safe for my health?",
+      "see": "Your doctor",
+      "source": {
+        "title": "NHS: Alcohol units",
+        "url": "https://www.nhs.uk/live-well/alcohol-advice/calculating-alcohol-units/",
+        "read": "2026-12-29",
+        "says": "No more than 14 units a week, spread out, with several drink-free days."
+      },
+      "when": [
+        [
+          "alcohol:most"
+        ]
+      ]
+    },
+    {
+      "id": "exercise_start",
+      "title": "Getting active",
+      "ask": "Which exercise is right for me to start with?",
+      "see": "Your doctor",
+      "source": {
+        "title": "NHS: Physical activity guidelines",
+        "url": "https://www.nhs.uk/live-well/exercise/physical-activity-guidelines-for-adults-aged-19-to-64/",
+        "read": "2026-12-29",
+        "says": "150 minutes a week. Speak to a GP first after a long break or with medical conditions."
+      },
+      "when": [
+        [
+          "active_days:0"
+        ]
+      ]
+    },
+    {
+      "id": "short_sleep",
+      "title": "Short sleep",
+      "ask": "Could something be keeping me from sleeping enough?",
+      "see": "Your doctor",
+      "source": {
+        "title": "NHS: Insomnia",
+        "url": "https://www.nhs.uk/conditions/insomnia/",
+        "read": "2026-12-29",
+        "says": "Adults need 7 to 9 hours. See a GP if better habits do not help."
+      },
+      "when": [
+        [
+          "sleep:under_6"
+        ]
+      ]
+    },
+    {
+      "id": "s_asthma",
+      "title": "Asthma and this symptom",
+      "ask": "Could my asthma be part of this?",
+      "see": "Your doctor",
+      "source": {
+        "title": "NHS: Asthma",
+        "url": "https://www.nhs.uk/conditions/asthma/",
+        "read": "2026-12-29",
+        "says": "Wheezing, coughing, breathlessness and a tight chest are the main symptoms."
+      },
+      "when": [
+        [
+          "conditions:asthma"
+        ]
+      ],
+      "symptoms": {
+        "regions": [
+          "chest_skin",
+          "chest_wall",
+          "heart",
+          "lungs"
+        ],
+        "any": [
+          "breathless",
+          "cough",
+          "tightness"
+        ]
+      }
+    },
+    {
+      "id": "s_copd",
+      "title": "COPD and this symptom",
+      "ask": "Could this be a COPD flare-up?",
+      "see": "Your doctor",
+      "source": {
+        "title": "NHS: COPD",
+        "url": "https://www.nhs.uk/conditions/chronic-obstructive-pulmonary-disease-copd/",
+        "read": "2026-12-29",
+        "says": "Breathlessness and cough; more breathless than usual needs an urgent GP appointment or 111."
+      },
+      "when": [
+        [
+          "conditions:copd"
+        ]
+      ],
+      "symptoms": {
+        "any": [
+          "breathless",
+          "cough"
+        ]
+      },
+      "note": "With COPD, being more short of breath than usual needs urgent medical advice today."
+    },
+    {
+      "id": "s_heart_failure",
+      "title": "Heart failure and this symptom",
+      "ask": "Could my heart failure be getting worse?",
+      "see": "Your doctor or care team",
+      "source": {
+        "title": "NHS: Heart failure",
+        "url": "https://www.nhs.uk/conditions/heart-failure/",
+        "read": "2026-12-29",
+        "says": "Breathlessness, swelling and light-headedness; breathless lying down or in everyday activity is urgent."
+      },
+      "when": [
+        [
+          "conditions:heart_failure"
+        ]
+      ],
+      "symptoms": {
+        "any": [
+          "breathless",
+          "swollen_leg",
+          "lightheaded",
+          "cough"
+        ]
+      },
+      "note": "With heart failure, being breathless when you lie down or do everyday things needs urgent medical advice today."
+    },
+    {
+      "id": "s_heart_disease",
+      "title": "Heart disease and this symptom",
+      "ask": "Could my heart disease be part of this?",
+      "see": "Your doctor or care team",
+      "source": {
+        "title": "NHS: Coronary heart disease",
+        "url": "https://www.nhs.uk/conditions/coronary-heart-disease/",
+        "read": "2026-12-29",
+        "says": "Chest pain, breathlessness, faintness, nausea and pain in neck, shoulders, jaw or arms."
+      },
+      "when": [
+        [
+          "conditions:heart_disease"
+        ]
+      ],
+      "symptoms": {
+        "regions": [
+          "chest_skin",
+          "chest_wall",
+          "heart",
+          "lungs",
+          "left_shoulder",
+          "cervical_spine",
+          "stomach"
+        ]
+      }
+    },
+    {
+      "id": "s_rhythm",
+      "title": "Your heartbeat and this symptom",
+      "ask": "Could my irregular heartbeat be part of this?",
+      "see": "Your doctor or care team",
+      "source": {
+        "title": "NHS: Atrial fibrillation",
+        "url": "https://www.nhs.uk/conditions/atrial-fibrillation/",
+        "read": "2026-12-29",
+        "says": "Palpitations, breathlessness, light-headedness. A fast or irregular heartbeat now with these signs needs 999."
+      },
+      "when": [
+        [
+          "conditions:irregular_heartbeat"
+        ]
+      ],
+      "symptoms": {
+        "any": [
+          "palpitations",
+          "breathless",
+          "lightheaded",
+          "chest_pain",
+          "sweating",
+          "nausea"
+        ]
+      },
+      "note": "A fast or irregular heartbeat right now, together with chest pain, breathlessness, sweating, sickness or faintness, is an emergency."
+    },
+    {
+      "id": "s_diabetes_foot",
+      "title": "Diabetes and your feet",
+      "ask": "Could diabetes be affecting my foot?",
+      "see": "Your doctor or care team",
+      "source": {
+        "title": "NHS: Type 2 diabetes: complications",
+        "url": "https://www.nhs.uk/conditions/type-2-diabetes/complications/",
+        "read": "2026-12-29",
+        "says": "Foot ulcers and infections; see a GP or diabetes nurse for blisters, cracked skin, pain or numbness."
+      },
+      "when": [
+        [
+          "conditions:diabetes"
+        ]
+      ],
+      "symptoms": {
+        "regions": [
+          "foot"
+        ]
+      }
+    },
+    {
+      "id": "s_diabetes_nerves",
+      "title": "Diabetes and numbness",
+      "ask": "Could diabetes be affecting my nerves?",
+      "see": "Your doctor or care team",
+      "source": {
+        "title": "NHS: Type 2 diabetes: complications",
+        "url": "https://www.nhs.uk/conditions/type-2-diabetes/complications/",
+        "read": "2026-12-29",
+        "says": "Pain, tingling or numbness could be signs of nerve damage."
+      },
+      "when": [
+        [
+          "conditions:diabetes"
+        ]
+      ],
+      "symptoms": {
+        "any": [
+          "numbness"
+        ]
+      }
+    },
+    {
+      "id": "s_diabetes_high",
+      "title": "Diabetes and feeling unwell",
+      "ask": "Could my blood sugar be too high?",
+      "see": "Your doctor or care team",
+      "source": {
+        "title": "NHS: Type 2 diabetes: complications",
+        "url": "https://www.nhs.uk/conditions/type-2-diabetes/complications/",
+        "read": "2026-12-29",
+        "says": "Peeing a lot, thirst, sickness, confusion, drowsiness or breathlessness with diabetes: call 999."
+      },
+      "when": [
+        [
+          "conditions:diabetes"
+        ]
+      ],
+      "symptoms": {
+        "any": [
+          "nausea",
+          "urinary",
+          "breathless",
+          "confusion"
+        ]
+      },
+      "note": "With diabetes, feeling sick, very thirsty, drowsy, confused or short of breath, or peeing a lot, can be an emergency. Call emergency services."
+    },
+    {
+      "id": "s_clot",
+      "title": "A past clot and this symptom",
+      "ask": "Could this be another blood clot?",
+      "see": "Your doctor",
+      "source": {
+        "title": "NHS: DVT (deep vein thrombosis)",
+        "url": "https://www.nhs.uk/conditions/deep-vein-thrombosis-dvt/",
+        "read": "2026-12-29",
+        "says": "DVT is more likely after a past DVT. Think you have DVT: urgent GP appointment or 111."
+      },
+      "when": [
+        [
+          "conditions:blood_clot"
+        ]
+      ],
+      "symptoms": {
+        "regions": [
+          "thigh",
+          "calf"
+        ]
+      },
+      "note": "If you think you may have a clot, get medical advice today. With chest pain or breathlessness, call emergency services."
+    },
+    {
+      "id": "s_clot_risk",
+      "title": "The chance of a clot",
+      "ask": "Could this be a blood clot?",
+      "see": "Your doctor",
+      "source": {
+        "title": "NHS: DVT (deep vein thrombosis)",
+        "url": "https://www.nhs.uk/conditions/deep-vein-thrombosis-dvt/",
+        "read": "2026-12-29",
+        "says": "More likely with cancer, heart failure or pregnancy."
+      },
+      "when": [
+        [
+          "conditions:cancer"
+        ],
+        [
+          "conditions:heart_failure"
+        ],
+        [
+          "pregnant:yes"
+        ]
+      ],
+      "symptoms": {
+        "regions": [
+          "thigh",
+          "calf"
+        ],
+        "any": [
+          "swollen_leg",
+          "warm_red"
+        ]
+      },
+      "note": "If you think you may have a clot, get medical advice today. With chest pain or breathlessness, call emergency services."
+    },
+    {
+      "id": "s_thinner_injury",
+      "title": "Blood thinner and an injury",
+      "ask": "Could I be bleeding inside after this injury?",
+      "see": "Your doctor",
+      "source": {
+        "title": "NHS: Anticoagulant medicines: side effects",
+        "url": "https://www.nhs.uk/medicines/anticoagulants/side-effects/",
+        "read": "2026-12-29",
+        "says": "A major accident, a significant blow to the head or bleeding that will not stop needs immediate attention."
+      },
+      "when": [
+        [
+          "blood_thinner:yes"
+        ]
+      ],
+      "symptoms": {
+        "any": [
+          "injury"
+        ]
+      },
+      "note": "On a blood thinner, a major accident, a hard blow to the head or bleeding that will not stop needs medical help immediately."
+    },
+    {
+      "id": "s_thinner_blood",
+      "title": "Blood thinner and bleeding",
+      "ask": "Is my blood thinner causing this bleeding?",
+      "see": "Your doctor",
+      "source": {
+        "title": "NHS: Anticoagulant medicines: side effects",
+        "url": "https://www.nhs.uk/medicines/anticoagulants/side-effects/",
+        "read": "2026-12-29",
+        "says": "Any severe or recurrent bleeding: call 111 or go to A&E."
+      },
+      "when": [
+        [
+          "blood_thinner:yes"
+        ]
+      ],
+      "symptoms": {
+        "any": [
+          "blood",
+          "blood_cough_vomit",
+          "heavy_bleeding"
+        ]
+      },
+      "note": "On a blood thinner, severe or repeated bleeding needs medical help immediately."
+    },
+    {
+      "id": "s_ulcer",
+      "title": "Stomach ulcer and this symptom",
+      "ask": "Could my stomach ulcer be back?",
+      "see": "Your doctor",
+      "source": {
+        "title": "NHS: Stomach ulcer",
+        "url": "https://www.nhs.uk/conditions/stomach-ulcer/",
+        "read": "2026-12-29",
+        "says": "Upper tummy pain, indigestion, sickness. Worsening pain, weight loss or repeated vomiting is urgent; blood or severe pain needs 999."
+      },
+      "when": [
+        [
+          "conditions:stomach_ulcer"
+        ]
+      ],
+      "symptoms": {
+        "regions": [
+          "stomach"
+        ]
+      },
+      "note": "Tummy pain that is getting worse, unplanned weight loss or being sick again and again needs urgent medical advice."
+    },
+    {
+      "id": "s_arthritis",
+      "title": "Arthritis and this symptom",
+      "ask": "Could this be an arthritis flare-up?",
+      "see": "Your doctor",
+      "source": {
+        "title": "NHS: Arthritis",
+        "url": "https://www.nhs.uk/conditions/arthritis/",
+        "read": "2026-12-29",
+        "says": "Joint pain, swelling and stiffness. One suddenly very painful, hot or red joint is urgent."
+      },
+      "when": [
+        [
+          "conditions:arthritis"
+        ]
+      ],
+      "symptoms": {
+        "regions": [
+          "hip",
+          "knee",
+          "foot",
+          "cervical_spine",
+          "left_shoulder"
+        ]
+      },
+      "note": "One joint that is suddenly very painful, swollen, hot or red needs urgent medical advice."
+    },
+    {
+      "id": "s_bones",
+      "title": "Osteoporosis and an injury",
+      "ask": "Could a bone be broken, even after a small fall?",
+      "see": "Your doctor",
+      "source": {
+        "title": "NHS: Osteoporosis",
+        "url": "https://www.nhs.uk/conditions/osteoporosis/",
+        "read": "2026-12-29",
+        "says": "The first sign is often a break after a minor fall. Severe pain after a fall: 999 or A&E."
+      },
+      "when": [
+        [
+          "conditions:osteoporosis"
+        ]
+      ],
+      "symptoms": {
+        "any": [
+          "injury",
+          "no_weight",
+          "looks_broken"
+        ]
+      },
+      "note": "With osteoporosis, a small fall can break a bone. Severe pain after a fall is an emergency."
+    }
+  ]
+}

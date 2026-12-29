@@ -150,10 +150,33 @@ export interface HealthPoint {
   since: string
 }
 
+/** Something to raise with a doctor. Never a statement that the person has it. */
+export interface Topic {
+  id: string
+  title: string
+  because: string
+  /** Ids of the health points behind it. */
+  points: string[]
+  ask: string
+  see: string
+  source: { title: string; url: string }
+  /** Advice from the source that may be more urgent than the result on screen. */
+  note: string | null
+}
+
+/** A condition typed in the person's own words that may be one from the list. */
+export interface Unclear {
+  text: string
+  id: string
+  label: string
+}
+
 export interface Profile {
   name: string
   answers: Answers
   points: HealthPoint[]
+  topics: Topic[]
+  unclear: Unclear[]
   step: number
   done: boolean
   revision: number

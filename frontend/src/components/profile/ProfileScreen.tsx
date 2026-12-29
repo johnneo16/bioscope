@@ -1,6 +1,6 @@
 import { openQuestions, type ProfileView, showsBody, useProfile, wholeBody } from '../../profile'
 import { CreateProfile, RecoverProfile, RecoveryCode, UnlockProfile } from './Access'
-import { ProfileHome, ProfileSettings } from './Home'
+import { ProfileHome, ProfilePoints, ProfileSettings } from './Home'
 import { StepList, Steps } from './Steps'
 
 const PANELS: Record<ProfileView, () => React.ReactNode> = {
@@ -10,8 +10,15 @@ const PANELS: Record<ProfileView, () => React.ReactNode> = {
   code: RecoveryCode,
   steps: Steps,
   home: ProfileHome,
+  points: ProfilePoints,
   settings: ProfileSettings,
 }
+
+const FACTS = [
+  ['family', 'In the family'],
+  ['medicines', 'Medicines'],
+  ['allergies', 'Allergies'],
+] as const
 
 function Side({ view }: { view: ProfileView }) {
   const profile = useProfile((s) => s.profile)
@@ -22,11 +29,11 @@ function Side({ view }: { view: ProfileView }) {
   const open = profile ? openQuestions(profile.answers).length : 0
   return (
     <div className="profile-side">
-      <div className="min-w-0">
+      <div className="min-h-0 max-w-full min-w-0 lg:overflow-y-auto">
         <p className="truncate text-[15px] font-semibold lg:text-[16px]">
           {profile && view !== 'code' ? profile.name : 'BioScope 3D'}
         </p>
-        {profile && (view === 'home' || view === 'settings') && (
+        {profile && ['home', 'points', 'settings'].includes(view) && (
           <p className="mt-1 hidden text-[14px] text-soft lg:block">
             {[
               age !== null && `Turns ${age} this year`,
@@ -45,6 +52,26 @@ function Side({ view }: { view: ProfileView }) {
                 {label}
               </p>
             ))}
+          </div>
+        )}
+        {profile && view === 'home' && (
+          <div className="hidden lg:block">
+            {FACTS.map(([group, title]) => {
+              const points = profile.points.filter((p) => p.group === group && !/^(no_|blood_thinner)/.test(p.id))
+              return points.length ? (
+                <div key={group} className="mt-6">
+                  <h2 className="text-[15px] font-semibold">{title}</h2>
+                  {points.map((p) => (
+                    <p key={p.id} className="mt-1 text-[14px] break-words text-soft">
+                      {p.label}
+                    </p>
+                  ))}
+                </div>
+              ) : null
+            })}
+            <button type="button" className="text-action mt-4" onClick={() => go('points')}>
+              Edit answers
+            </button>
           </div>
         )}
       </div>

@@ -1,10 +1,10 @@
-import { useMemo } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { create } from 'zustand'
 import { messageFor, profileApi, ProfileFailure } from './lib/profileApi'
-import type { Answers, HealthPoint, OpenedProfile, Profile, ProfileCatalog } from './lib/types'
-import { useStore } from './store'
+import type { Answers, HealthPoint, OpenedProfile, Profile, ProfileCatalog, Region, Topic } from './lib/types'
+import { useEntry, useStore } from './store'
 
-export type ProfileView = 'create' | 'unlock' | 'recover' | 'code' | 'steps' | 'home' | 'settings'
+export type ProfileView = 'create' | 'unlock' | 'recover' | 'code' | 'steps' | 'home' | 'points' | 'settings'
 
 export const STEPS = [
   'About you',
@@ -31,6 +31,8 @@ interface State {
   code: string | null
   saving: 'saved' | 'saving' | 'failed'
   notice: string | null
+  /** Points the person ticked for the doctor's brief. Nothing goes in without a tick. */
+  inBrief: string[]
 
   open: () => Promise<void>
   close: () => void
@@ -43,6 +45,7 @@ interface State {
   answer: (patch: Partial<Answers>) => void
   finish: () => Promise<void>
   retry: () => void
+  setInBrief: (ids: string[]) => void
   lock: (reason?: string) => Promise<void>
   forget: (notice: string) => void
 }
@@ -77,7 +80,7 @@ export const useProfile = create<State>((set, get) => {
         if (token !== by) return
         // Keep what was typed while the save was on its way.
         set((s) => ({
-          profile: s.profile && (dirty ? { ...s.profile, revision: saved.revision, points: saved.points } : saved),
+          profile: s.profile && (dirty ? { ...saved, answers: s.profile.answers, step: s.profile.step, done: s.profile.done } : saved),
           saving: dirty ? 'saving' : 'saved',
         }))
       } catch (error) {
@@ -129,6 +132,7 @@ export const useProfile = create<State>((set, get) => {
     code: null,
     saving: 'saved',
     notice: null,
+    inBrief: [],
 
     open: async () => {
       const { profile } = get()
@@ -171,6 +175,7 @@ export const useProfile = create<State>((set, get) => {
         saving: 'saved',
         notice: null,
         single: false,
+        inBrief: [],
         view: recovery_code ? 'code' : landing(profile),
       })
       if (!get().catalog)
@@ -200,6 +205,8 @@ export const useProfile = create<State>((set, get) => {
       if (get().profile && get().saving === 'saved') set({ view: 'home', single: false })
     },
 
+    setInBrief: (inBrief) => set({ inBrief }),
+
     retry: () => {
       set({ saving: 'saving' })
       void push()
@@ -225,6 +232,7 @@ export const useProfile = create<State>((set, get) => {
       set((s) => ({
         profile: null,
         code: null,
+        inBrief: [],
         saving: 'saved',
         single: false,
         view: s.view && 'unlock',
@@ -286,7 +294,7 @@ export function litPlaces(profile: Profile | null, catalog: ProfileCatalog | nul
 }
 
 export function useLit(): LitPlace[] {
-  const shown = useProfile((s) => s.view === 'steps' || s.view === 'home' || s.view === 'settings')
+  const shown = useProfile((s) => s.view === 'steps' || s.view === 'home' || s.view === 'points' || s.view === 'settings')
   const profile = useProfile((s) => s.profile)
   const catalog = useProfile((s) => s.catalog)
   return useMemo(() => (shown ? litPlaces(profile, catalog) : NO_ONE), [shown, profile, catalog])
@@ -332,4 +340,58 @@ export function without(a: Answers, point: HealthPoint): Partial<Answers> {
   const value = a[field]
   if (Array.isArray(value)) return { [field]: (value as string[]).filter((x) => x !== item) }
   return { [field]: typeof value === 'boolean' ? false : null }
+}
+
+/** What a doctor would want to know. Family and lifestyle stay in the profile. */
+export const forBrief = (profile: Profile | null): HealthPoint[] =>
+  profile?.points.filter(
+    (p) =>
+      (p.group === 'conditions' && p.id !== 'no_conditions') ||
+      p.group === 'allergies' ||
+      (p.group === 'medicines' && p.id !== 'no_medicines' && !(p.id === 'blood_thinner' && profile.answers.blood_thinner === 'no')) ||
+      (p.id === 'pregnant' && profile.answers.pregnant !== 'no'),
+  ) ?? []
+
+export interface Related {
+  /** Null while it is not known for exactly what is on screen. */
+  topics: Topic[] | null
+  failed: boolean
+  retry: () => void
+}
+
+/** Topics that link the open profile to the symptom on screen. */
+export function useRelated(region: Region | null | undefined): Related {
+  const { sensations, associated } = useEntry()
+  const revision = useProfile((s) => s.profile?.revision)
+  const [tries, setTries] = useState(0)
+  const [found, setFound] = useState<{ key: string; topics: Topic[] | null }>({ key: '', topics: null })
+  const id = region?.id
+  const key = JSON.stringify([id, sensations, associated, revision, tries])
+
+  useEffect(() => {
+    const by = token
+    if (!id || revision === undefined || !by) return
+    let current = true
+    profileApi.related(by, id, { sensations, associated }).then(
+      ({ topics }) => current && setFound({ key, topics }),
+      (error: unknown) => {
+        if (!current) return
+        if (error instanceof ProfileFailure && error.code === 'locked' && token === by)
+          return useProfile.getState().forget('Your profile was locked.')
+        setFound({ key, topics: null })
+      },
+    )
+    return () => {
+      current = false
+    }
+    // `key` stands for everything that is sent.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key])
+
+  const known = found.key === key && revision !== undefined
+  return {
+    topics: known ? found.topics : null,
+    failed: known && found.topics === null,
+    retry: useCallback(() => setTries((n) => n + 1), []),
+  }
 }

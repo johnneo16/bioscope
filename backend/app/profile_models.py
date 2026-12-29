@@ -10,7 +10,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, SecretStr, StringConstraints, field_validator, model_validator
 
-from .models import Strict
+from .models import Sensation, Strict
 
 CATALOG_PATH = Path(__file__).parent / "data" / "health_points.json"
 ADULT = 18
@@ -27,6 +27,7 @@ class Condition(Strict):
     label: str
     body: str | None
     common: bool
+    also: list[str] = Field(exclude=True)
 
 
 class FamilyCondition(Strict):
@@ -38,6 +39,7 @@ class Catalog(Strict):
     about: str = Field(exclude=True)
     conditions: list[Condition]
     family: list[FamilyCondition]
+    different: list[str] = Field(exclude=True)
 
 
 @lru_cache
@@ -120,10 +122,40 @@ class Contents(Strict):
     revision: int = 0
 
 
+class Source(Strict):
+    title: str
+    url: str
+
+
+class Topic(Strict):
+    """Something to raise with a doctor. Never a statement that the person has it."""
+
+    id: str
+    title: str
+    because: str
+    ask: str
+    see: str
+    source: Source
+    # The health points behind it.
+    points: list[str]
+    # Advice from the source that may be more urgent than the result on screen.
+    note: str | None = None
+
+
+class Unclear(Strict):
+    """A condition typed in the person's own words that may be one from the list."""
+
+    text: str
+    id: str
+    label: str
+
+
 class Profile(Strict):
     name: str
     answers: Answers
     points: list[Point]
+    topics: list[Topic]
+    unclear: list[Unclear]
     step: int
     done: bool
     revision: int
@@ -134,6 +166,16 @@ class SaveRequest(Strict):
     step: int = Field(ge=0, lt=STEPS)
     done: bool
     revision: int
+
+
+class RelatedRequest(Strict):
+    region_id: Annotated[str, Field(max_length=60)]
+    sensations: list[Sensation] = Field([], max_length=10)
+    associated: list[Annotated[str, Field(max_length=60)]] = Field([], max_length=60)
+
+
+class RelatedResponse(Strict):
+    topics: list[Topic]
 
 
 class LoginRequest(Strict):

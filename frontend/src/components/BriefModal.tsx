@@ -1,11 +1,12 @@
 import { Check, Copy, Printer, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { briefToText, buildBrief } from '../lib/brief'
+import { briefToText, buildBrief, profilePart } from '../lib/brief'
 import { LEVELS } from '../lib/labels'
 import { EMPTY_REVIEW } from '../lib/review'
 import { placeName } from '../lib/sides'
 import type { Analysis, Region } from '../lib/types'
+import { forBrief, useProfile, useRelated } from '../profile'
 import { useEntry, useSelectedRegion, useStore } from '../store'
 
 async function copyText(text: string, host: HTMLElement): Promise<boolean> {
@@ -34,6 +35,12 @@ function BriefContent({ region, analysis }: { region: Region; analysis: Analysis
   const [image, setImage] = useState<string | null>(null)
   const [copied, setCopied] = useState<'idle' | 'done' | 'failed'>('idle')
   const [brief] = useState(() => buildBrief(region, entry, analysis, names, review))
+
+  // Read live, so that locking the profile also takes it off this page.
+  const person = useProfile((s) => s.profile)
+  const inBrief = useProfile((s) => s.inBrief)
+  const { topics } = useRelated(region)
+  const profile = profilePart(forBrief(person), inBrief, topics ?? [])
 
   useEffect(() => {
     const el = dialog.current
@@ -107,6 +114,21 @@ function BriefContent({ region, analysis }: { region: Region; analysis: Analysis
           )}
         </section>
 
+        {profile.facts.length > 0 && (
+          <section className="mt-6">
+            <h3 className="text-[15px] font-semibold">From my health profile</h3>
+            <p className="mt-1 text-[13px] text-soft">My own answers, not checked by a doctor.</p>
+            <dl className="mt-2 text-[14px] leading-snug">
+              {profile.facts.map((f) => (
+                <div key={f.label} className="grid grid-cols-[112px_1fr] gap-3 border-b border-hairline py-2">
+                  <dt className="text-soft">{f.label}</dt>
+                  <dd className="break-words">{f.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )}
+
         <section className="mt-6">
           <h3 className="text-[15px] font-semibold">Red-flag check</h3>
           <p className="mt-1 text-[14px]">{brief.flagStatus}</p>
@@ -127,7 +149,7 @@ function BriefContent({ region, analysis }: { region: Region; analysis: Analysis
         <section className="mt-6">
           <h3 className="text-[15px] font-semibold">Questions for the doctor</h3>
           <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-[14px] leading-snug tabular-nums">
-            {analysis.questions.map((q) => (
+            {[...analysis.questions, ...profile.questions].map((q) => (
               <li key={q}>{q}</li>
             ))}
           </ol>
@@ -137,7 +159,7 @@ function BriefContent({ region, analysis }: { region: Region; analysis: Analysis
           <button
             type="button"
             onClick={async () => {
-              const ok = await copyText(briefToText(brief, analysis), dialog.current!)
+              const ok = await copyText(briefToText(brief, analysis, profile), dialog.current!)
               setCopied(ok ? 'done' : 'failed')
             }}
             className="inline-flex min-h-10 items-center gap-2 rounded-md bg-signal px-4 text-[13px] font-semibold text-[#15120c] hover:bg-[#ffffff]"

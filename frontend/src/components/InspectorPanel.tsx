@@ -4,7 +4,9 @@ import { DURATIONS, FITS, LEVELS, ONSETS, SENSATIONS } from '../lib/labels'
 import type { Analysis, Region } from '../lib/types'
 import type { Hold } from '../lib/review'
 import { placeCoordinates, placeName, SIDES } from '../lib/sides'
+import { useRelated } from '../profile'
 import { toggle, useEntry, useHold, useSelectedRegion, useStore } from '../store'
+import { FromProfile, ProfileNotes } from './profile/FromProfile'
 import { SymptomInput } from './SymptomInput'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -402,6 +404,8 @@ export function InspectorPanel() {
   const runAnalysis = useStore((s) => s.runAnalysis)
   const reading = useStore((s) => s.reading)
   const hold = useHold()
+  const related = useRelated(region)
+  const emergency = analysis?.triage.level === 'emergency'
   const select = useStore((s) => s.select)
   const setPreset = useStore((s) => s.setPreset)
   const [collapsed, setCollapsed] = useState(false)
@@ -482,6 +486,8 @@ export function InspectorPanel() {
             </ErrorNotice>
           </div>
         )}
+        {/* First, because it may be more urgent than the result below it. */}
+        {region && !emergency && <ProfileNotes related={related} />}
         {region && analysis && hold && <NotFinished hold={hold} />}
         {region && analysis && !hold && (
           <TriageStatus analysis={analysis} stale={reading || analysisStatus === 'loading'} />
@@ -497,6 +503,7 @@ export function InspectorPanel() {
           <>
             <SymptomForm region={region} />
             {analysis && !hold && <Results region={region} analysis={analysis} />}
+            {analysis && <FromProfile related={related} questions={!emergency} />}
             <p className="border-t border-hairline px-4 py-3 text-[12px] text-soft">
               For education only. This is not a medical diagnosis.
             </p>

@@ -1,4 +1,4 @@
-import type { Answers, OpenedProfile, Profile, ProfileCatalog } from './types'
+import type { Answers, Entry, OpenedProfile, Profile, ProfileCatalog, Topic } from './types'
 
 const BASE = import.meta.env.VITE_API_BASE ?? ''
 
@@ -46,6 +46,8 @@ export const profileApi = {
   get: (token: string) => call<Profile>('GET', '/me', undefined, token),
   save: (token: string, body: { answers: Answers; step: number; done: boolean; revision: number }) =>
     call<Profile>('PUT', '/me', body, token),
+  related: (token: string, region_id: string, { sensations, associated }: Pick<Entry, 'sensations' | 'associated'>) =>
+    call<{ topics: Topic[] }>('POST', '/me/related', { region_id, sensations, associated }, token),
   newCode: (token: string, password: string) =>
     call<{ recovery_code: string }>('POST', '/me/recovery-code', { password }, token),
   remove: (token: string, password: string) => call<void>('POST', '/me/delete', { password }, token),

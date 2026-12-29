@@ -23,6 +23,7 @@ from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 from .profile_models import Contents, Profile, SaveRequest, dated, points_of
+from .topics import topics_for, unclear
 
 VERSION = 1
 SCRYPT = {"n": 2**17, "r": 8, "p": 1}
@@ -185,6 +186,8 @@ class ProfileStore:
             name=record["name"],
             answers=contents.answers,
             points=points_of(contents),
+            topics=topics_for(contents.answers),
+            unclear=unclear(contents.answers),
             step=contents.step,
             done=contents.done,
             revision=contents.revision,

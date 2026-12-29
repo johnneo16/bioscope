@@ -1,7 +1,7 @@
 import { durationLabel, layerLabel, onsetLabel, sensationLabel } from './labels'
 import { openSuggestions, type Review } from './review'
 import { placeCoordinates, placeName, SIDES } from './sides'
-import type { Analysis, Entry, Region } from './types'
+import type { Analysis, Entry, HealthPoint, Region, Topic } from './types'
 
 export interface Brief {
   created: string
@@ -60,12 +60,38 @@ export function buildBrief(
   }
 }
 
-export function briefToText(brief: Brief, analysis: Analysis): string {
+export interface ProfilePart {
+  facts: { label: string; value: string }[]
+  questions: string[]
+}
+
+/** Only what the person ticked. A question goes in only with every condition behind it. */
+export function profilePart(points: HealthPoint[], chosen: string[], topics: Topic[]): ProfilePart {
+  const picked = points.filter((p) => chosen.includes(p.id))
+  const line = (label: string, group: HealthPoint['group']) => {
+    const value = picked.filter((p) => p.group === group).map((p) => p.label)
+    return value.length ? [{ label, value: value.join('; ') }] : []
+  }
+  return {
+    facts: [
+      ...line('Conditions', 'conditions'),
+      ...line('Medicines', 'medicines'),
+      ...line('Allergies', 'allergies'),
+      ...line('Pregnancy', 'about'),
+    ],
+    questions: topics.filter((t) => t.points.every((id) => picked.some((p) => p.id === id))).map((t) => t.ask),
+  }
+}
+
+export function briefToText(brief: Brief, analysis: Analysis, profile: ProfilePart): string {
   return [
     'PRE-VISIT TELEMETRY BRIEF',
     `Created ${brief.created}`,
     '',
     ...brief.facts.map((f) => `${f.label}: ${f.value}`),
+    ...(profile.facts.length
+      ? ['', 'From my health profile (my own answers):', ...profile.facts.map((f) => `${f.label}: ${f.value}`)]
+      : []),
     '',
     `Red flags: ${brief.flagStatus}`,
     ...brief.gaps,
@@ -73,7 +99,7 @@ export function briefToText(brief: Brief, analysis: Analysis): string {
     `Suggested action: ${analysis.triage.headline}. ${analysis.triage.action}`,
     '',
     'Questions for the doctor:',
-    ...analysis.questions.map((q, i) => `${i + 1}. ${q}`),
+    ...[...analysis.questions, ...profile.questions].map((q, i) => `${i + 1}. ${q}`),
     '',
     analysis.disclaimer,
   ].join('\n')

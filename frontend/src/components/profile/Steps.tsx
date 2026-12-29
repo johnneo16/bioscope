@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Answers } from '../../lib/types'
 import { REVIEW, STEPS, useProfile } from '../../profile'
 import { toggle } from '../../store'
-import { Points } from './Points'
+import { OpenQuestions, Points } from './Points'
 import { Check, Choice, Field, NumberField, Problem, RemoveButton, Row } from './parts'
 
 type StepProps = { a: Answers; answer: (patch: Partial<Answers>) => void }
@@ -339,6 +339,7 @@ function Review() {
     <>
       <p className="panel-intro">Correct anything that is wrong. Everything can be changed later.</p>
       <Points />
+      <OpenQuestions />
     </>
   )
 }

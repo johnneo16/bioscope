@@ -13,12 +13,14 @@ from .phrase_search import enabled, get_store
 from .profile_models import load_catalog
 from .profile_routes import router as profile_router
 from .routes import router
+from .topics import load_topics
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     load_graph()  # Fail at startup, not on the first request, if the graph is invalid.
     load_catalog()
+    load_topics()
     if enabled():
         get_store()
     yield

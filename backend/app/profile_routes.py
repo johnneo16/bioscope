@@ -14,11 +14,14 @@ from .profile_models import (
     PasswordRequest,
     Profile,
     RecoverRequest,
+    RelatedRequest,
+    RelatedResponse,
     SaveRequest,
     StatusResponse,
     load_catalog,
 )
 from .profile_store import ProfileError, store
+from .topics import related
 
 LOCAL = {"localhost", "127.0.0.1", "::1"}
 STATUS = {"locked": 401, "wrong": 403, "name_taken": 409, "changed_elsewhere": 409, "wait": 429, "damaged": 500}
@@ -93,6 +96,13 @@ def me(token: Token) -> Profile:
 @router.put("/me")
 def save(body: SaveRequest, token: Token) -> Profile:
     return store.save(token, body)
+
+
+@router.post("/me/related")
+def related_topics(body: RelatedRequest, token: Token) -> RelatedResponse:
+    """Topics that link the open profile to the symptom on screen. The symptom is not saved."""
+    found = related(store.get(token).answers, body.region_id, [*body.sensations, *body.associated])
+    return RelatedResponse(topics=found)
 
 
 @router.post("/me/recovery-code")

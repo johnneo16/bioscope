@@ -16,6 +16,8 @@ React + Vite + TypeScript + three.js UI in `frontend/`, FastAPI rules service in
 - What people type is health information. Never log or save it, and send it to the AI reader only after they agree. The one exception is the health profile: answers a logged-in person chooses to save, encrypted by `profile_store.py`.
 - Health profiles: never log answers, names, passwords, codes or tokens, not even in an error. The login token stays in memory (`profile.ts`), never in browser storage or a cookie. Test with `BIOSCOPE_PROFILES` set to a temporary folder, never on the real one.
 - A missing profile answer never means "no", and a profile never makes a result calmer. Nothing may cover an emergency (`useEmergency`).
+- Topics to raise with a doctor live in `backend/app/data/topics.json`. Each needs a source page that was read, with the date and what it supports in `says`. Word them as questions, never as a diagnosis. Vector search proposes, the `when` rule decides. A topic never changes the urgency level; more urgent advice from a source goes in `note`.
+- Only points the person ticked go into the brief. Nothing is ticked for them.
 - A calm result (routine, soon) stays hidden while an open question could raise it (`may_rise`, `holdReason`). "Today" and "Emergency" are never hidden.
 
 ## Conventions
@@ -34,7 +36,7 @@ React + Vite + TypeScript + three.js UI in `frontend/`, FastAPI rules service in
 
 ## Not built yet
 
-- Health profile stories 2 to 4 in `_bmad-output/epic-health-profile`: topics to raise with a doctor, the profile in results and the brief, tracking, files
+- Health profile stories 3 and 4 in `_bmad-output/epic-health-profile`: tracking, files
 - Clinician review of the graph
 - Head, whole body, back, lower belly and arm places (stories 2 to 4 in `_bmad-output/epic-full-body`)
 - Any run of the AI reader against the real API: so far only simulated replies

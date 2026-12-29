@@ -14,12 +14,11 @@ const GROUPS: { id: HealthPoint['group']; title: string; step: number }[] = [
 const day = (iso: string) =>
   new Date(`${iso}T12:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
 
-/** Every answer as a dated fact that can be corrected or removed, then what is still open. */
+/** Every answer as a dated fact that can be corrected or removed. */
 export function Points() {
   const profile = useProfile((s) => s.profile)
   const { toStep, answer } = useProfile.getState()
   if (!profile) return null
-  const open = openQuestions(profile.answers)
   return (
     <>
       {GROUPS.map(({ id, title, step }) => {
@@ -54,6 +53,16 @@ export function Points() {
           </section>
         )
       })}
+    </>
+  )
+}
+
+export function OpenQuestions() {
+  const profile = useProfile((s) => s.profile)
+  const { toStep } = useProfile.getState()
+  const open = profile ? openQuestions(profile.answers) : []
+  return (
+    <>
       {open.length > 0 && (
         <section className="mt-8">
           <h2 className="text-[15px] font-semibold">
