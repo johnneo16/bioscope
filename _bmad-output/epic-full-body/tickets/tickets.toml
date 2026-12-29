@@ -1,0 +1,52 @@
+[[entry]]
+id = 1
+type = "story"
+title = "People can check their legs, left or right"
+description = "A person picks a leg place from the new area list, chooses a side and gets a sourced result. Signs that count anywhere work in every place."
+verify = "Pain and swelling in the left calf gives Today; adding short of breath gives Emergency; the brief says left; face drooping gives Emergency in every place."
+covers = ["REQ-01", "REQ-02", "REQ-03", "REQ-04", "REQ-08", "REQ-09", "REQ-10", "REQ-11"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5"]
+after = []
+hitl = false
+risk = "high"
+refine = true
+done_checkpoint = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "People can check their head, face and whole body"
+description = "A person can check head, eyes, ears, nose, mouth and throat, or say that a symptom has no one place."
+verify = "Sudden worst headache, sudden sight loss, and drooling with a sore throat each give Emergency; fever with confusion under whole body gives Emergency."
+covers = ["REQ-05", "REQ-08", "REQ-10", "REQ-11"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5"]
+after = [1]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "People can check their belly, pelvis and groin"
+description = "A person can check the lower belly, bladder and groin, and sees the bowel, bladder, spleen and pancreas in 3D."
+verify = "Severe lower belly pain gives Emergency; possible pregnancy with one-sided pain gives at least Today; the new organs show and the credits stay visible."
+covers = ["REQ-06", "REQ-08", "REQ-10", "REQ-11"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5"]
+after = [1]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "People can check their back and arms"
+description = "A person can check the upper and lower back, both shoulders, elbows and hands, which completes the 28 places."
+verify = "Back pain with loss of bladder control gives Emergency; the right shoulder works and the left keeps its heart rules; all 28 places pass the checks at both widths."
+covers = ["REQ-07", "REQ-08", "REQ-10", "REQ-11"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5"]
+after = [1]
+hitl = false
+risk = "medium"
+refine = true
