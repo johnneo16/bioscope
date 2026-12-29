@@ -1,0 +1,64 @@
+---
+type: epic
+title: "People keep a private health profile on this Mac"
+sources: ['CLAUDE.md', 'README.md']
+companions: ['_bmad-output/epic-health-profile/design/health-profile-screens.png']
+refined: false
+risk: high
+---
+
+# People keep a private health profile on this Mac
+
+## Description
+
+Each person makes a login, answers a short onboarding, and gets a health profile. The answers become **health points**: single facts such as "Has diabetes" or "Takes a blood thinner". A local database links health points and symptoms to health topics worth raising with a doctor. Nothing goes online and no paid AI is used.
+
+## Outcome
+
+A person can finish onboarding in about three minutes, see which topics to raise with a doctor and why, and take them to a visit in the brief.
+
+## Invariants
+
+- **INV-1 — No diagnosis:** The app shall list topics to raise, with the health points behind each, and never say that a person has or probably has one.
+- **INV-2 — Search finds, rules decide:** Vector search shall only find candidate topics. A topic is shown only when a fixed, sourced condition on the health points is met.
+- **INV-3 — Never calmer:** A profile shall never lower an urgency level, and a missing answer shall never read as "no".
+- **INV-4 — Private:** Profiles shall be stored encrypted, one key per person, and never logged or sent anywhere.
+- **INV-5 — Optional:** Every health question can be skipped, and the app works without a login.
+
+## Requirements
+
+- **REQ-01 — Login:** The app shall let several people on one Mac each have a name and a password.
+- **REQ-02 — Recovery:** WHEN a profile is made, the app shall show a recovery code once and say that without the password or code the data cannot be opened.
+- **REQ-03 — Lock:** WHEN 15 minutes pass without use, the app shall lock and clear the profile from the page.
+- **REQ-04 — Onboarding:** The app shall ask, one screen at a time: about you, conditions and family, medicines and allergies, lifestyle. Each question says why it is asked.
+- **REQ-05 — Resume:** IF onboarding is left early, THEN the app shall keep the answers and continue later.
+- **REQ-06 — Health points:** The app shall turn answers into dated points that the person can see, correct and delete.
+- **REQ-07 — Topics:** The app shall show matching topics with the points behind them, a question to ask, who to see and the source.
+- **REQ-08 — With symptoms:** WHEN a symptom is checked, the app shall add the relevant points to the result and the brief, if the person agrees.
+- **REQ-09 — Leave:** The app shall export a profile as a file and delete it completely.
+- **REQ-10 — Adults:** The app shall accept only people aged 18 or over.
+
+## Stories
+
+1. **Login, onboarding and encrypted profile** (REQ-01 to 06, 09, 10)
+2. **Topics database, and the profile in results and the brief** (REQ-07, 08)
+3. **Tracking:** symptom history, measurements as charts, medicines over time
+4. **Reports and files:** stored, not interpreted
+
+## How it is stored
+
+- One encrypted file per person, outside the project folder, so it can never reach GitHub.
+- Password to key: scrypt, already in Python. Encryption: AES-256-GCM from the `cryptography` package, which must be installed.
+- Health topics are documents in the same local vector store as the phrase search. They hold no personal data.
+
+## Boundaries
+
+- Non-goal: children, pregnancy care, medicine advice or medicine interactions.
+- Non-goal: online accounts, sync, or an AI service. The storage and topic lookup sit behind one interface each, so both can be replaced later.
+- Non-goal: public launch. That needs a clinician and checks of health-privacy and medical-device law.
+
+## Notes
+
+- CLAUDE.md says never to save what people type. This epic changes that only for answers a logged-in person chooses to save. Free text stays unsaved.
+- The measurement rule agreed earlier stays: no automatic judgement of readings.
+- Open question: Does the owner approve these screens and the `cryptography` package?
