@@ -18,6 +18,9 @@ React + Vite + TypeScript + three.js UI in `frontend/`, FastAPI rules service in
 - A missing profile answer never means "no", and a profile never makes a result calmer. Nothing may cover an emergency (`useEmergency`).
 - Topics to raise with a doctor live in `backend/app/data/topics.json`. Each needs a source page that was read, with the date and what it supports in `says`. Word them as questions, never as a diagnosis. Vector search proposes, the `when` rule decides. A topic never changes the urgency level; more urgent advice from a source goes in `note`.
 - Only points the person ticked go into the brief. Nothing is ticked for them.
+- Tracking (`backend/app/tracking.py`): readings are shown as typed. Never add a normal range, a color, a comment or an average. The limits in `health_points.json` only catch typing mistakes. Never convert between the two units of blood sugar.
+- A saved check holds the result the server worked out that day, worded as past (`PAST_RESULT`), and never the typed text. Old checks never change a new result.
+- An unknown date stays unknown (`start`, `end`) and is drawn dotted. The medicines in the answers and in the history are the same list: change both through `tracking.py`.
 - A calm result (routine, soon) stays hidden while an open question could raise it (`may_rise`, `holdReason`). "Today" and "Emergency" are never hidden.
 
 ## Conventions
@@ -36,7 +39,7 @@ React + Vite + TypeScript + three.js UI in `frontend/`, FastAPI rules service in
 
 ## Not built yet
 
-- Health profile stories 3 and 4 in `_bmad-output/epic-health-profile`: tracking, files
+- Health profile story 4 in `_bmad-output/epic-health-profile`: files
 - Clinician review of the graph
 - Head, whole body, back, lower belly and arm places (stories 2 to 4 in `_bmad-output/epic-full-body`)
 - Any run of the AI reader against the real API: so far only simulated replies

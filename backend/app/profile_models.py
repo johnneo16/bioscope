@@ -3,14 +3,14 @@
 from __future__ import annotations
 
 import json
-from datetime import date
+from datetime import date, datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Literal
 
-from pydantic import Field, SecretStr, StringConstraints, field_validator, model_validator
+from pydantic import Field, NaiveDatetime, SecretStr, StringConstraints, field_validator, model_validator
 
-from .models import Sensation, Strict
+from .models import AnalyzeRequest, Duration, Onset, Sensation, Side, Strict, TriageLevel
 
 CATALOG_PATH = Path(__file__).parent / "data" / "health_points.json"
 ADULT = 18
@@ -35,11 +35,28 @@ class FamilyCondition(Strict):
     label: str
 
 
+class Range(Strict):
+    min: float
+    max: float
+
+
+class Measurement(Range):
+    """The limits catch typing mistakes. They say nothing about what is healthy."""
+
+    id: str
+    label: str
+    unit: str
+    lower: Range | None
+    # The least the chart shows from top to bottom, so small changes do not look big.
+    span: float
+
+
 class Catalog(Strict):
     about: str = Field(exclude=True)
     conditions: list[Condition]
     family: list[FamilyCondition]
     different: list[str] = Field(exclude=True)
+    measurements: list[Measurement]
 
 
 @lru_cache
@@ -111,6 +128,56 @@ class Point(Strict):
     since: date
 
 
+class Check(Strict):
+    """A symptom check the person chose to keep. The text they typed is never part of it."""
+
+    id: str
+    at: NaiveDatetime
+    region_id: str
+    side: Side | None
+    sensations: list[Sensation]
+    associated: list[str]
+    onset: Onset | None
+    duration: Duration | None
+    # The result on that day. It says nothing about today.
+    level: TriageLevel
+    # Both empty means the person has not said.
+    still: date | None = None
+    gone: date | None = None
+
+
+class Reading(Strict):
+    id: str
+    kind: str
+    value: float
+    lower: float | None = None
+    at: NaiveDatetime
+
+
+class Dose(Strict):
+    dose: Annotated[str, StringConstraints(strip_whitespace=True, max_length=80)] = ""
+    # None means the person has not said. `noted` is the day the app was told.
+    start: date | None = None
+    noted: date
+
+
+class Course(Strict):
+    """One medicine over time. The last dose is the current one."""
+
+    id: str
+    name: Text
+    doses: list[Dose] = Field(min_length=1, max_length=100)
+    # The day the app was told it was stopped, and the day it was, if the person said.
+    stopped: date | None = None
+    end: date | None = None
+
+
+class Tracking(Strict):
+    checks: list[Check] = []
+    readings: list[Reading] = []
+    medicines: list[Course] = []
+
+
 class Contents(Strict):
     """Everything inside the encrypted part of a profile file."""
 
@@ -120,6 +187,7 @@ class Contents(Strict):
     step: int = Field(0, ge=0, lt=STEPS)
     done: bool = False
     revision: int = 0
+    tracking: Tracking = Tracking()
 
 
 class Source(Strict):
@@ -156,6 +224,7 @@ class Profile(Strict):
     points: list[Point]
     topics: list[Topic]
     unclear: list[Unclear]
+    tracking: Tracking
     step: int
     done: bool
     revision: int
@@ -176,6 +245,70 @@ class RelatedRequest(Strict):
 
 class RelatedResponse(Strict):
     topics: list[Topic]
+
+
+def _not_later(day: date | None) -> None:
+    if day and not date.today() - timedelta(days=120 * 366) <= day <= date.today():
+        raise ValueError("a date is in the future or too long ago")
+
+
+class CheckRequest(Strict):
+    entry: AnalyzeRequest
+    # A check from the same sitting that this one corrects.
+    replaces: Annotated[str, Field(max_length=40)] | None = None
+
+
+class CheckStatus(Strict):
+    still: bool = False
+    gone: date | None = None
+
+    @model_validator(mode="after")
+    def one(self) -> CheckStatus:
+        _not_later(self.gone)
+        if self.still and self.gone:
+            raise ValueError("a symptom cannot be there and gone")
+        return self
+
+
+class ReadingRequest(Strict):
+    kind: Annotated[str, Field(max_length=20)]
+    value: float = Field(allow_inf_nan=False)
+    lower: float | None = Field(None, allow_inf_nan=False)
+    at: NaiveDatetime
+
+    @model_validator(mode="after")
+    def plausible(self) -> ReadingRequest:
+        kind = next((m for m in load_catalog().measurements if m.id == self.kind), None)
+        if kind is None:
+            raise ValueError("unknown measurement")
+        if (kind.lower is None) != (self.lower is None):
+            raise ValueError("only blood pressure has two numbers")
+        if not kind.min <= self.value <= kind.max:
+            raise ValueError("out of range")
+        if kind.lower and not (kind.lower.min <= self.lower <= kind.lower.max and self.lower < self.value):
+            raise ValueError("out of range")
+        _not_later(self.at.date())
+        if self.at > datetime.now() + timedelta(minutes=5):
+            raise ValueError("a reading cannot be in the future")
+        return self
+
+
+class CourseRequest(Strict):
+    name: Text
+    doses: list[Dose] = Field(min_length=1, max_length=100)
+    stopped: date | None = None
+    end: date | None = None
+
+    @model_validator(mode="after")
+    def in_order(self) -> CourseRequest:
+        for day in (self.stopped, self.end, *(d for dose in self.doses for d in (dose.start, dose.noted))):
+            _not_later(day)
+        if self.end and not self.stopped:
+            raise ValueError("an end date needs a stopped medicine")
+        known = [d for d in (*(dose.start for dose in self.doses), self.end) if d]
+        if known != sorted(known):
+            raise ValueError("the dates are not in order")
+        return self
 
 
 class LoginRequest(Strict):

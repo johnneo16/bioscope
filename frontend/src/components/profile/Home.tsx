@@ -44,7 +44,7 @@ function UnclearConditions({ profile }: { profile: Profile }) {
 export function ProfileHome() {
   const saving = useProfile((s) => s.saving)
   const profile = useProfile((s) => s.profile)
-  const { close, retry, go } = useProfile.getState()
+  const { close, retry } = useProfile.getState()
   if (!profile) return null
   return (
     <section className="flex min-h-0 flex-1 flex-col" aria-label="Health profile">
@@ -68,17 +68,6 @@ export function ProfileHome() {
         </div>
         <UnclearConditions profile={profile} />
         <OpenQuestions />
-        <div className="mt-8">
-          <Row
-            action={
-              <button type="button" className="text-action" aria-label="Open all answers" onClick={() => go('points')}>
-                Open
-              </button>
-            }
-          >
-            All answers
-          </Row>
-        </div>
       </div>
       <div className="panel-foot flex-col items-stretch!">
         {saving === 'failed' && (
@@ -98,7 +87,6 @@ export function ProfileHome() {
 }
 
 export function ProfilePoints() {
-  const { go } = useProfile.getState()
   return (
     <section className="flex min-h-0 flex-1 flex-col" aria-label="Your health points">
       <div className="panel-scroll">
@@ -107,19 +95,14 @@ export function ProfilePoints() {
         <Points />
         <OpenQuestions />
       </div>
-      <div className="panel-foot">
-        <button type="button" className="text-action" onClick={() => go('home')}>
-          Back to profile
-        </button>
-      </div>
     </section>
   )
 }
 
 function download(profile: Profile) {
-  const { name, answers, points } = profile
+  const { name, answers, points, tracking } = profile
   const file = new Blob(
-    [JSON.stringify({ app: 'BioScope 3D', exported: new Date().toISOString(), name, points, answers }, null, 2)],
+    [JSON.stringify({ app: 'BioScope 3D', exported: new Date().toISOString(), name, points, answers, tracking }, null, 2)],
     { type: 'application/json' },
   )
   const link = document.createElement('a')
@@ -188,7 +171,7 @@ export function ProfileSettings() {
 
         <h2 className="mt-6 text-[15px] font-semibold">Export</h2>
         <p className="mt-1 text-[14px] leading-snug text-soft">
-          Saves your answers as a file. The file is not encrypted, so anyone who opens it can read it.
+          Saves your answers and your history as a file. The file is not encrypted, so anyone who opens it can read it.
         </p>
         <button type="button" className="text-action" onClick={() => download(profile)}>
           Export profile
@@ -206,7 +189,7 @@ export function ProfileSettings() {
 
         <h2 className="mt-6 text-[15px] font-semibold">Delete</h2>
         <p className="mt-1 text-[14px] leading-snug text-soft">
-          Deletes this profile and all its answers from this Mac. It cannot be undone. Backups made by other
+          Deletes this profile, its answers and its history from this Mac. It cannot be undone. Backups made by other
           programs, such as Time Machine, can still hold the encrypted file.
         </p>
         <WithPassword

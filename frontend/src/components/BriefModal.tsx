@@ -6,7 +6,7 @@ import { LEVELS } from '../lib/labels'
 import { EMPTY_REVIEW } from '../lib/review'
 import { placeName } from '../lib/sides'
 import type { Analysis, Region } from '../lib/types'
-import { forBrief, useProfile, useRelated } from '../profile'
+import { forBrief, useProfile, useRelated, useTrackingChoices } from '../profile'
 import { useEntry, useSelectedRegion, useStore } from '../store'
 
 async function copyText(text: string, host: HTMLElement): Promise<boolean> {
@@ -40,7 +40,7 @@ function BriefContent({ region, analysis }: { region: Region; analysis: Analysis
   const person = useProfile((s) => s.profile)
   const inBrief = useProfile((s) => s.inBrief)
   const { topics } = useRelated(region)
-  const profile = profilePart(forBrief(person), inBrief, topics ?? [])
+  const profile = profilePart(forBrief(person), useTrackingChoices(region.id), inBrief, topics ?? [])
 
   useEffect(() => {
     const el = dialog.current
@@ -120,9 +120,12 @@ function BriefContent({ region, analysis }: { region: Region; analysis: Analysis
             <p className="mt-1 text-[13px] text-soft">My own answers, not checked by a doctor.</p>
             <dl className="mt-2 text-[14px] leading-snug">
               {profile.facts.map((f) => (
-                <div key={f.label} className="grid grid-cols-[112px_1fr] gap-3 border-b border-hairline py-2">
+                <div
+                  key={f.label}
+                  className={`grid border-b border-hairline py-2 ${f.long ? 'gap-1 sm:grid-cols-[112px_1fr] sm:gap-3' : 'grid-cols-[112px_1fr] gap-3'}`}
+                >
                   <dt className="text-soft">{f.label}</dt>
-                  <dd className="break-words">{f.value}</dd>
+                  <dd className="break-words whitespace-pre-line tabular-nums">{f.value}</dd>
                 </div>
               ))}
             </dl>

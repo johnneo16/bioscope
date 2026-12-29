@@ -22,7 +22,7 @@ import type { Pathway, Region, Vec3 } from '../lib/types'
 import { type AnatomyParts, type DotLayer, useAnatomy } from '../three/anatomy'
 import { createPathMaterial } from '../three/materials'
 import { createOrganMaterial, createPointMaterial } from '../three/pointCloud'
-import { useLit, useProfile } from '../profile'
+import { useLit, useProfile, useProfileLayout } from '../profile'
 import { type Preset, useEntry, useFaces, useStore } from '../store'
 import { LeaderDriver, Leaders } from './Leaders'
 
@@ -396,7 +396,7 @@ function CameraRig() {
   const side = useStore((s) => (s.selectedId ? s.entries[s.selectedId]?.side : null) ?? null)
   const bannerBottom = useStore((s) => s.bannerBottom)
   const setCapture = useStore((s) => s.setCapture)
-  const profileOpen = useProfile((s) => s.view !== null)
+  const profileOpen = useProfileLayout()
   const first = useRef(true)
 
   useEffect(() => {

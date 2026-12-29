@@ -16,6 +16,7 @@ import tempfile
 import threading
 import time
 import unicodedata
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -24,6 +25,7 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 from .profile_models import Contents, Profile, SaveRequest, dated, points_of
 from .topics import topics_for, unclear
+from .tracking import TrackingError, follow_answers
 
 VERSION = 1
 SCRYPT = {"n": 2**17, "r": 8, "p": 1}
@@ -188,6 +190,7 @@ class ProfileStore:
             points=points_of(contents),
             topics=topics_for(contents.answers),
             unclear=unclear(contents.answers),
+            tracking=contents.tracking,
             step=contents.step,
             done=contents.done,
             revision=contents.revision,
@@ -276,8 +279,19 @@ class ProfileStore:
 
     def unlock(self, name: str, password: str) -> tuple[str, Profile]:
         record, key = self._unlock_with("password", name, _plain(password))
-        profile = self._view(record, self._open(record, key))
+        profile = self._catch_up(record["id"], key)
         return self._start(record["id"], key), profile
+
+    def _catch_up(self, profile_id: str, key: bytes) -> Profile:
+        """Profiles from before tracking have medicines in their answers but no history yet."""
+        with self._files:
+            record = self._read(profile_id)
+            contents = self._open(record, key)
+            tracking = follow_answers(contents.answers, contents.tracking)
+            if tracking is not contents.tracking:
+                contents = contents.model_copy(update={"tracking": tracking})
+                self._write(self._close(record, key, contents))
+            return self._view(record, contents)
 
     def recover(self, name: str, code: str, password: str) -> tuple[str, Profile, str]:
         """Sets a new password. The used code stops working and a new one replaces it."""
@@ -290,8 +304,9 @@ class ProfileStore:
         with self._files:
             # Read again: another window may have saved while the keys were made.
             record = {**self._read(record["id"]), **locks}
-            profile = self._view(record, self._open(record, key))
+            self._open(record, key)  # A damaged file must not get new locks.
             self._write(record)
+            profile = self._catch_up(record["id"], key)
             # Whoever knew the old password is out.
             self._sessions = {t: s for t, s in self._sessions.items() if s.profile_id != record["id"]}
         return self._start(record["id"], key), profile, fresh
@@ -315,7 +330,20 @@ class ProfileStore:
                 step=request.step,
                 done=request.done,
                 revision=old.revision + 1,
+                tracking=follow_answers(request.answers, old.tracking),
             )
+            self._write(self._close(record, session.data_key, contents))
+            return self._view(record, contents)
+
+    def track(self, token: str, change: Callable[[Contents], Contents]) -> Profile:
+        """One change to the history. It works on the newest file, so windows cannot undo each other."""
+        with self._files:
+            session = self._session(token)
+            record = self._read(session.profile_id)
+            try:
+                contents = change(self._open(record, session.data_key))
+            except TrackingError as error:
+                raise ProfileError(error.code) from None
             self._write(self._close(record, session.data_key, contents))
             return self._view(record, contents)
 

@@ -1,10 +1,10 @@
 import { useFrame } from '@react-three/fiber'
 import { type RefObject, useMemo, useRef } from 'react'
 import { Vector3 } from 'three'
-import { insetsFor } from '../lib/layout'
-import { placeName } from '../lib/sides'
+import { DESKTOP, insetsFor } from '../lib/layout'
+import { facesOf, placeName } from '../lib/sides'
 import type { Region } from '../lib/types'
-import { useLit, useProfile } from '../profile'
+import { useLit, useProfileLayout } from '../profile'
 import { useEntry, useFaces, useStore } from '../store'
 
 const GAP = 22
@@ -14,12 +14,23 @@ const SIDE_MARGIN = 5
 /** With both sides drawn, only one copy is labelled. The first point is the organ, the rest are the places its pain can be felt. */
 const pointsOf = (region: Region) => [region.anchor, ...region.pathways.map((p) => p.points.at(-1)!)]
 
-/** Organs that answers in the health profile belong to. */
+/** Below this height a place is outside the strip that a phone shows. */
+const STRIP_FLOOR = 1.04
+
+/** Places that answers or saved checks in the health profile belong to. */
 function useLitRegions() {
   const lit = useLit()
   const regions = useStore((s) => s.graph?.regions)
   return useMemo(
-    () => lit.flatMap(({ id, label }) => regions?.filter((r) => r.id === id).map((region) => ({ region, label })) ?? []),
+    () =>
+      lit.flatMap(({ id, label, checks, side = null }) => {
+        const region = regions?.find((r) => r.id === id)
+        if (!region) return []
+        const drawn = facesOf(region, side)[0].region
+        if (window.innerWidth < DESKTOP && drawn.anchor[1] < STRIP_FLOOR) return []
+        const text = label ?? `${placeName(region, side)}, ${checks}\u00a0${checks === 1 ? 'check' : 'checks'}`
+        return [{ region: drawn, label: text }]
+      }),
     [lit, regions],
   )
 }
@@ -72,7 +83,7 @@ const v = new Vector3()
 export function LeaderDriver({ layer }: { layer: RefObject<HTMLDivElement | null> }) {
   const region = useFaces()[0]?.region
   const lit = useLitRegions()
-  const profileOpen = useProfile((s) => s.view !== null)
+  const profileOpen = useProfileLayout()
   const sides = useRef<{ of: unknown; left: boolean[] }>({ of: null, left: [] })
   const points = useMemo(
     () => (lit.length ? lit.map((l) => l.region.anchor) : region ? pointsOf(region) : []),

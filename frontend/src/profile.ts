@@ -1,10 +1,20 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { create } from 'zustand'
 import { messageFor, profileApi, ProfileFailure } from './lib/profileApi'
-import type { Answers, HealthPoint, OpenedProfile, Profile, ProfileCatalog, Region, Topic } from './lib/types'
-import { useEntry, useStore } from './store'
+import { type TrackingChoice, trackingChoices } from './lib/tracking'
+import type { Answers, HealthPoint, OpenedProfile, Profile, ProfileCatalog, Region, Side, Topic } from './lib/types'
+import { unconfirmedFor, useEntry, useStore } from './store'
 
-export type ProfileView = 'create' | 'unlock' | 'recover' | 'code' | 'steps' | 'home' | 'points' | 'settings'
+export type ProfileView = 'create' | 'unlock' | 'recover' | 'code' | 'steps' | 'home' | 'points' | 'settings' | 'symptoms' | 'measurements' | 'medicines'
+
+/** The menu of a finished profile. The short names are for phones. */
+export const PLACES: { view: ProfileView; label: string; short: string }[] = [
+  { view: 'home', label: 'Worth raising', short: 'Topics' },
+  { view: 'symptoms', label: 'Symptoms', short: 'Symptoms' },
+  { view: 'measurements', label: 'Measurements', short: 'Readings' },
+  { view: 'medicines', label: 'Medicines', short: 'Medicines' },
+  { view: 'points', label: 'All answers', short: 'Answers' },
+]
 
 export const STEPS = [
   'About you',
@@ -33,6 +43,10 @@ interface State {
   notice: string | null
   /** Points the person ticked for the doctor's brief. Nothing goes in without a tick. */
   inBrief: string[]
+  /** The check on screen, if it was saved, so that a correction replaces it. */
+  savedCheck: { id: string; region: string; key: string } | null
+  /** The place for which the person chose not to save. */
+  notNow: string | null
 
   open: () => Promise<void>
   close: () => void
@@ -46,6 +60,11 @@ interface State {
   finish: () => Promise<void>
   retry: () => void
   setInBrief: (ids: string[]) => void
+  /** One change to the history. It fails with a message and never half-way. */
+  track: (send: (token: string) => Promise<Profile>, medicines?: boolean) => Promise<Profile>
+  saveCheck: (region: string, key: string) => Promise<void>
+  skipCheck: (region: string) => void
+  checkAgain: (region: string) => void
   lock: (reason?: string) => Promise<void>
   forget: (notice: string) => void
 }
@@ -133,6 +152,8 @@ export const useProfile = create<State>((set, get) => {
     saving: 'saved',
     notice: null,
     inBrief: [],
+    savedCheck: null,
+    notNow: null,
 
     open: async () => {
       const { profile } = get()
@@ -176,6 +197,8 @@ export const useProfile = create<State>((set, get) => {
         notice: null,
         single: false,
         inBrief: [],
+        savedCheck: null,
+        notNow: null,
         view: recovery_code ? 'code' : landing(profile),
       })
       if (!get().catalog)
@@ -207,6 +230,75 @@ export const useProfile = create<State>((set, get) => {
 
     setInBrief: (inBrief) => set({ inBrief }),
 
+    track: async (send, medicines = false) => {
+      // Answers go first: a medicine change builds on them.
+      await push()
+      while (running) await running
+      const by = token
+      if (!by) throw new ProfileFailure('locked')
+      if (dirty) throw new ProfileFailure('unsaved')
+      const work = (async () => {
+        try {
+          const saved = await send(by)
+          if (token === by)
+            set((s) => ({
+              // Keep what was typed meanwhile, but not an older list of medicines.
+              profile:
+                s.profile && dirty
+                  ? {
+                      ...saved,
+                      step: s.profile.step,
+                      done: s.profile.done,
+                      answers: {
+                        ...s.profile.answers,
+                        ...(medicines && {
+                          medicines: saved.answers.medicines,
+                          no_medicines: saved.answers.no_medicines,
+                        }),
+                      },
+                    }
+                  : saved,
+            }))
+          return saved
+        } catch (error) {
+          const code = error instanceof ProfileFailure ? error.code : ''
+          if (token === by && code === 'locked') get().forget('Your profile was locked. The last change is not saved.')
+          if (token === by && code === 'gone') {
+            const profile = await profileApi.get(by).catch(() => null)
+            if (profile && token === by && !dirty) set({ profile })
+          }
+          throw error
+        }
+      })()
+      running = work.then(
+        () => {},
+        () => {},
+      )
+      try {
+        return await work
+      } finally {
+        running = null
+      }
+    },
+
+    saveCheck: async (region, key) => {
+      const entry = useStore.getState().entries[region]
+      if (!entry) return
+      const { savedCheck } = get()
+      const replaces = savedCheck?.region === region ? savedCheck.id : null
+      const open = unconfirmedFor(region)
+      const saved = await get().track((by) => profileApi.addCheck(by, region, entry, open, replaces))
+      if (get().profile) set({ savedCheck: { id: saved.tracking.checks.at(-1)!.id, region, key } })
+    },
+
+    skipCheck: (notNow) => set({ notNow }),
+
+    checkAgain: (selectedId) => {
+      before = { selectedId, depth: useStore.getState().depth }
+      set({ savedCheck: null, notNow: null })
+      get().close()
+    },
+
     retry: () => {
       set({ saving: 'saving' })
       void push()
@@ -233,6 +325,8 @@ export const useProfile = create<State>((set, get) => {
         profile: null,
         code: null,
         inBrief: [],
+        savedCheck: null,
+        notNow: null,
         saving: 'saved',
         single: false,
         view: s.view && 'unlock',
@@ -274,11 +368,22 @@ export function watchIdle(): () => void {
 
 /** Whether a phone shows the body above the panel. A computer always does. */
 export const showsBody = (view: ProfileView | null, step: number) =>
-  view === 'create' || view === 'home' || (view === 'steps' && step === 1)
+  view === 'create' || view === 'home' || view === 'symptoms' || (view === 'steps' && step === 1)
+
+/** How the profile covers the screen: not at all, without its menu, or with it. */
+export function useProfileLayout(): false | 'plain' | 'menu' {
+  return useProfile((s) => (s.view === null ? false : hasMenu(s.view, s.profile) ? 'menu' : 'plain'))
+}
+
+export const hasMenu = (view: ProfileView | null, profile: Profile | null) =>
+  !!profile?.done && (view === 'settings' || PLACES.some((p) => p.view === view))
 
 export interface LitPlace {
   id: string
-  label: string
+  /** Answers that belong here. Without them the place is named, with its saved checks. */
+  label?: string
+  checks?: number
+  side?: Side | null
 }
 
 const NO_ONE: LitPlace[] = []
@@ -293,11 +398,28 @@ export function litPlaces(profile: Profile | null, catalog: ProfileCatalog | nul
   return [...places].map(([id, labels]) => ({ id, label: labels.join(', ') }))
 }
 
+const MOST_LIT = 5
+
+/** Places with saved checks, the latest first. More than a few labels would hide the body. */
+export function checkedPlaces(profile: Profile | null): LitPlace[] {
+  const places = new Map<string, LitPlace & { checks: number }>()
+  for (const { region_id, side } of profile?.tracking.checks.toReversed() ?? []) {
+    const known = places.get(region_id)
+    if (!known) places.set(region_id, { id: region_id, checks: 1, side })
+    else places.set(region_id, { ...known, checks: known.checks + 1, side: known.side === side ? side : known.side && side ? 'both' : null })
+  }
+  return [...places.values()].slice(0, MOST_LIT)
+}
+
 export function useLit(): LitPlace[] {
+  const symptoms = useProfile((s) => s.view === 'symptoms')
   const shown = useProfile((s) => s.view === 'steps' || s.view === 'home' || s.view === 'points' || s.view === 'settings')
   const profile = useProfile((s) => s.profile)
   const catalog = useProfile((s) => s.catalog)
-  return useMemo(() => (shown ? litPlaces(profile, catalog) : NO_ONE), [shown, profile, catalog])
+  return useMemo(
+    () => (symptoms ? checkedPlaces(profile) : shown ? litPlaces(profile, catalog) : NO_ONE),
+    [symptoms, shown, profile, catalog],
+  )
 }
 
 /** Facts about the whole body, which are listed and never drawn on an organ. */
@@ -394,4 +516,16 @@ export function useRelated(region: Region | null | undefined): Related {
     failed: known && found.topics === null,
     retry: useCallback(() => setTries((n) => n + 1), []),
   }
+}
+
+/** What the person kept over time that may go into the brief. */
+export function useTrackingChoices(region: string): TrackingChoice[] {
+  const tracking = useProfile((s) => s.profile?.tracking)
+  const catalog = useProfile((s) => s.catalog)
+  const check = useProfile((s) => (s.savedCheck?.region === region ? s.savedCheck.id : undefined))
+  const graph = useStore((s) => s.graph)
+  return useMemo(
+    () => (tracking ? trackingChoices(tracking, graph, catalog, { region, check }) : []),
+    [tracking, graph, catalog, region, check],
+  )
 }

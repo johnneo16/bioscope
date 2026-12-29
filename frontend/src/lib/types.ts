@@ -171,12 +171,69 @@ export interface Unclear {
   label: string
 }
 
+/** A symptom check the person chose to keep. The text they typed is never part of it. */
+export interface SavedCheck extends Entry {
+  id: string
+  at: string
+  region_id: string
+  /** The result on that day. It says nothing about today. */
+  level: TriageLevel
+  /** Both null means the person has not said. */
+  still: string | null
+  gone: string | null
+}
+
+export interface Reading {
+  id: string
+  kind: string
+  value: number
+  lower: number | null
+  at: string
+}
+
+export interface Dose {
+  dose: string
+  /** Null means the person has not said. `noted` is the day the app was told. */
+  start: string | null
+  noted: string
+}
+
+export interface CourseInput {
+  name: string
+  doses: Dose[]
+  stopped: string | null
+  end: string | null
+}
+
+/** One medicine over time. The last dose is the current one. */
+export interface Course extends CourseInput {
+  id: string
+}
+
+export interface Tracking {
+  checks: SavedCheck[]
+  readings: Reading[]
+  medicines: Course[]
+}
+
+export interface Measurement {
+  id: string
+  label: string
+  unit: string
+  /** Limits against typing mistakes. They say nothing about what is healthy. */
+  min: number
+  max: number
+  lower: { min: number; max: number } | null
+  span: number
+}
+
 export interface Profile {
   name: string
   answers: Answers
   points: HealthPoint[]
   topics: Topic[]
   unclear: Unclear[]
+  tracking: Tracking
   step: number
   done: boolean
   revision: number
@@ -185,6 +242,7 @@ export interface Profile {
 export interface ProfileCatalog {
   conditions: { id: string; label: string; body: string | null; common: boolean }[]
   family: { id: string; label: string }[]
+  measurements: Measurement[]
 }
 
 export interface OpenedProfile {

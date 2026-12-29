@@ -1,5 +1,6 @@
 import { X } from 'lucide-react'
 import { type FormEvent, type ReactNode, useId, useState } from 'react'
+import { messageFor } from '../../lib/profileApi'
 
 export function Check({
   label,
@@ -187,5 +188,59 @@ export function Problem({ children }: { children: ReactNode }) {
     <p role="alert" className="mt-4 text-[13px] leading-snug text-caution empty:hidden">
       {children}
     </p>
+  )
+}
+
+/** One screen of the profile panel: a part that scrolls and a row of actions that stays. */
+export function Screen({ label, foot, children }: { label: string; foot: ReactNode; children: ReactNode }) {
+  return (
+    <section className="flex min-h-0 flex-1 flex-col" aria-label={label}>
+      <div className="panel-scroll">{children}</div>
+      <div className="panel-foot">{foot}</div>
+    </section>
+  )
+}
+
+/** Removing something from the history cannot be undone, so it takes two steps. */
+export function RemoveEntry({
+  children,
+  text,
+  what,
+  question,
+  run,
+}: {
+  children?: ReactNode
+  /** A button with words, for one entry on its own screen. In a list it is a cross. */
+  text?: string
+  what: string
+  question: string
+  run: () => Promise<unknown>
+}) {
+  const [asked, setAsked] = useState(false)
+  const { busy, error, submit } = useSubmit(async () => {
+    await run()
+  }, messageFor)
+  const ask = () => setAsked(true)
+  const answer = (
+    <span className="flex items-center gap-5">
+      <button type="button" autoFocus disabled={busy} className="text-action text-caution!" onClick={() => void submit()}>
+        {text ? 'Delete' : 'Remove'}
+      </button>
+      <button type="button" className="text-action" onClick={() => setAsked(false)}>
+        Keep
+      </button>
+    </span>
+  )
+  if (text && !asked)
+    return (
+      <button type="button" className="text-action text-caution!" onClick={ask}>
+        {text}
+      </button>
+    )
+  return (
+    <>
+      <Row action={asked ? answer : <RemoveButton what={what} onClick={ask} />}>{asked ? question : children}</Row>
+      <Problem>{error}</Problem>
+    </>
   )
 }

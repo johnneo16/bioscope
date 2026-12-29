@@ -15,7 +15,7 @@ import {
   union,
 } from './lib/review'
 import { type Face, facesOf } from './lib/sides'
-import type { Analysis, Entry, ParseResponse, Region, RegionsResponse, Sensation, Side } from './lib/types'
+import type { Analysis, Entry, ParseResponse, Region, RegionsResponse, Sensation, Side, Suggested } from './lib/types'
 
 export type Preset = 'anterior' | 'posterior' | 'thorax'
 export type View = { kind: 'preset'; id: Preset } | { kind: 'region'; id: string }
@@ -99,6 +99,16 @@ function forRegion(parsed: ParseResponse, region: Region | undefined): ParseResp
 }
 
 const sideMissing = (region: Region | undefined, entry: Entry | undefined) => !!region?.paired && !entry?.side
+
+/** What an open question could still add to this check, or null. */
+export function unconfirmedFor(id: string): Suggested | null {
+  const { entries, reviews, graph } = useStore.getState()
+  const entry = entries[id] ?? EMPTY_ENTRY
+  const open = openSuggestions(id, entry, reviews[id])
+  // Both sides can be more urgent than one, so an unanswered side is an open question.
+  const region = graph?.regions.find((r) => r.id === id)
+  return sideMissing(region, entry) ? { ...(open ?? NO_SUGGESTION), side: 'both' } : open
+}
 
 export const useStore = create<State>((set, get) => ({
   status: 'loading',
@@ -313,13 +323,7 @@ export const useStore = create<State>((set, get) => ({
     timer = setTimeout(async () => {
       try {
         const entry = get().entries[id] ?? EMPTY_ENTRY
-        const open = openSuggestions(id, entry, get().reviews[id])
-        // Both sides can be more urgent than one, so an unanswered side is an open question.
-        const region = get().graph?.regions.find((r) => r.id === id)
-        const unsure = sideMissing(region, entry)
-          ? { ...(open ?? NO_SUGGESTION), side: 'both' as const }
-          : open
-        const analysis = await analyze(id, entry, unsure, controller.signal)
+        const analysis = await analyze(id, entry, unconfirmedFor(id), controller.signal)
         if (!controller.signal.aborted) set({ analysis, analysisStatus: 'ready' })
       } catch {
         // A stale "no red flag" is worse than none, so a failure clears the result.

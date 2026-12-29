@@ -1,4 +1,5 @@
-import { forBrief, type Related, useProfile } from '../../profile'
+import type { Region } from '../../lib/types'
+import { forBrief, type Related, useProfile, useTrackingChoices } from '../../profile'
 import { Check } from './parts'
 import { TopicItem } from './TopicItem'
 
@@ -30,15 +31,28 @@ export function ProfileNotes({ related }: { related: Related }) {
 }
 
 /** Questions that link the profile to this symptom, and what may go into the brief. */
-export function FromProfile({ related, questions }: { related: Related; questions: boolean }) {
+export function FromProfile({ region, related, questions }: { region: Region; related: Related; questions: boolean }) {
   const profile = useProfile((s) => s.profile)
   const inBrief = useProfile((s) => s.inBrief)
+  const tracking = useTrackingChoices(region.id)
   const { setInBrief } = useProfile.getState()
   if (!profile) return null
-  const offered = forBrief(profile)
+  const points = forBrief(profile).map((p) => ({
+    id: p.id,
+    label: p.group === 'allergies' && p.id !== 'no_allergies' ? `Allergy: ${p.label}` : p.label,
+  }))
+  const offered = [...points, ...tracking]
   const topics = questions ? (related.topics ?? []) : []
   if (!topics.length && !offered.length) return null
   const all = offered.every((p) => inBrief.includes(p.id))
+  const row = (p: { id: string; label: string }) => (
+    <Check
+      key={p.id}
+      label={p.label}
+      checked={inBrief.includes(p.id)}
+      onChange={(on) => setInBrief(on ? [...inBrief, p.id] : inBrief.filter((id) => id !== p.id))}
+    />
+  )
   return (
     <section className="border-t border-hairline px-4 py-4">
       {topics.length > 0 && (
@@ -61,14 +75,9 @@ export function FromProfile({ related, questions }: { related: Related; question
               {all ? 'Remove all' : 'Add all'}
             </button>
           </div>
-          {offered.map((p) => (
-            <Check
-              key={p.id}
-              label={p.group === 'allergies' && p.id !== 'no_allergies' ? `Allergy: ${p.label}` : p.label}
-              checked={inBrief.includes(p.id)}
-              onChange={(on) => setInBrief(on ? [...inBrief, p.id] : inBrief.filter((id) => id !== p.id))}
-            />
-          ))}
+          {points.map(row)}
+          {tracking.length > 0 && <h4 className="mt-4 text-[13px] text-soft">From your tracking</h4>}
+          {tracking.map(row)}
         </>
       )}
     </section>

@@ -7,6 +7,7 @@ import { placeCoordinates, placeName, SIDES } from '../lib/sides'
 import { useRelated } from '../profile'
 import { toggle, useEntry, useHold, useSelectedRegion, useStore } from '../store'
 import { FromProfile, ProfileNotes } from './profile/FromProfile'
+import { SaveCheck } from './profile/SaveCheck'
 import { SymptomInput } from './SymptomInput'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -502,8 +503,10 @@ export function InspectorPanel() {
         {region ? (
           <>
             <SymptomForm region={region} />
+            {analysis && !emergency && <SaveCheck region={region} />}
             {analysis && !hold && <Results region={region} analysis={analysis} />}
-            {analysis && <FromProfile related={related} questions={!emergency} />}
+            {emergency && <SaveCheck region={region} />}
+            {analysis && <FromProfile region={region} related={related} questions={!emergency} />}
             <p className="border-t border-hairline px-4 py-3 text-[12px] text-soft">
               For education only. This is not a medical diagnosis.
             </p>

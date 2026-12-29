@@ -1,6 +1,7 @@
 import { durationLabel, layerLabel, onsetLabel, sensationLabel } from './labels'
 import { openSuggestions, type Review } from './review'
 import { placeCoordinates, placeName, SIDES } from './sides'
+import type { TrackingChoice } from './tracking'
 import type { Analysis, Entry, HealthPoint, Region, Topic } from './types'
 
 export interface Brief {
@@ -61,12 +62,18 @@ export function buildBrief(
 }
 
 export interface ProfilePart {
-  facts: { label: string; value: string }[]
+  /** `long` facts have a line for each date. */
+  facts: { label: string; value: string; long?: boolean }[]
   questions: string[]
 }
 
 /** Only what the person ticked. A question goes in only with every condition behind it. */
-export function profilePart(points: HealthPoint[], chosen: string[], topics: Topic[]): ProfilePart {
+export function profilePart(
+  points: HealthPoint[],
+  tracking: TrackingChoice[],
+  chosen: string[],
+  topics: Topic[],
+): ProfilePart {
   const picked = points.filter((p) => chosen.includes(p.id))
   const line = (label: string, group: HealthPoint['group']) => {
     const value = picked.filter((p) => p.group === group).map((p) => p.label)
@@ -78,6 +85,7 @@ export function profilePart(points: HealthPoint[], chosen: string[], topics: Top
       ...line('Medicines', 'medicines'),
       ...line('Allergies', 'allergies'),
       ...line('Pregnancy', 'about'),
+      ...tracking.filter((t) => chosen.includes(t.id)).map((t) => ({ label: t.title, value: t.lines.join('\n'), long: true })),
     ],
     questions: topics.filter((t) => t.points.every((id) => picked.some((p) => p.id === id))).map((t) => t.ask),
   }
@@ -90,7 +98,7 @@ export function briefToText(brief: Brief, analysis: Analysis, profile: ProfilePa
     '',
     ...brief.facts.map((f) => `${f.label}: ${f.value}`),
     ...(profile.facts.length
-      ? ['', 'From my health profile (my own answers):', ...profile.facts.map((f) => `${f.label}: ${f.value}`)]
+      ? ['', 'From my health profile (my own answers):', ...profile.facts.map((f) => `${f.label}: ${f.long ? '\n' : ''}${f.value}`)]
       : []),
     '',
     `Red flags: ${brief.flagStatus}`,

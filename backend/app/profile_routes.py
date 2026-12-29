@@ -2,17 +2,23 @@
 
 from __future__ import annotations
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 
+from . import tracking
+from .engine import UnknownRegionError, UnknownSymptomError
 from .profile_models import (
+    CheckRequest,
+    CheckStatus,
     CodeResponse,
+    CourseRequest,
     CreateRequest,
     LoginRequest,
     Opened,
     PasswordRequest,
     Profile,
+    ReadingRequest,
     RecoverRequest,
     RelatedRequest,
     RelatedResponse,
@@ -25,6 +31,8 @@ from .topics import related
 
 LOCAL = {"localhost", "127.0.0.1", "::1"}
 STATUS = {"locked": 401, "wrong": 403, "name_taken": 409, "changed_elsewhere": 409, "wait": 429, "damaged": 500}
+# Words from `tracking.py`.
+STATUS |= {"gone": 404, "full": 409, "twice": 409, "dates": 422, "unfinished": 422}
 
 
 def only_here(request: Request, response: Response) -> None:
@@ -103,6 +111,39 @@ def related_topics(body: RelatedRequest, token: Token) -> RelatedResponse:
     """Topics that link the open profile to the symptom on screen. The symptom is not saved."""
     found = related(store.get(token).answers, body.region_id, [*body.sensations, *body.associated])
     return RelatedResponse(topics=found)
+
+
+@router.post("/me/checks")
+def add_check(body: CheckRequest, token: Token) -> Profile:
+    try:
+        return store.track(token, lambda c: tracking.add_check(c, body))
+    except (UnknownRegionError, UnknownSymptomError):
+        raise HTTPException(422, "invalid") from None
+
+
+@router.put("/me/checks/{item_id}")
+def set_check(item_id: str, body: CheckStatus, token: Token) -> Profile:
+    return store.track(token, lambda c: tracking.set_check(c, item_id, body))
+
+
+@router.post("/me/readings")
+def add_reading(body: ReadingRequest, token: Token) -> Profile:
+    return store.track(token, lambda c: tracking.add_reading(c, body))
+
+
+@router.post("/me/medicines")
+def add_medicine(body: CourseRequest, token: Token) -> Profile:
+    return store.track(token, lambda c: tracking.add_medicine(c, body))
+
+
+@router.put("/me/medicines/{item_id}")
+def set_medicine(item_id: str, body: CourseRequest, token: Token) -> Profile:
+    return store.track(token, lambda c: tracking.set_medicine(c, item_id, body))
+
+
+@router.delete("/me/{kind}/{item_id}")
+def remove(kind: Literal["checks", "readings", "medicines"], item_id: str, token: Token) -> Profile:
+    return store.track(token, lambda c: tracking.remove(c, kind, item_id))
 
 
 @router.post("/me/recovery-code")

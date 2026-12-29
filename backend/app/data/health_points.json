@@ -31,5 +31,12 @@
     {"id": "breast_ovarian_cancer", "label": "Breast or ovarian cancer"},
     {"id": "bowel_cancer", "label": "Bowel cancer"}
   ],
-  "different": ["hypotension", "low blood pressure", "low bp", "low blood sugar", "hypoglycaemia", "hypoglycemia", "prediabetes", "diabetes insipidus", "kidney stones", "kidney infection", "heart murmur", "heartburn", "mouth ulcer", "leg ulcer", "stroke in the family", "skin allergy", "low cholesterol", "bronchitis", "cancer in the family", "osteopenia", "liver spots", "gallstones", "blood pressure"]
+  "different": ["hypotension", "low blood pressure", "low bp", "low blood sugar", "hypoglycaemia", "hypoglycemia", "prediabetes", "diabetes insipidus", "kidney stones", "kidney infection", "heart murmur", "heartburn", "mouth ulcer", "leg ulcer", "stroke in the family", "skin allergy", "low cholesterol", "bronchitis", "cancer in the family", "osteopenia", "liver spots", "gallstones", "blood pressure"],
+  "measurements": [
+    { "id": "pressure", "label": "Blood pressure", "unit": "mmHg", "min": 40, "max": 320, "lower": { "min": 20, "max": 220 }, "span": 100 },
+    { "id": "weight", "label": "Weight", "unit": "kg", "min": 20, "max": 400, "lower": null, "span": 4 },
+    { "id": "pulse", "label": "Pulse", "unit": "beats a minute", "min": 20, "max": 320, "lower": null, "span": 40 },
+    { "id": "sugar_mmol", "label": "Blood sugar", "unit": "mmol/L", "min": 0.5, "max": 80, "lower": null, "span": 4 },
+    { "id": "sugar_mg", "label": "Blood sugar", "unit": "mg/dL", "min": 10, "max": 1500, "lower": null, "span": 80 }
+  ]
 }

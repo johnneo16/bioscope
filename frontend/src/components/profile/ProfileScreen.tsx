@@ -1,7 +1,10 @@
-import { openQuestions, type ProfileView, showsBody, useProfile, wholeBody } from '../../profile'
+import { hasMenu, openQuestions, PLACES, type ProfileView, showsBody, useProfile, wholeBody } from '../../profile'
 import { CreateProfile, RecoverProfile, RecoveryCode, UnlockProfile } from './Access'
 import { ProfileHome, ProfilePoints, ProfileSettings } from './Home'
+import { Measurements } from './Measurements'
+import { Medicines } from './Medicines'
 import { StepList, Steps } from './Steps'
+import { Symptoms } from './Symptoms'
 
 const PANELS: Record<ProfileView, () => React.ReactNode> = {
   create: CreateProfile,
@@ -12,6 +15,9 @@ const PANELS: Record<ProfileView, () => React.ReactNode> = {
   home: ProfileHome,
   points: ProfilePoints,
   settings: ProfileSettings,
+  symptoms: Symptoms,
+  measurements: Measurements,
+  medicines: Medicines,
 }
 
 const FACTS = [
@@ -19,6 +25,20 @@ const FACTS = [
   ['medicines', 'Medicines'],
   ['allergies', 'Allergies'],
 ] as const
+
+function Menu({ view, className }: { view: ProfileView; className: string }) {
+  const { go } = useProfile.getState()
+  return (
+    <nav aria-label="Your profile" className={`profile-menu ${className}`}>
+      {PLACES.map((p) => (
+        <button key={p.view} type="button" aria-label={p.label} aria-current={p.view === view ? 'page' : undefined} onClick={() => go(p.view)}>
+          <span className="lg:hidden">{p.short}</span>
+          <span className="hidden lg:inline">{p.label}</span>
+        </button>
+      ))}
+    </nav>
+  )
+}
 
 function Side({ view }: { view: ProfileView }) {
   const profile = useProfile((s) => s.profile)
@@ -33,7 +53,7 @@ function Side({ view }: { view: ProfileView }) {
         <p className="truncate text-[15px] font-semibold lg:text-[16px]">
           {profile && view !== 'code' ? profile.name : 'BioScope 3D'}
         </p>
-        {profile && ['home', 'points', 'settings'].includes(view) && (
+        {profile && hasMenu(view, profile) && (
           <p className="mt-1 hidden text-[14px] text-soft lg:block">
             {[
               age !== null && `Turns ${age} this year`,
@@ -43,8 +63,9 @@ function Side({ view }: { view: ProfileView }) {
               .join('. ')}
           </p>
         )}
+        {hasMenu(view, profile) && <Menu view={view} className="max-lg:hidden" />}
         {view === 'steps' && <StepList />}
-        {whole.length > 0 && view !== 'code' && (
+        {whole.length > 0 && (view === 'steps' || view === 'home') && (
           <div className="mt-8 hidden lg:block">
             <h2 className="text-[15px] font-semibold">Affects the whole body</h2>
             {whole.map((label) => (
@@ -69,9 +90,6 @@ function Side({ view }: { view: ProfileView }) {
                 </div>
               ) : null
             })}
-            <button type="button" className="text-action mt-4" onClick={() => go('points')}>
-              Edit answers
-            </button>
           </div>
         )}
       </div>
@@ -98,9 +116,11 @@ export function ProfileScreen({ view }: { view: ProfileView }) {
   const Panel = PANELS[view]
   // On a phone the body is shown only where it helps, so questions keep their room.
   const body = useProfile((s) => showsBody(s.view, s.profile?.step ?? 0))
+  const menu = useProfile((s) => hasMenu(s.view, s.profile))
   return (
     <div className="profile-screen" data-body={body || undefined}>
       <Side view={view} />
+      {menu && <Menu view={view} className="lg:hidden" />}
       <main className="profile-panel">
         <Panel key={view} />
       </main>

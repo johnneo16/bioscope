@@ -98,6 +98,8 @@ frontend/scripts/build-anatomy.mjs              builds the 3D body from open dat
 
 **Topics to raise with a doctor.** `backend/app/data/topics.json` links health points, and symptoms while one is checked, to questions for a doctor. Each topic names the answers behind it and an NHS page that was read. `backend/app/topics.py` puts them in a local vector store: the search proposes topics, and a fixed rule on the given answers decides. The same search asks whether a typed condition, such as "hypertension", is one from the list. Topics never change the urgency level. The advice follows UK pages and has not been reviewed by a clinician.
 
+**Tracking.** A person with a profile can keep symptom checks, readings (blood pressure, weight, pulse, blood sugar) and medicines over time. Everything sits in the same encrypted file. A check is saved only on a click: the place, the choices, the date and the result, which the server works out again, but not the typed text. Readings are drawn as they were typed. The app does not judge them and gives no warning about a high or low one. Medicine changes keep their dates, and a date nobody gave stays unknown. All of it can be ticked for the brief.
+
 **AI reader.** `backend/app/ai_reader.py` can ask a Claude model to turn free text into the app's tags. The rules still decide urgency. It is off, so the app shows no AI option. With the switch on, the text box offers it behind a notice, asks "Did you mean...?" when unsure, and quotes what it could not check. It runs only when the server has `BIOSCOPE_AI=1` and the request has `use_ai: true`, which must mean the person agreed to send their text to Anthropic. Any failure, or no answer in 6 seconds, gives the keyword result with `ai_unavailable: true`.
 
 | Variable | Default |

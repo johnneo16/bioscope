@@ -1,4 +1,4 @@
-import type { Answers, Entry, OpenedProfile, Profile, ProfileCatalog, Topic } from './types'
+import type { Answers, CourseInput, Entry, OpenedProfile, Profile, ProfileCatalog, Reading, Suggested, Topic } from './types'
 
 const BASE = import.meta.env.VITE_API_BASE ?? ''
 
@@ -48,6 +48,16 @@ export const profileApi = {
     call<Profile>('PUT', '/me', body, token),
   related: (token: string, region_id: string, { sensations, associated }: Pick<Entry, 'sensations' | 'associated'>) =>
     call<{ topics: Topic[] }>('POST', '/me/related', { region_id, sensations, associated }, token),
+  addCheck: (token: string, region_id: string, entry: Entry, unconfirmed: Suggested | null, replaces: string | null) =>
+    call<Profile>('POST', '/me/checks', { entry: { region_id, ...entry, unconfirmed }, replaces }, token),
+  setCheck: (token: string, id: string, body: { still?: boolean; gone?: string | null }) =>
+    call<Profile>('PUT', `/me/checks/${id}`, body, token),
+  addReading: (token: string, body: Omit<Reading, 'id'>) => call<Profile>('POST', '/me/readings', body, token),
+  addMedicine: (token: string, body: CourseInput) => call<Profile>('POST', '/me/medicines', body, token),
+  setMedicine: (token: string, id: string, body: CourseInput) =>
+    call<Profile>('PUT', `/me/medicines/${id}`, body, token),
+  removeItem: (token: string, kind: 'checks' | 'readings' | 'medicines', id: string) =>
+    call<Profile>('DELETE', `/me/${kind}/${id}`, undefined, token),
   newCode: (token: string, password: string) =>
     call<{ recovery_code: string }>('POST', '/me/recovery-code', { password }, token),
   remove: (token: string, password: string) => call<void>('POST', '/me/delete', { password }, token),
@@ -60,6 +70,12 @@ const MESSAGES: Record<string, string> = {
   name_taken: 'A profile with this name already exists on this Mac. Use another name, or unlock it.',
   damaged: 'This profile file is damaged and cannot be opened.',
   only_on_this_computer: 'Profiles open only on the Mac that keeps them. Use the localhost address.',
+  gone: 'This entry was already removed in another window.',
+  full: 'There is no room for more entries. Remove some old ones first.',
+  twice: 'This medicine with this dose is already on your list.',
+  dates: 'That date is before the day of the check.',
+  unfinished: 'This check is not finished, so it cannot be saved yet.',
+  unsaved: 'An earlier change is not saved yet. Try again.',
   invalid: 'Something here cannot be saved. Check what you typed.',
 }
 
