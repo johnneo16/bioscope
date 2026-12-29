@@ -36,7 +36,7 @@
 
 @layer components {
   :root {
-    --sheet: 46dvh;
+    --sheet: 60dvh;
   }
   @media (min-width: 1024px) {
     :root {

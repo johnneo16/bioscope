@@ -22,6 +22,23 @@ export type View = { kind: 'preset'; id: Preset } | { kind: 'region'; id: string
 
 export const EMPTY_ENTRY: Entry = { sensations: [], associated: [], onset: null, duration: null, side: null }
 
+/** One question per screen. Without a place, the page asks for the place. */
+export type Step = 'check' | 'signs' | 'feel' | 'more' | 'when' | 'result'
+
+/** The questions for one check. What a text already answered is not asked again. */
+function stepsFor(region: Region, entry: Entry, typed: boolean): Step[] {
+  const felt = typed && entry.sensations.length > 0 && (!region.paired || entry.side !== null)
+  const timed = typed && entry.onset !== null && entry.duration !== null
+  return [
+    ...(typed ? (['check'] as const) : []),
+    'signs',
+    ...(felt ? [] : (['feel'] as const)),
+    'more',
+    ...(timed ? [] : (['when'] as const)),
+    'result',
+  ]
+}
+
 interface State {
   status: 'loading' | 'ready' | 'error'
   graph: RegionsResponse | null
@@ -49,6 +66,16 @@ interface State {
   analysis: Analysis | null
   analysisStatus: 'idle' | 'loading' | 'ready' | 'error'
   bodyStatus: 'loading' | 'ready' | 'error'
+  /** The questions of the check for `flowFor`, and the one on screen. */
+  steps: Step[]
+  step: Step
+  flowFor: string | null
+  /** One answer is being changed from the result. */
+  editing: boolean
+  /** The question an emergency cut short. It is asked after all if the emergency is taken back. */
+  resume: Step | null
+  /** What the person typed. In memory only. */
+  text: string
   briefOpen: boolean
   /** Lower edge of the emergency banner in CSS pixels, or 0. The body is framed below it. */
   bannerBottom: number
@@ -71,6 +98,14 @@ interface State {
   setReading: (reading: boolean) => void
   setAiAgreed: (agreed: boolean) => void
   runAnalysis: () => void
+  setText: (text: string) => void
+  next: () => void
+  back: () => void
+  /** Change one answer, then return to the result. */
+  edit: (step: Step) => void
+  /** Back to the first question. Answers are kept until `startOver`. */
+  leave: () => void
+  startOver: () => void
   setBodyStatus: (status: State['bodyStatus']) => void
   setBriefOpen: (open: boolean) => void
   setBannerBottom: (bottom: number) => void
@@ -128,6 +163,12 @@ export const useStore = create<State>((set, get) => ({
   analysis: null,
   analysisStatus: 'idle',
   bodyStatus: 'loading',
+  steps: [],
+  step: 'signs',
+  flowFor: null,
+  editing: false,
+  resume: null,
+  text: '',
   briefOpen: false,
   bannerBottom: 0,
   capture: null,
@@ -182,6 +223,11 @@ export const useStore = create<State>((set, get) => ({
       // Never leave another region's result on screen.
       analysis: changed ? null : s.analysis,
     }))
+    // The profile covers the check and gives it back, so the same place keeps its question.
+    if (get().flowFor !== region.id || parsed) {
+      const steps = stepsFor(region, get().entries[region.id] ?? EMPTY_ENTRY, !!parsed)
+      set({ steps, step: steps[0], flowFor: region.id, editing: false, resume: null })
+    }
     if (changed || waiting || turned) get().runAnalysis()
   },
 
@@ -247,8 +293,14 @@ export const useStore = create<State>((set, get) => ({
       entries: { ...s.entries, [target]: merged(s.entries[target] ?? EMPTY_ENTRY, fitting) },
       reviews: { ...s.reviews, [target]: mergeReview(s.reviews[target], fitting, other) },
     }))
-    if (open !== target) get().select(target)
-    else get().runAnalysis()
+    if (open !== target) {
+      get().select(target)
+      const region = regions?.find((r) => r.id === target)
+      if (region) {
+        const steps = stepsFor(region, get().entries[target] ?? EMPTY_ENTRY, true)
+        set({ steps, step: steps[0], resume: null })
+      }
+    } else get().runAnalysis()
   },
 
   moveTo: (id) => {
@@ -280,6 +332,7 @@ export const useStore = create<State>((set, get) => ({
       }
     })
     get().select(id)
+    set((s) => ({ steps: ['check', ...s.steps.filter((x) => x !== 'check')], step: 'check' }))
   },
 
   dismissSuggestions: () => {
@@ -324,12 +377,51 @@ export const useStore = create<State>((set, get) => ({
       try {
         const entry = get().entries[id] ?? EMPTY_ENTRY
         const analysis = await analyze(id, entry, unconfirmedFor(id), controller.signal)
-        if (!controller.signal.aborted) set({ analysis, analysisStatus: 'ready' })
+        if (controller.signal.aborted) return
+        const alarm = analysis.triage.level === 'emergency' && get().analysis?.triage.level !== 'emergency'
+        // An emergency ends the questions at once.
+        const { step, editing, resume } = get()
+        const urgentNow = analysis.triage.level === 'emergency'
+        set({
+          analysis,
+          analysisStatus: 'ready',
+          ...(alarm && { step: 'result', editing: false, resume: resume ?? (editing || step === 'result' ? null : step) }),
+          ...(!urgentNow && resume && step === 'result' && { step: resume, resume: null }),
+        })
       } catch {
         // A stale "no red flag" is worse than none, so a failure clears the result.
         if (!controller.signal.aborted) set({ analysis: null, analysisStatus: 'error' })
       }
     }, 80)
+  },
+
+  setText: (text) => set({ text }),
+  next: () =>
+    set((s) => ({
+      ...(s.editing && s.resume && s.analysis && s.analysis.triage.level !== 'emergency' && { resume: null }),
+      step: s.editing
+        ? s.resume && s.analysis && s.analysis.triage.level !== 'emergency'
+          ? s.resume
+          : 'result'
+        : (s.steps[s.steps.indexOf(s.step) + 1] ?? 'result'),
+      editing: false,
+    })),
+  back: () => {
+    const { steps, step, editing } = get()
+    if (editing) return set({ step: 'result', editing: false })
+    const before = steps[steps.indexOf(step) - 1]
+    if (before) set({ step: before })
+    else get().leave()
+  },
+  edit: (step) => set({ step, editing: true }),
+  leave: () => {
+    get().select(null)
+    get().setPreset('anterior')
+    set({ flowFor: null, editing: false, resume: null, depth: 0 })
+  },
+  startOver: () => {
+    get().leave()
+    set({ entries: {}, reviews: {}, unplaced: null, lastRead: null, text: '' })
   },
 
   setBodyStatus: (bodyStatus) => set({ bodyStatus }),

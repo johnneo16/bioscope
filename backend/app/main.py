@@ -8,6 +8,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
+from .apple_reader import get_apple_reader
 from .engine import load_graph
 from .phrase_search import enabled, get_store
 from .profile_models import load_catalog
@@ -23,7 +24,12 @@ async def lifespan(_: FastAPI):
     load_topics()
     if enabled():
         get_store()
+    apple = get_apple_reader()
+    if apple is not None:
+        apple.warm_up()
     yield
+    if apple is not None:
+        await apple.close()
 
 
 app = FastAPI(title="BioScope 3D API", version="0.1.0", lifespan=lifespan)

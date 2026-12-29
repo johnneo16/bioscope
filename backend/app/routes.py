@@ -5,6 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException
 
 from .ai_reader import AIReader, get_ai_reader, read_symptoms
+from .apple_reader import AppleReader, get_apple_reader
 from .engine import UnknownRegionError, UnknownSymptomError, analyze, list_regions, load_graph
 from .models import AnalyzeRequest, AnalyzeResponse, ParseRequest, ParseResponse, RegionsResponse
 
@@ -17,8 +18,13 @@ def health() -> dict[str, str]:
 
 
 @router.get("/regions")
-def get_regions(ai: Annotated[AIReader | None, Depends(get_ai_reader)]) -> RegionsResponse:
-    return list_regions(load_graph()).model_copy(update={"ai_reading": ai is not None})
+def get_regions(
+    ai: Annotated[AIReader | None, Depends(get_ai_reader)],
+    apple: Annotated[AppleReader | None, Depends(get_apple_reader)],
+) -> RegionsResponse:
+    return list_regions(load_graph()).model_copy(
+        update={"ai_reading": ai is not None, "device_reading": apple is not None and apple.available}
+    )
 
 
 @router.post("/analyze")
@@ -33,6 +39,8 @@ def post_analyze(req: AnalyzeRequest) -> AnalyzeResponse:
 
 @router.post("/parse-symptoms")
 async def post_parse_symptoms(
-    req: ParseRequest, ai: Annotated[AIReader | None, Depends(get_ai_reader)]
+    req: ParseRequest,
+    ai: Annotated[AIReader | None, Depends(get_ai_reader)],
+    apple: Annotated[AppleReader | None, Depends(get_apple_reader)],
 ) -> ParseResponse:
-    return await read_symptoms(req.text, use_ai=req.use_ai, ai=ai)
+    return await read_symptoms(req.text, use_ai=req.use_ai, ai=ai, apple=apple)

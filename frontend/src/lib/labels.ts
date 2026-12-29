@@ -2,22 +2,22 @@ import type { DepthLayer, Duration, Fit, Onset, Sensation, TriageLevel, Vec3 } f
 
 export const LAYERS: { id: DepthLayer; label: string; short: string }[] = [
   { id: 'skin', label: 'Skin', short: 'Skin' },
-  { id: 'msk', label: 'Musculoskeletal', short: 'Bone' },
-  { id: 'visceral', label: 'Organs / Vascular', short: 'Organs' },
-  { id: 'neural', label: 'Neural Pathways', short: 'Nerves' },
+  { id: 'msk', label: 'Muscles and bones', short: 'Bones' },
+  { id: 'visceral', label: 'Organs', short: 'Organs' },
+  { id: 'neural', label: 'Nerves', short: 'Nerves' },
 ]
 
 export const SENSATIONS: { id: Sensation; label: string }[] = [
-  { id: 'sharp', label: 'Sharp' },
-  { id: 'dull', label: 'Dull' },
-  { id: 'radiating', label: 'Radiating' },
-  { id: 'numbness', label: 'Numbness' },
-  { id: 'tightness', label: 'Tightness' },
+  { id: 'sharp', label: 'Sharp or stabbing' },
+  { id: 'dull', label: 'Dull or aching' },
+  { id: 'radiating', label: 'Spreads to another place' },
+  { id: 'numbness', label: 'Numb or tingling' },
+  { id: 'tightness', label: 'Tight, heavy or squeezing' },
 ]
 
 export const ONSETS: { id: Onset; label: string }[] = [
-  { id: 'sudden', label: 'Sudden' },
-  { id: 'gradual', label: 'Gradual' },
+  { id: 'sudden', label: 'Suddenly' },
+  { id: 'gradual', label: 'Slowly, over time' },
 ]
 
 export const DURATIONS: { id: Duration; label: string; long: string }[] = [
@@ -36,10 +36,10 @@ export const LEVELS: Record<TriageLevel, { label: string; color: string }> = {
 }
 
 export const FITS: Record<Fit, string> = {
-  unscored: 'Not compared yet',
-  strong: 'Several matches',
-  partial: 'Some match',
-  weak: 'No match so far',
+  unscored: '',
+  strong: 'Fits several answers',
+  partial: 'Fits one or some',
+  weak: 'Fits none so far',
 }
 
 const labelOf = <T extends string>(list: { id: T; label: string; long?: string }[], id: T | null) => {

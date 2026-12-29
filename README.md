@@ -67,16 +67,29 @@ backend/app/data/anatomy_graph.json   all medical content and rules
 backend/app/engine.py                 rule matching and reasoning text
 backend/app/parser.py                 free-text parser by keywords, the fallback
 backend/app/ai_reader.py              free-text reader by a Claude model, off by default
+backend/app/apple_reader.py           free-text reader by Apple's model on this Mac, optional
+backend/apple/                        the Swift program behind it
 backend/app/phrase_search.py          "did you mean" by vector search over listed wordings
 backend/app/vector_store.py           the document store with vectors behind it
 backend/evals/                        86 test sentences and the script that scores a reader
 frontend/src/lib/sides.ts             left, right or both: mirrors a place
 frontend/src/store.ts                 zustand state and the analyze call
+frontend/src/components/Steps.tsx     the questions, one per screen
+frontend/src/components/ResultView.tsx          what to do, why, possible causes
 frontend/src/components/BodyScannerCanvas.tsx   scene, camera, pathways
 frontend/src/components/Leaders.tsx             side labels and dotted lines
 frontend/src/three/anatomy.ts                   loads the 3D body
 frontend/scripts/build-anatomy.mjs              builds the 3D body from open data
 ```
+
+## How a check goes
+
+1. The person says what is wrong in their own words, taps the body or picks a place.
+2. After a text, "Did we understand you?" lists what was read, with the words it came from. Wrong lines can be removed.
+3. Emergency signs, then how it feels, what else there is and when it started, one question per screen. What the text already answered is skipped.
+4. The result says what to do first, then why, then possible causes. Medical details are folded away at the end.
+
+An emergency ends the questions at once. If it was a mistake and is taken back, the questions go on where they stopped.
 
 ## How triage works
 
@@ -102,6 +115,8 @@ frontend/scripts/build-anatomy.mjs              builds the 3D body from open dat
 
 **Reports and files.** A person with a profile can keep PDFs and photos of test results, scans and letters (25 MB each, 500 MB in all). Each one is encrypted with the key of the profile, in a folder next to the profile file. The app stores and shows them and never reads or explains them. Only the name, kind and date can be ticked for the brief. Copies can be saved from Settings, and those are not encrypted.
 
+**Reading on this Mac.** With Apple Intelligence turned on (macOS 26 or later, Xcode installed), run `backend/apple/build.sh` once and restart the API. Apple's on-device model then reads the text as well: free, and nothing leaves the computer. It must quote the person's words for every symptom, a symptom without a real quote is dropped, and one quoted from a denial ("no fever") is only asked about. Side, start and duration still come from keywords. It usually takes 2 to 3 seconds, much longer when the Mac is busy. After 8 seconds, or if the model refuses, the keyword result is shown with a note. `BIOSCOPE_APPLE=0` turns it off. Without the built program nothing changes.
+
 **AI reader.** `backend/app/ai_reader.py` can ask a Claude model to turn free text into the app's tags. The rules still decide urgency. It is off, so the app shows no AI option. With the switch on, the text box offers it behind a notice, asks "Did you mean...?" when unsure, and quotes what it could not check. It runs only when the server has `BIOSCOPE_AI=1` and the request has `use_ai: true`, which must mean the person agreed to send their text to Anthropic. Any failure, or no answer in 6 seconds, gives the keyword result with `ai_unavailable: true`.
 
 | Variable | Default |
@@ -112,7 +127,7 @@ frontend/scripts/build-anatomy.mjs              builds the 3D body from open dat
 
 It uses the Anthropic SDK's normal sign-in: `ant auth login` or `ANTHROPIC_API_KEY` (ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart). Do not set `ANTHROPIC_LOG=debug`: it can write what people typed to the log.
 
-**Score a reader.** `cd backend && python -m evals.run` scores the keywords, free and offline. Add `--search` for the phrase search, and `--holdout` for sentences that must never be used for tuning. Adding `--ai` calls the paid API.
+**Score a reader.** `cd backend && python -m evals.run` scores the keywords, free and offline. Add `--search` for the phrase search, and `--holdout` for sentences that must never be used for tuning. Add `--apple` for Apple's model on this Mac. Adding `--ai` calls the paid API.
 
 **Change medical content.** Edit `anatomy_graph.json`, then run the tests.
 

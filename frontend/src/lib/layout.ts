@@ -15,11 +15,11 @@ export function insetsFor(width: number, height: number, hasRegion: boolean, ban
         ? { left: 0, right: 0, top: 48 + PROFILE_MENU, bottom: height - PROFILE_BODY - PROFILE_MENU }
         : { left: 0, right: 0, top: 48, bottom: height - PROFILE_BODY }
   if (width >= DESKTOP)
-    return { left: 224, right: 384, top: Math.max(hasRegion ? 48 : 24, bannerBottom + 16), bottom: 72 }
+    return { left: 224, right: 384, top: Math.max(hasRegion ? 48 : 24, bannerBottom + 16), bottom: 24 }
   return {
     left: 0,
     right: 0,
-    top: Math.max(112, bannerBottom + 8),
-    bottom: height * 0.56,
+    top: Math.max(68, bannerBottom + 8),
+    bottom: height * 0.6 + 12,
   }
 }

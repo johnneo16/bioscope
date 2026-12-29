@@ -6,7 +6,7 @@ import { toggle, useEntry, useStore, useUnplacedSigns } from '../store'
 
 export function ReviewCard({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="mt-3 rounded-md border border-caution/60 bg-caution/10 p-3 text-[13px] leading-snug">
+    <section className="mt-3 rounded-md border border-caution/60 bg-caution/10 p-3 text-[14px] leading-snug">
       <h3 className="text-[14px] font-semibold">{title}</h3>
       {children}
     </section>
@@ -15,7 +15,7 @@ export function ReviewCard({ title, children }: { title: string; children: React
 
 export function NotChecked({ quotes, onRemove }: { quotes: string[]; onRemove?: () => void }) {
   return (
-    <ReviewCard title="Not checked">
+    <ReviewCard title="We could not check this">
       {quotes.map((q) => (
         <p key={q} className="mt-2 break-words">
           “{q}”
@@ -83,7 +83,7 @@ function PlaceQuestion() {
             ))}
           </div>
         ) : (
-          <p className="mt-2">Tap the body or choose from the list below.</p>
+          <p className="mt-2">Tap the body or pick a place from the list below.</p>
         )}
         <p className="mt-2.5 text-soft">
           {signs.length ? 'The rest has not been checked yet.' : 'Nothing has been checked yet.'} If you feel seriously

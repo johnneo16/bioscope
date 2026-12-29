@@ -41,8 +41,8 @@ export function facesOf(region: Region, side: Side | null): Face[] {
 export function placeName(region: Region, side: Side | null): string {
   if (!region.paired || !side) return region.name
   if (side === 'both') return `${region.name}, both sides`
-  // "Lungs" is a pair, but one side is the "Left Lung".
-  return `${side === 'left' ? 'Left' : 'Right'} ${region.name.replace(/s$/, '')}`
+  // "Lungs" is a pair, but one side is the "Left lung".
+  return `${side === 'left' ? 'Left' : 'Right'} ${region.name.replace(/s$/, '').toLowerCase()}`
 }
 
 export function placeCoordinates(region: Region, side: Side | null) {

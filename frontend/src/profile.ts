@@ -296,6 +296,7 @@ export const useProfile = create<State>((set, get) => {
     skipCheck: (notNow) => set({ notNow }),
 
     checkAgain: (selectedId) => {
+      useStore.setState({ flowFor: null })
       before = { selectedId, depth: useStore.getState().depth }
       set({ savedCheck: null, notNow: null })
       get().close()

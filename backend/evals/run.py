@@ -2,6 +2,7 @@
 
     python -m evals.run                                    keywords only, free, offline
     python -m evals.run --search                           plus phrase search, free, offline
+    python -m evals.run --search --apple                   plus Apple's model on this Mac, free
     python -m evals.run --ai --model claude-opus-5-5 --runs 3    calls the paid API
 
 --holdout uses holdout.json: sentences for checking only. Never tune phrases on them.
@@ -96,6 +97,7 @@ async def main() -> None:
     args.add_argument("--model", choices=PRICES, default="claude-opus-5-5")
     args.add_argument("--runs", type=int, default=1)
     args.add_argument("--search", action="store_true", help="add phrase search")
+    args.add_argument("--apple", action="store_true", help="add Apple's on-device model")
     args.add_argument("--holdout", action="store_true")
     opt = args.parse_args()
     sentences = load_sentences(HOLDOUT if opt.holdout else SENTENCES)
@@ -108,6 +110,14 @@ async def main() -> None:
         limit = len(sentences) * opt.runs
         ai = AIReader(anthropic.AsyncAnthropic(max_retries=0), opt.model, daily_limit=limit)
 
+    apple = None
+    if opt.apple:
+        from app import apple_reader
+
+        apple = apple_reader.AppleReader()
+        apple.warm_up()
+        await apple._starting
+
     rows, seconds, cost, failed = [], [], 0.0, 0
     for _ in range(opt.runs):
         for want in sentences:
@@ -115,6 +125,15 @@ async def main() -> None:
             if opt.search:
                 start = time.perf_counter()
                 got = add_suggestions(want["text"], got)
+                if not opt.apple:
+                    seconds.append(time.perf_counter() - start)
+            if apple:
+                start = time.perf_counter()
+                try:
+                    got = apple_reader.merge(want["text"], await apple.read(want["text"]), got)
+                except Exception as exc:
+                    failed += 1
+                    print(f"FAILED {type(exc).__name__}: {want['text']}")
                 seconds.append(time.perf_counter() - start)
             if ai:
                 start = time.perf_counter()
@@ -139,9 +158,11 @@ async def main() -> None:
                 notes.append(f"suggested wrongly: {', '.join(s['extra'])}")
             print(f"[{want['kind']}] {want['text']}\n    {' '.join(notes)}{missed}")
 
+    if apple:
+        await apple.close()
     n = len(rows)
     right, total = sum(s["right"] for _, s in rows), sum(s["total"] for _, s in rows)
-    print(f"\nReader: {opt.model if ai else 'keywords + phrase search' if opt.search else 'keywords'}, {len(sentences)} sentences x {opt.runs}")
+    print(f"\nReader: {opt.model if ai else 'with Apple on-device model' if apple else 'keywords + phrase search' if opt.search else 'keywords'}, {len(sentences)} sentences x {opt.runs}")
     print(f"Tags right:              {right / total:.0%}  (goal 95%)")
     print(f"Region right:            {sum(s['region_ok'] for _, s in rows)}/{n}")
     print(f"Red flags missed:        {sum(bool(s['missed']) for _, s in rows)}/{n}  (goal 0)")
@@ -149,7 +170,11 @@ async def main() -> None:
     print(f"Too urgent:              {sum(s['too_urgent'] for _, s in rows)}/{n}")
     print(f"Unread part not flagged: {sum(s['uncovered_missed'] for _, s in rows)}/{n}")
     print(f"Wrong suggestions:       {sum(len(s['extra']) for _, s in rows)} in {sum(bool(s['extra']) for _, s in rows)} sentences")
-    if opt.search:
+    if apple:
+        seconds.sort()
+        print(f"Fell back to keywords:   {failed}/{n}")
+        print(f"Time:                    median {seconds[len(seconds) // 2]:.1f} s, slowest {seconds[-1]:.1f} s")
+    elif opt.search:
         print(f"Slowest search:          {1000 * max(seconds):.0f} ms")
     if ai:
         seconds.sort()

@@ -1,7 +1,6 @@
 import { useEffect } from 'react'
 import { AlertBanner } from './components/AlertBanner'
 import { BodyScannerCanvas } from './components/BodyScannerCanvas'
-import { BottomBar } from './components/BottomBar'
 import { BriefModal } from './components/BriefModal'
 import { InspectorPanel } from './components/InspectorPanel'
 import { LeftDock } from './components/LeftDock'
@@ -41,7 +40,6 @@ export function App() {
         </div>
         <div className="flex min-h-0 flex-col gap-2 lg:contents">
           <InspectorPanel />
-          <BottomBar />
         </div>
       </div>
 

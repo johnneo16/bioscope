@@ -1,6 +1,6 @@
 import { durationLabel, layerLabel, onsetLabel, sensationLabel } from './labels'
 import { openSuggestions, type Review } from './review'
-import { placeCoordinates, placeName, SIDES } from './sides'
+import { placeName, SIDES } from './sides'
 import { isReport, REPORTS_TITLE } from './reports'
 import type { TrackingChoice } from './tracking'
 import type { Analysis, Entry, HealthPoint, Region, Topic } from './types'
@@ -30,21 +30,15 @@ export function buildBrief(
   return {
     created: new Date().toLocaleString(undefined, { dateStyle: 'long', timeStyle: 'short' }),
     facts: [
-      { label: 'Region', value: `${placeName(region, entry.side)} (${region.subtitle})` },
+      { label: 'Place', value: `${placeName(region, entry.side)} (${region.subtitle})` },
       ...(region.paired
         ? [{ label: 'Side', value: SIDES.find((s) => s.id === entry.side)?.label ?? 'Not chosen' }]
         : []),
-      {
-        label: 'Model position',
-        value: placeCoordinates(region, entry.side)
-          .map((c) => `${c.axis} ${c.value}`)
-          .join(' · '),
-      },
-      { label: 'Depth layer', value: layerLabel(region.depth_layer) },
-      { label: 'Sensation', value: list(entry.sensations.map(sensationLabel)) },
+      { label: 'Tissue', value: layerLabel(region.depth_layer) },
+      { label: 'Feels', value: list(entry.sensations.map(sensationLabel)) },
       { label: 'Also present', value: list(entry.associated.map((id) => names[id] ?? id)) },
-      { label: 'Onset', value: onsetLabel(entry.onset) ?? 'Not entered' },
-      { label: 'Duration', value: durationLabel(entry.duration) ?? 'Not entered' },
+      { label: 'Started', value: onsetLabel(entry.onset) ?? 'Not entered' },
+      { label: 'Lasted', value: durationLabel(entry.duration) ?? 'Not entered' },
     ],
     gaps: [
       ...(maybe.length ? [`Possible, not confirmed: ${maybe.join(', ')}.`] : []),
@@ -57,8 +51,8 @@ export function buildBrief(
         : []),
     ],
     flagStatus: analysis.red_flags.length
-      ? `${analysis.red_flags.length} matched`
-      : 'None matched. This does not rule out a serious cause.',
+      ? `${analysis.red_flags.length} found`
+      : 'None found. This does not rule out a serious cause.',
   }
 }
 
@@ -97,7 +91,7 @@ export function profilePart(
 
 export function briefToText(brief: Brief, analysis: Analysis, profile: ProfilePart): string {
   return [
-    'PRE-VISIT TELEMETRY BRIEF',
+    'NOTE FOR MY DOCTOR',
     `Created ${brief.created}`,
     '',
     ...brief.facts.map((f) => `${f.label}: ${f.value}`),
@@ -105,7 +99,7 @@ export function briefToText(brief: Brief, analysis: Analysis, profile: ProfilePa
       ? ['', 'From my health profile (my own answers):', ...profile.facts.map((f) => `${f.label}: ${f.long ? '\n' : ''}${f.value}`)]
       : []),
     '',
-    `Red flags: ${brief.flagStatus}`,
+    `Warning signs: ${brief.flagStatus}`,
     ...brief.gaps,
     ...analysis.red_flags.map((f) => `- [${f.level.toUpperCase()}] ${f.title}. ${f.guidance}`),
     `Suggested action: ${analysis.triage.headline}. ${analysis.triage.action}`,

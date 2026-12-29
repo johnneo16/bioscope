@@ -16,13 +16,13 @@ TriageLevel = Literal["routine", "soon", "urgent", "emergency"]
 Fit = Literal["unscored", "strong", "partial", "weak"]
 
 SENSATION_LABELS: dict[str, str] = {
-    "sharp": "sharp pain",
-    "dull": "dull ache",
-    "radiating": "radiating pain",
-    "numbness": "numbness",
-    "tightness": "tightness",
+    "sharp": "sharp or stabbing pain",
+    "dull": "dull or aching pain",
+    "radiating": "pain that spreads",
+    "numbness": "numbness or tingling",
+    "tightness": "a tight or heavy feeling",
 }
-ONSET_LABELS: dict[str, str] = {"sudden": "sudden onset", "gradual": "gradual onset"}
+ONSET_LABELS: dict[str, str] = {"sudden": "a sudden start", "gradual": "a slow start"}
 DURATION_LABELS: dict[str, str] = {
     "minutes": "under an hour",
     "hours": "a few hours",
@@ -188,6 +188,8 @@ class RegionsResponse(BaseModel):
     regions: list[RegionOut]
     # The server can read text with AI. The person must still agree first.
     ai_reading: bool = False
+    # Text is read by a model on this computer, so there is nothing to agree to.
+    device_reading: bool = False
 
 
 class Suggestion(Strict):
@@ -278,5 +280,7 @@ class ParseResponse(BaseModel):
     # Part of the text fits no tag, so the result does not cover all of it.
     incomplete: bool = False
     not_covered: list[str] = []
+    # Tag -> the person's own words it was read from, where a model pointed at them.
+    quotes: dict[str, str] = {}
     # AI was asked for but did not answer, so this is the keyword result.
     ai_unavailable: bool = False

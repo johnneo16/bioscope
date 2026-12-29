@@ -43,6 +43,8 @@ export interface RegionsResponse {
   regions: Region[]
   /** The server can read text with AI. The person must still agree first. */
   ai_reading: boolean
+  /** Text is read by a model on this computer, so nothing is sent and nobody has to agree. */
+  device_reading: boolean
 }
 
 export interface Entry {
@@ -103,6 +105,8 @@ export interface ParseResponse extends Entry {
   suggested: Suggested
   incomplete: boolean
   not_covered: string[]
+  /** Tag -> the person's own words it was read from. */
+  quotes: Record<string, string>
   /** AI was asked for but did not answer, so this is the keyword result. */
   ai_unavailable: boolean
 }

@@ -63,7 +63,7 @@ function BriefContent({ region, analysis }: { region: Region; analysis: Analysis
         <header className="flex items-start justify-between gap-4">
           <div>
             <h2 id="brief-title" className="text-[20px] font-semibold">
-              Pre-Visit Telemetry Brief
+              Note for my doctor
             </h2>
             <p className="mt-0.5 text-[13px] text-soft tabular-nums">{brief.created}</p>
           </div>
@@ -104,7 +104,7 @@ function BriefContent({ region, analysis }: { region: Region; analysis: Analysis
             <figure className="max-sm:order-first">
               <img
                 src={image}
-                alt={`3D view of ${placeName(region, entry.side)} with its referral pathways`}
+                alt={`3D view of ${placeName(region, entry.side)} and where the pain can be felt`}
                 className="aspect-square w-full rounded-md border border-hairline object-cover max-sm:max-h-56"
               />
               <figcaption className="mt-1.5 text-[12px] leading-snug text-soft">
@@ -133,7 +133,7 @@ function BriefContent({ region, analysis }: { region: Region; analysis: Analysis
         )}
 
         <section className="mt-6">
-          <h3 className="text-[15px] font-semibold">Red-flag check</h3>
+          <h3 className="text-[15px] font-semibold">Warning signs</h3>
           <p className="mt-1 text-[14px]">{brief.flagStatus}</p>
           {brief.gaps.map((gap) => (
             <p key={gap} className="mt-1 text-[14px] break-words">

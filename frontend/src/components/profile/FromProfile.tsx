@@ -76,7 +76,7 @@ export function FromProfile({ region, related, questions }: { region: Region; re
       {offered.length > 0 && (
         <>
           <div className="flex items-center justify-between gap-3">
-            <h3 className="text-[13px] font-medium">Add to the doctor’s brief</h3>
+            <h3 className="text-[13px] font-medium">Add to the note for my doctor</h3>
             <button
               type="button"
               className="text-action"

@@ -14,6 +14,7 @@ React + Vite + TypeScript + three.js UI in `frontend/`, FastAPI rules service in
 - `test_full_body.py` lists the known gaps: serious symptoms without a rule in older places. Never add to that list.
 - Phrase search only suggests. It never applies a tag and never removes what keywords read. Never tune `phrases.json` on `evals/holdout.json`.
 - What people type is health information. Never log or save it, and send it to the AI reader only after they agree. The one exception is the health profile: answers a logged-in person chooses to save, encrypted by `profile_store.py`.
+- Apple's on-device reader (`backend/app/apple_reader.py`) must quote the person's words for each tag, and "Did we understand you?" shows them. It is never required: any failure gives the keyword result with a note. After a failed answer the program is restarted, because a late answer would count for the next text. Tests run with it off.
 - Health profiles: never log answers, names, passwords, codes or tokens, not even in an error. The login token stays in memory (`profile.ts`), never in browser storage or a cookie. Test with `BIOSCOPE_PROFILES` set to a temporary folder, never on the real one.
 - A missing profile answer never means "no", and a profile never makes a result calmer. Nothing may cover an emergency (`useEmergency`).
 - Topics to raise with a doctor live in `backend/app/data/topics.json`. Each needs a source page that was read, with the date and what it supports in `says`. Word them as questions, never as a diagnosis. Vector search proposes, the `when` rule decides. A topic never changes the urgency level; more urgent advice from a source goes in `note`.
@@ -23,6 +24,7 @@ React + Vite + TypeScript + three.js UI in `frontend/`, FastAPI rules service in
 - An unknown date stays unknown (`start`, `end`) and is drawn dotted. The medicines in the answers and in the history are the same list: change both through `tracking.py`.
 - Stored reports (`backend/app/report_files.py`): the app never reads a file for meaning, not for topics, results or the brief. Only the name, kind and date a person typed may appear. File titles go in a header or body, never in an address, because addresses are logged. Bytes are served as `application/octet-stream`, and the type comes from the first bytes, never from the file name.
 - Anything that builds a new `Contents` must carry over `tracking` and `reports`, or a save deletes them.
+- One question per screen, in everyday words (`Steps.tsx`, steps in `store.ts`). A medical term goes in brackets after the plain one, or in "Medical details". An emergency jumps to the result, and taking it back returns to the question it cut short (`resume`).
 - A calm result (routine, soon) stays hidden while an open question could raise it (`may_rise`, `holdReason`). "Today" and "Emergency" are never hidden.
 
 ## Conventions

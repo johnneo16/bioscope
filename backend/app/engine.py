@@ -41,9 +41,9 @@ FIT_RANK = {"strong": 0, "partial": 1, "unscored": 2, "weak": 3}
 
 TRIAGE_COPY = {
     "routine": (
-        "No red-flag rule matched",
+        "No warning signs in your answers",
         "Book a routine appointment if it persists or worries you. "
-        "A clear result here does not rule out a serious cause.",
+        "This does not rule out a serious cause.",
     ),
     "soon": (
         "Get this checked soon",
@@ -211,7 +211,7 @@ def evaluate_differential(
 
     if not present:
         fit = "unscored"
-        reasoning = f"Often described with {join_words([labels[k] for k in f.key])}."
+        reasoning = f"Often comes with {join_words([labels[k] for k in f.key])}."
     else:
         key_hits = len(f.key) - len(missing)
         if len(matched) >= 2 and key_hits * 2 >= len(f.key):
@@ -222,11 +222,11 @@ def evaluate_differential(
             fit = "weak"
         parts = []
         if matched:
-            parts.append(f"Matches {join_words([labels[m] for m in matched])}.")
+            parts.append(f"You said: {join_words([labels[m] for m in matched])}.")
         if missing:
-            parts.append(f"Less likely without {join_words([labels[m] for m in missing], 'or')}.")
+            parts.append(f"Also typical: {', '.join(labels[m] for m in missing)}.")
         if node.serious:
-            parts.append("Symptoms alone cannot rule it out.")
+            parts.append("Only a doctor can rule it out.")
         reasoning = " ".join(parts)
 
     return DifferentialOut(
@@ -296,7 +296,7 @@ def analyze(graph: AnatomyGraph, req: AnalyzeRequest) -> AnalyzeResponse:
     triggered, level = triage(graph, req)
     headline, action = TRIAGE_COPY[level]
     if level == "soon" and not triggered:
-        headline = "Worth a check-up, even without a red flag"
+        headline = "Worth getting checked"
 
     labels = {
         **SENSATION_LABELS,

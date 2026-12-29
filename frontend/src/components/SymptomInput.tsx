@@ -1,5 +1,5 @@
-import { ArrowRight, LoaderCircle } from 'lucide-react'
-import { type FormEvent, useLayoutEffect, useRef, useState } from 'react'
+import { LoaderCircle } from 'lucide-react'
+import { type FormEvent, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { parseSymptoms } from '../lib/api'
 import { durationLabel, onsetLabel, sensationLabel } from '../lib/labels'
 import { placeName } from '../lib/sides'
@@ -8,6 +8,13 @@ import { useStore } from '../store'
 import { ReviewCards } from './ReviewCards'
 
 const link = 'min-h-6 text-signal underline underline-offset-[3px] hover:text-ink'
+
+/** Only listed words were compared, because the model did not answer in time. */
+export const SlowNote = () => (
+  <p className="text-[13px] leading-snug text-[#fcd34d]">
+    The full reading did not work this time, so only common words were matched. Please check that nothing is missing.
+  </p>
+)
 
 /** What the last text was read as, in words. */
 function ReadNote() {
@@ -20,7 +27,7 @@ function ReadNote() {
 
   const warn = 'text-[#fcd34d]'
   const { parsed } = last
-  if (!parsed) return <p className={warn}>Could not reach the API. Your text is still here, so try again.</p>
+  if (!parsed) return <p className={warn}>Your text could not be read. It is still here, so please try again.</p>
 
   const label = (id: string) => names?.[id] ?? sensationLabel(id as Sensation)
   const found = [
@@ -38,30 +45,31 @@ function ReadNote() {
       ? found.length
         ? `Understood: ${found.join(', ')}.`
         : ''
-      : 'No body region recognized. Name one, such as "chest" or "knee".'
+      : 'We could not tell which part of the body you mean. Name it, such as “chest” or “knee”, or pick it below.'
   } else {
     text = found.length
       ? `Added to ${region}: ${found.join(', ')}.`
-      : `Opened ${region}, but recognized no symptoms. Pick them below.`
+      : 'We did not recognise a symptom in that. Please pick it from the list.'
   }
-  if (parsed.negated.length && (region || unplaced)) text += ` Read as absent: ${parsed.negated.map(label).join(', ')}.`
-  if (region && found.length) text += ' Check the selections below.'
+  if (parsed.negated.length && (region || unplaced)) text += ` You do not have: ${parsed.negated.map(label).join(', ')}.`
 
   return (
     <>
-      {parsed.ai_unavailable && (
-        <p className={warn}>
-          AI reading did not answer, so only keywords were matched. Some symptoms may be missing.
-        </p>
-      )}
+      {parsed.ai_unavailable && <SlowNote />}
       {text && <p className={found.length ? 'text-[#f0e6d2]' : warn}>{text.trim()}</p>}
     </>
   )
 }
 
 /** Free text in, standard tags out. The person sees exactly what was understood. */
-export function SymptomInput() {
-  const [text, setText] = useState('')
+export function SymptomInput({ first }: { first: boolean }) {
+  const [more, setMore] = useState('')
+  const typed = useStore((s) => s.text)
+  const text = first ? typed : more
+  const setText = first ? useStore.getState().setText : setMore
+  const onDevice = useStore((s) => s.graph?.device_reading ?? false)
+  const [slow, setSlow] = useState(false)
+  const feedback = useRef<HTMLDivElement>(null)
   const [asking, setAsking] = useState(false)
   const field = useRef<HTMLTextAreaElement>(null)
   const request = useRef<AbortController | null>(null)
@@ -71,13 +79,19 @@ export function SymptomInput() {
   const setAgreed = useStore((s) => s.setAiAgreed)
   const useAI = offered && agreed
 
+  useEffect(() => {
+    if (!busy) return setSlow(false)
+    const timer = setTimeout(() => setSlow(true), 3000)
+    return () => clearTimeout(timer)
+  }, [busy])
+
   // Grow with the text, up to about six lines.
   useLayoutEffect(() => {
     const el = field.current
     if (!el) return
     el.style.height = 'auto'
-    el.style.height = `${Math.min(el.scrollHeight + 2, 140)}px`
-  }, [text])
+    el.style.height = `${Math.min(Math.max(el.scrollHeight + 2, first ? 88 : 44), 180)}px`
+  }, [text, first])
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -88,7 +102,11 @@ export function SymptomInput() {
     setReading(true)
     try {
       const parsed = await parseSymptoms(text.trim(), useAI, controller.signal)
-      if (!controller.signal.aborted) applyParsed(parsed)
+      if (controller.signal.aborted) return
+      applyParsed(parsed)
+      if (!first) setMore('')
+      // Still on this page, so there is something to answer below the box.
+      if (first) requestAnimationFrame(() => feedback.current?.scrollIntoView({ block: 'start' }))
     } catch {
       if (!controller.signal.aborted) markUnread()
     } finally {
@@ -104,46 +122,49 @@ export function SymptomInput() {
 
   return (
     <form onSubmit={submit}>
-      <label htmlFor="symptom-text" className="text-[13px] font-medium">
-        Describe it in your own words
+      <label htmlFor="symptom-text" className="text-[14px] font-medium">
+        {first ? 'Say it in your own words' : 'Something not on the list?'}
       </label>
-      <div className="mt-2 flex gap-2">
-        <textarea
-          ref={field}
-          id="symptom-text"
-          rows={1}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
-              e.preventDefault()
-              e.currentTarget.form?.requestSubmit()
-            }
-          }}
-          maxLength={2000}
-          autoComplete="off"
-          enterKeyHint="go"
-          placeholder="Dull ache in my stomach after meals"
-          className="block min-h-10 w-full min-w-0 resize-none rounded-md border border-hairline bg-ground/70 px-3 py-[7px] text-base text-ink placeholder:text-[#7c8a9c] lg:py-[9px] lg:text-[13px] lg:leading-5"
-        />
-        <button
-          type="submit"
-          disabled={!text.trim() || busy}
-          aria-label="Read description"
-          className="grid size-10 shrink-0 place-items-center rounded-md border border-hairline text-ink transition-colors hover:border-signal disabled:text-[#64748b] disabled:hover:border-hairline"
-        >
-          {busy ? <LoaderCircle className="size-4 animate-spin" /> : <ArrowRight className="size-4" />}
-        </button>
-      </div>
+      <textarea
+        ref={field}
+        id="symptom-text"
+        rows={first ? 3 : 1}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+            e.preventDefault()
+            e.currentTarget.form?.requestSubmit()
+          }
+        }}
+        maxLength={2000}
+        autoComplete="off"
+        enterKeyHint="go"
+        placeholder={first ? 'For example: my knee hurts since I fell yesterday' : 'Type it here'}
+        className="field mt-2 block resize-none py-2.5 leading-snug placeholder:text-[#8b8f96]"
+      />
+      <button
+        type="submit"
+        disabled={!text.trim() || busy}
+        className={first ? 'main-action mt-3 flex w-full items-center justify-center gap-2' : 'chip mt-2 min-h-10'}
+      >
+        {busy && <LoaderCircle className="size-4 animate-spin" aria-hidden />}
+        {busy ? 'Reading your words' : first ? 'Continue' : 'Add'}
+      </button>
 
-      <div aria-live="polite" className="space-y-2 text-[13px] leading-snug [&>p:first-child]:mt-2">
-        {busy ? useAI && <p className="text-soft">Reading your text…</p> : <ReadNote />}
+      <div ref={feedback} aria-live="polite" className="space-y-2 text-[13px] leading-snug [&>p:first-child]:mt-2">
+        {busy ? slow && <p className="text-soft">This can take a few more seconds.</p> : <ReadNote />}
       </div>
       <ReviewCards />
 
+      {onDevice && !agreed && first && (
+        <p className="mt-2.5 text-[13px] leading-snug text-soft">
+          Read on this Mac by Apple’s AI. Your words are not sent anywhere or saved.
+        </p>
+      )}
       {offered && !asking && (
         <p className="mt-2.5 text-[13px] leading-snug text-soft">
-          {agreed ? 'AI reading is on. ' : 'Reads keywords only. '}
+          {agreed ? 'Online AI reading is on. ' : ''}
           <button
             type="button"
             className={link}
@@ -153,7 +174,7 @@ export function SymptomInput() {
               setAgreed(false)
             }}
           >
-            {agreed ? 'Turn off' : 'Use AI to read full sentences'}
+            {agreed ? 'Turn off' : 'Use an online AI to read full sentences'}
           </button>
         </p>
       )}
@@ -182,7 +203,7 @@ export function SymptomInput() {
               Agree and use AI
             </button>
             <button type="button" onClick={() => answer(false)} className="chip">
-              Keep keywords only
+              No, keep it here
             </button>
           </div>
         </section>

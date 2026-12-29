@@ -15,7 +15,7 @@ import logging
 import os
 from datetime import date
 from functools import lru_cache
-from typing import Any, Literal, get_args
+from typing import TYPE_CHECKING, Any, Literal, get_args
 
 import anthropic
 from pydantic import Field
@@ -36,6 +36,9 @@ from .models import (
 )
 from .parser import KeywordParser
 from .phrase_search import add_suggestions, enabled
+
+if TYPE_CHECKING:
+    from .apple_reader import AppleReader
 
 log = logging.getLogger("bioscope.ai")
 
@@ -249,10 +252,23 @@ async def _search(text: str, keywords: ParseResponse) -> ParseResponse:
         return keywords
 
 
-async def read_symptoms(text: str, *, use_ai: bool, ai: AIReader | None) -> ParseResponse:
+async def _on_device(text: str, base: ParseResponse, apple: AppleReader) -> ParseResponse:
+    from . import apple_reader  # It builds on this module.
+
+    try:
+        return apple_reader.merge(text, await apple.read(text), base)
+    except Exception as exc:  # The keyword result still stands.
+        log.warning("Apple reader unavailable: %s", type(exc).__name__)
+        return base.model_copy(update={"ai_unavailable": True})
+
+
+async def read_symptoms(
+    text: str, *, use_ai: bool, ai: AIReader | None, apple: AppleReader | None = None
+) -> ParseResponse:
     keywords = KeywordParser().parse(text)
     if not use_ai:
-        return await _search(text, keywords)
+        base = await _search(text, keywords)
+        return base if apple is None else await _on_device(text, base, apple)
     if ai is not None:
         try:
             return merge(text, await ai.read(text), keywords)

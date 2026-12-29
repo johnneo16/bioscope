@@ -110,15 +110,15 @@
   "regions": [
     {
       "id": "chest_skin",
-      "name": "Chest Skin (left)",
-      "subtitle": "T4–T6 dermatome band",
+      "name": "Skin on the left chest",
+      "subtitle": "A patch or band of skin on the left side",
       "area": "chest",
       "depth_layer": "skin",
       "anchor": [0.125, 1.26, 0.1],
       "view": "left",
       "innervated_by": ["Lateral cutaneous branches T4–T6", "Intercostal nerves T4–T6"],
       "pathways": [
-        { "id": "band_front", "zone": "Front of the chest band", "via": "Intercostal nerve T5", "points": [[0.125, 1.26, 0.1], [0.08, 1.25, 0.117], [0.035, 1.245, 0.118], [0.006, 1.245, 0.118]] },
+        { "id": "band_front", "zone": "Around to the front of the chest", "via": "Intercostal nerve T5", "points": [[0.125, 1.26, 0.1], [0.08, 1.25, 0.117], [0.035, 1.245, 0.118], [0.006, 1.245, 0.118]] },
         { "id": "band_back", "zone": "Beside the spine", "via": "Dorsal ramus T5", "points": [[0.125, 1.26, 0.1], [0.17, 1.27, -0.01], [0.15, 1.285, -0.09], [0.08, 1.3, -0.135], [0.015, 1.305, -0.125]] }
       ],
       "associated": ["rash", "severe", "breathless", "sweating", "nausea", "lightheaded", "fever", "worse_movement", "injury"],
@@ -131,14 +131,14 @@
       "differentials": [
         { "id": "shingles", "name": "Shingles", "system": "Skin & nerve", "summary": "Reactivated chickenpox virus along one skin nerve, usually on one side.", "features": { "sensations": ["sharp", "numbness"], "associated": ["rash", "fever"], "onset": [], "duration": ["days"], "key": ["rash", "numbness"] } },
         { "id": "skin_strain", "name": "Skin or surface irritation", "system": "Skin & nerve", "summary": "Contact irritation, friction or a minor surface injury.", "features": { "sensations": ["sharp"], "associated": ["injury", "rash"], "onset": [], "duration": ["hours", "days"], "key": ["injury"] } },
-        { "id": "intercostal_neuralgia", "name": "Intercostal nerve pain", "system": "Musculoskeletal", "summary": "Irritation of a nerve running between two ribs.", "features": { "sensations": ["sharp", "radiating", "numbness"], "associated": ["worse_movement"], "onset": [], "duration": ["weeks", "months"], "key": ["radiating", "worse_movement"] } },
+        { "id": "intercostal_neuralgia", "name": "Irritated nerve between the ribs (intercostal nerve pain)", "system": "Musculoskeletal", "summary": "Irritation of a nerve running between two ribs.", "features": { "sensations": ["sharp", "radiating", "numbness"], "associated": ["worse_movement"], "onset": [], "duration": ["weeks", "months"], "key": ["radiating", "worse_movement"] } },
         { "id": "acs", "name": "Heart-related pain felt at the surface", "system": "Cardiovascular", "serious": true, "summary": "Reduced blood flow to the heart can be felt across the chest wall.", "features": { "sensations": ["tightness", "radiating"], "associated": ["sweating", "breathless", "nausea", "lightheaded"], "onset": ["sudden"], "duration": ["minutes", "hours"], "key": ["tightness", "sweating"] } }
       ]
     },
     {
       "id": "chest_wall",
-      "name": "Chest Wall",
-      "subtitle": "Sternum, ribs and pectorals",
+      "name": "Chest",
+      "subtitle": "Breastbone, ribs and chest muscles",
       "area": "chest",
       "depth_layer": "msk",
       "anchor": [0.0, 1.34, 0.1],
@@ -158,7 +158,7 @@
       ],
       "differentials": [
         { "id": "acs", "name": "Heart attack or angina", "system": "Cardiovascular", "serious": true, "summary": "Reduced blood flow to the heart muscle.", "features": { "sensations": ["tightness", "radiating", "dull"], "associated": ["sweating", "breathless", "nausea", "lightheaded"], "onset": ["sudden"], "duration": ["minutes", "hours"], "key": ["tightness", "radiating", "sweating"] } },
-        { "id": "costochondritis", "name": "Costochondritis", "system": "Musculoskeletal", "summary": "Inflamed cartilage where the ribs meet the breastbone.", "features": { "sensations": ["sharp"], "associated": ["worse_movement", "worse_breathing"], "onset": ["gradual"], "duration": ["days", "weeks"], "key": ["sharp", "worse_movement"] } },
+        { "id": "costochondritis", "name": "Sore rib joints (costochondritis)", "system": "Musculoskeletal", "summary": "Inflammation where the ribs meet the breastbone.", "features": { "sensations": ["sharp"], "associated": ["worse_movement", "worse_breathing"], "onset": ["gradual"], "duration": ["days", "weeks"], "key": ["sharp", "worse_movement"] } },
         { "id": "muscle_strain", "name": "Chest muscle strain or rib injury", "system": "Musculoskeletal", "summary": "Overuse, heavy lifting or a knock to the ribs.", "features": { "sensations": ["sharp", "dull"], "associated": ["worse_movement", "injury"], "onset": [], "duration": ["days"], "key": ["worse_movement", "injury"] } },
         { "id": "reflux", "name": "Acid reflux", "system": "Digestive", "summary": "Stomach acid irritating the food pipe behind the breastbone.", "features": { "sensations": ["dull", "tightness"], "associated": ["nausea"], "onset": ["gradual"], "duration": ["weeks", "months"], "key": ["dull", "gradual"] } }
       ]
@@ -166,7 +166,7 @@
     {
       "id": "heart",
       "name": "Heart",
-      "subtitle": "Mediastinum, left of midline",
+      "subtitle": "Heartbeat, or pain around the heart",
       "area": "chest",
       "depth_layer": "visceral",
       "anchor": [0.035, 1.305, 0.05],
@@ -186,9 +186,9 @@
       ],
       "differentials": [
         { "id": "acs", "name": "Heart attack", "system": "Cardiovascular", "serious": true, "summary": "A blocked artery starving heart muscle of oxygen.", "features": { "sensations": ["tightness", "radiating", "dull"], "associated": ["sweating", "breathless", "nausea", "lightheaded"], "onset": ["sudden"], "duration": ["minutes", "hours"], "key": ["tightness", "radiating", "sweating"] } },
-        { "id": "angina", "name": "Angina", "system": "Cardiovascular", "serious": true, "summary": "Narrowed arteries causing pain with effort that settles with rest.", "features": { "sensations": ["tightness", "radiating", "dull"], "associated": ["breathless"], "onset": [], "duration": ["minutes", "weeks", "months"], "key": ["tightness", "breathless"] } },
-        { "id": "pericarditis", "name": "Pericarditis", "system": "Cardiovascular", "serious": true, "summary": "Inflammation of the sac around the heart.", "features": { "sensations": ["sharp", "radiating"], "associated": ["worse_breathing", "fever"], "onset": ["sudden"], "duration": ["hours", "days"], "key": ["sharp", "worse_breathing"] } },
-        { "id": "arrhythmia", "name": "Heart rhythm disturbance", "system": "Cardiovascular", "serious": true, "summary": "A heartbeat that is too fast, too slow or irregular.", "features": { "sensations": ["tightness"], "associated": ["palpitations", "lightheaded", "breathless"], "onset": ["sudden"], "duration": ["minutes"], "key": ["palpitations"] } },
+        { "id": "angina", "name": "Narrowed heart arteries (angina)", "system": "Cardiovascular", "serious": true, "summary": "Narrowed arteries causing pain with effort that settles with rest.", "features": { "sensations": ["tightness", "radiating", "dull"], "associated": ["breathless"], "onset": [], "duration": ["minutes", "weeks", "months"], "key": ["tightness", "breathless"] } },
+        { "id": "pericarditis", "name": "Inflamed lining of the heart (pericarditis)", "system": "Cardiovascular", "serious": true, "summary": "Inflammation of the sac around the heart.", "features": { "sensations": ["sharp", "radiating"], "associated": ["worse_breathing", "fever"], "onset": ["sudden"], "duration": ["hours", "days"], "key": ["sharp", "worse_breathing"] } },
+        { "id": "arrhythmia", "name": "Uneven or racing heartbeat (arrhythmia)", "system": "Cardiovascular", "serious": true, "summary": "A heartbeat that is too fast, too slow or irregular.", "features": { "sensations": ["tightness"], "associated": ["palpitations", "lightheaded", "breathless"], "onset": ["sudden"], "duration": ["minutes"], "key": ["palpitations"] } },
         { "id": "reflux", "name": "Acid reflux", "system": "Digestive", "summary": "Can closely mimic heart pain, so a heart cause is checked first.", "features": { "sensations": ["dull", "tightness"], "associated": ["nausea"], "onset": ["gradual"], "duration": ["weeks", "months"], "key": ["dull", "gradual"] } },
         { "id": "panic", "name": "Panic attack", "system": "Other", "summary": "Considered only after heart and lung causes are excluded.", "features": { "sensations": ["tightness", "sharp"], "associated": ["palpitations", "sweating", "lightheaded", "breathless"], "onset": ["sudden"], "duration": ["minutes"], "key": ["palpitations", "minutes"] } }
       ]
@@ -196,7 +196,7 @@
     {
       "id": "lungs",
       "name": "Lungs",
-      "subtitle": "Lungs and pleura",
+      "subtitle": "Breathing, or pain at the side of the chest",
       "area": "chest",
       "paired": true,
       "depth_layer": "visceral",
@@ -215,24 +215,24 @@
         "Which changes in my breathing mean I should call emergency services?"
       ],
       "differentials": [
-        { "id": "pe", "name": "Pulmonary embolism", "system": "Cardiovascular", "serious": true, "summary": "A blood clot lodged in a lung artery.", "features": { "sensations": ["sharp"], "associated": ["breathless", "worse_breathing", "blood", "palpitations", "lightheaded"], "onset": ["sudden"], "duration": ["minutes", "hours", "days"], "key": ["breathless", "sudden"] } },
+        { "id": "pe", "name": "Blood clot in the lung (pulmonary embolism)", "system": "Cardiovascular", "serious": true, "summary": "A blood clot lodged in a lung artery.", "features": { "sensations": ["sharp"], "associated": ["breathless", "worse_breathing", "blood", "palpitations", "lightheaded"], "onset": ["sudden"], "duration": ["minutes", "hours", "days"], "key": ["breathless", "sudden"] } },
         { "id": "pneumothorax", "name": "Collapsed lung (pneumothorax)", "system": "Respiratory", "serious": true, "summary": "Air leaking into the space around the lung.", "features": { "sensations": ["sharp", "tightness"], "associated": ["breathless", "injury", "worse_breathing"], "onset": ["sudden"], "duration": ["minutes", "hours"], "key": ["sharp", "breathless", "sudden"] } },
         { "id": "pneumonia", "name": "Chest infection or pneumonia", "system": "Respiratory", "serious": true, "summary": "Infection of the airways or lung tissue.", "features": { "sensations": ["sharp", "dull"], "associated": ["cough", "fever", "breathless", "worse_breathing"], "onset": ["gradual"], "duration": ["days", "weeks"], "key": ["cough", "fever"] } },
-        { "id": "pleurisy", "name": "Pleurisy", "system": "Respiratory", "summary": "Inflamed lining of the lung that catches on each breath.", "features": { "sensations": ["sharp", "radiating"], "associated": ["worse_breathing", "cough"], "onset": [], "duration": ["days"], "key": ["sharp", "worse_breathing"] } },
+        { "id": "pleurisy", "name": "Inflamed lung lining (pleurisy)", "system": "Respiratory", "summary": "Inflamed lining of the lung that catches on each breath.", "features": { "sensations": ["sharp", "radiating"], "associated": ["worse_breathing", "cough"], "onset": [], "duration": ["days"], "key": ["sharp", "worse_breathing"] } },
         { "id": "asthma", "name": "Asthma or airway spasm", "system": "Respiratory", "summary": "Narrowed airways that make the chest feel tight.", "features": { "sensations": ["tightness"], "associated": ["breathless", "cough"], "onset": [], "duration": ["hours", "months"], "key": ["tightness", "cough"] } }
       ]
     },
     {
       "id": "liver",
-      "name": "Liver & Gallbladder",
-      "subtitle": "Right upper quadrant",
+      "name": "Under the right ribs",
+      "subtitle": "Where the liver and gallbladder are",
       "area": "belly",
       "depth_layer": "visceral",
       "anchor": [-0.065, 1.2, 0.07],
       "view": "anterior",
       "innervated_by": ["Celiac plexus, greater splanchnic T7–T9", "Capsule and diaphragm: right phrenic nerve C3–C5"],
       "pathways": [
-        { "id": "ruq", "zone": "Right upper quadrant", "via": "T7–T9 body wall", "points": [[-0.065, 1.2, 0.07], [-0.09, 1.17, 0.095], [-0.08, 1.13, 0.1]] },
+        { "id": "ruq", "zone": "Right side of the belly, under the ribs", "via": "T7–T9 body wall", "points": [[-0.065, 1.2, 0.07], [-0.09, 1.17, 0.095], [-0.08, 1.13, 0.1]] },
         { "id": "right_shoulder", "zone": "Right shoulder tip", "via": "Phrenic nerve C3–C5", "points": [[-0.065, 1.2, 0.07], [-0.045, 1.32, 0.03], [-0.035, 1.43, 0.01], [-0.035, 1.49, -0.01], [-0.1, 1.46, -0.015], [-0.165, 1.44, -0.02]] },
         { "id": "right_scapula", "zone": "Below the right shoulder blade", "via": "Dorsal rami T7–T9", "points": [[-0.065, 1.2, 0.07], [-0.125, 1.22, -0.02], [-0.115, 1.26, -0.095], [-0.09, 1.29, -0.13]] }
       ],
@@ -245,8 +245,8 @@
       ],
       "differentials": [
         { "id": "biliary_colic", "name": "Gallstone pain (biliary colic)", "system": "Digestive", "summary": "A stone briefly blocking the outlet of the gallbladder.", "features": { "sensations": ["sharp", "dull", "radiating"], "associated": ["after_eating", "nausea"], "onset": ["sudden"], "duration": ["hours"], "key": ["after_eating", "radiating"] } },
-        { "id": "cholecystitis", "name": "Inflamed gallbladder or bile duct", "system": "Digestive", "serious": true, "summary": "A blocked, inflamed or infected biliary system.", "features": { "sensations": ["sharp", "radiating"], "associated": ["fever", "jaundice", "nausea", "severe", "worse_breathing"], "onset": ["sudden"], "duration": ["hours", "days"], "key": ["fever", "severe"] } },
-        { "id": "hepatitis", "name": "Hepatitis or fatty liver", "system": "Digestive", "summary": "Liver inflammation stretching its outer capsule.", "features": { "sensations": ["dull"], "associated": ["jaundice", "nausea", "fever", "weight_loss"], "onset": ["gradual"], "duration": ["days", "weeks", "months"], "key": ["dull", "jaundice"] } },
+        { "id": "cholecystitis", "name": "Inflamed gallbladder or bile duct", "system": "Digestive", "serious": true, "summary": "A blocked, inflamed or infected gallbladder or its tubes.", "features": { "sensations": ["sharp", "radiating"], "associated": ["fever", "jaundice", "nausea", "severe", "worse_breathing"], "onset": ["sudden"], "duration": ["hours", "days"], "key": ["fever", "severe"] } },
+        { "id": "hepatitis", "name": "Inflamed or fatty liver (hepatitis)", "system": "Digestive", "summary": "Liver inflammation stretching its outer capsule.", "features": { "sensations": ["dull"], "associated": ["jaundice", "nausea", "fever", "weight_loss"], "onset": ["gradual"], "duration": ["days", "weeks", "months"], "key": ["dull", "jaundice"] } },
         { "id": "lower_lung", "name": "Right lower lung infection", "system": "Respiratory", "serious": true, "summary": "Can irritate the diaphragm and be felt below the ribs.", "features": { "sensations": ["sharp"], "associated": ["worse_breathing", "breathless", "fever"], "onset": [], "duration": ["days"], "key": ["breathless", "fever"] } },
         { "id": "acs", "name": "Heart-related pain", "system": "Cardiovascular", "serious": true, "summary": "Heart pain is sometimes felt in the upper abdomen.", "features": { "sensations": ["tightness", "radiating"], "associated": ["sweating", "breathless", "lightheaded", "nausea"], "onset": ["sudden"], "duration": ["minutes", "hours"], "key": ["tightness", "sweating"] } }
       ]
@@ -254,14 +254,14 @@
     {
       "id": "stomach",
       "name": "Stomach",
-      "subtitle": "Epigastrium, left upper quadrant",
+      "subtitle": "Upper middle of the belly",
       "area": "belly",
       "depth_layer": "visceral",
       "anchor": [0.06, 1.185, 0.06],
       "view": "anterior",
       "innervated_by": ["Celiac plexus, greater splanchnic T6–T9", "Vagus nerve (CN X)"],
       "pathways": [
-        { "id": "epigastrium", "zone": "Upper middle abdomen", "via": "T6–T9 body wall", "points": [[0.06, 1.185, 0.06], [0.03, 1.2, 0.1], [0.0, 1.195, 0.115]] },
+        { "id": "epigastrium", "zone": "Upper middle of the belly", "via": "T6–T9 body wall", "points": [[0.06, 1.185, 0.06], [0.03, 1.2, 0.1], [0.0, 1.195, 0.115]] },
         { "id": "mid_back", "zone": "Middle of the back", "via": "Dorsal rami T6–T9", "points": [[0.06, 1.185, 0.06], [0.09, 1.19, 0.0], [0.065, 1.21, -0.08], [0.015, 1.22, -0.105]] },
         { "id": "retrosternal", "zone": "Behind the breastbone", "via": "Esophageal plexus", "points": [[0.06, 1.185, 0.06], [0.025, 1.25, 0.085], [0.0, 1.33, 0.095]] }
       ],
@@ -273,16 +273,16 @@
         "Which symptoms mean I should go to hospital?"
       ],
       "differentials": [
-        { "id": "gastritis", "name": "Indigestion or gastritis", "system": "Digestive", "summary": "An irritated stomach lining, often linked to meals or medicines.", "features": { "sensations": ["dull"], "associated": ["after_eating", "nausea"], "onset": ["gradual"], "duration": ["days", "weeks", "months"], "key": ["dull", "after_eating"] } },
-        { "id": "ulcer", "name": "Peptic ulcer", "system": "Digestive", "serious": true, "summary": "An open sore in the stomach or first part of the bowel.", "features": { "sensations": ["sharp", "dull", "radiating"], "associated": ["after_eating", "blood", "nausea", "weight_loss"], "onset": [], "duration": ["weeks", "months"], "key": ["after_eating", "weeks"] } },
-        { "id": "pancreatitis", "name": "Pancreatitis", "system": "Digestive", "serious": true, "summary": "An inflamed pancreas, often felt through to the back.", "features": { "sensations": ["dull", "sharp", "radiating"], "associated": ["severe", "nausea", "fever"], "onset": ["sudden"], "duration": ["hours", "days"], "key": ["severe", "radiating"] } },
+        { "id": "gastritis", "name": "Indigestion or irritated stomach (gastritis)", "system": "Digestive", "summary": "An irritated stomach lining, often linked to meals or medicines.", "features": { "sensations": ["dull"], "associated": ["after_eating", "nausea"], "onset": ["gradual"], "duration": ["days", "weeks", "months"], "key": ["dull", "after_eating"] } },
+        { "id": "ulcer", "name": "Stomach ulcer (peptic ulcer)", "system": "Digestive", "serious": true, "summary": "An open sore in the stomach or first part of the bowel.", "features": { "sensations": ["sharp", "dull", "radiating"], "associated": ["after_eating", "blood", "nausea", "weight_loss"], "onset": [], "duration": ["weeks", "months"], "key": ["after_eating", "weeks"] } },
+        { "id": "pancreatitis", "name": "Inflamed pancreas (pancreatitis)", "system": "Digestive", "serious": true, "summary": "An inflamed pancreas, often felt through to the back.", "features": { "sensations": ["dull", "sharp", "radiating"], "associated": ["severe", "nausea", "fever"], "onset": ["sudden"], "duration": ["hours", "days"], "key": ["severe", "radiating"] } },
         { "id": "acs", "name": "Heart-related pain", "system": "Cardiovascular", "serious": true, "summary": "Heart pain can feel like indigestion.", "features": { "sensations": ["tightness", "radiating"], "associated": ["sweating", "breathless", "lightheaded", "nausea"], "onset": ["sudden"], "duration": ["minutes", "hours"], "key": ["tightness", "sweating"] } }
       ]
     },
     {
       "id": "kidneys",
       "name": "Kidneys",
-      "subtitle": "Behind the abdomen, T12–L3",
+      "subtitle": "Side of the lower back",
       "area": "belly",
       "paired": true,
       "depth_layer": "visceral",
@@ -290,7 +290,7 @@
       "view": "posterior",
       "innervated_by": ["Renal plexus T10–L1", "Least splanchnic nerve T12"],
       "pathways": [
-        { "id": "flank_groin_left", "zone": "Flank to groin, same side", "via": "Ilioinguinal and genitofemoral nerves L1–L2", "points": [[0.064, 1.13, -0.025], [0.112, 1.04, -0.006], [0.119, 0.985, 0.05], [0.088, 0.925, 0.055], [0.055, 0.885, 0.065]] },
+        { "id": "flank_groin_left", "zone": "From the side down to the groin", "via": "Ilioinguinal and genitofemoral nerves L1–L2", "points": [[0.064, 1.13, -0.025], [0.112, 1.04, -0.006], [0.119, 0.985, 0.05], [0.088, 0.925, 0.055], [0.055, 0.885, 0.065]] },
         { "id": "low_back", "zone": "Lower back", "via": "Dorsal rami T10–L1", "points": [[0.064, 1.13, -0.025], [0.05, 1.08, -0.08], [0.02, 1.04, -0.098]] }
       ],
       "associated": ["severe", "fever", "blood", "urinary", "nausea", "lightheaded", "worse_movement", "injury", "chest_pain"],
@@ -304,13 +304,13 @@
         { "id": "stone", "name": "Kidney stone", "system": "Urinary", "serious": true, "summary": "A stone moving down the tube from kidney to bladder.", "features": { "sensations": ["sharp", "radiating"], "associated": ["severe", "blood", "nausea", "urinary"], "onset": ["sudden"], "duration": ["minutes", "hours"], "key": ["radiating", "blood"] } },
         { "id": "infection", "name": "Kidney infection", "system": "Urinary", "serious": true, "summary": "A urinary infection that has reached the kidney.", "features": { "sensations": ["dull"], "associated": ["fever", "urinary", "nausea", "blood"], "onset": [], "duration": ["hours", "days"], "key": ["fever", "urinary"] } },
         { "id": "back_strain", "name": "Lower back muscle strain", "system": "Musculoskeletal", "summary": "Overworked muscles lying directly behind the kidneys.", "features": { "sensations": ["dull", "tightness"], "associated": ["worse_movement", "injury"], "onset": [], "duration": ["days", "weeks"], "key": ["worse_movement"] } },
-        { "id": "aortic_aneurysm", "name": "Aortic aneurysm", "system": "Cardiovascular", "serious": true, "summary": "A swollen main artery. Rare, but leaking is life-threatening.", "features": { "sensations": ["sharp", "radiating"], "associated": ["severe", "lightheaded"], "onset": ["sudden"], "duration": ["minutes", "hours"], "key": ["severe", "sudden", "lightheaded"] } }
+        { "id": "aortic_aneurysm", "name": "Swollen main artery (aortic aneurysm)", "system": "Cardiovascular", "serious": true, "summary": "A swollen main artery. Rare, but leaking is life-threatening.", "features": { "sensations": ["sharp", "radiating"], "associated": ["severe", "lightheaded"], "onset": ["sudden"], "duration": ["minutes", "hours"], "key": ["severe", "sudden", "lightheaded"] } }
       ]
     },
     {
       "id": "left_shoulder",
-      "name": "Left Shoulder",
-      "subtitle": "Glenohumeral joint and brachial plexus",
+      "name": "Left shoulder",
+      "subtitle": "Shoulder joint and the nerves into the arm",
       "area": "arms",
       "depth_layer": "neural",
       "anchor": [0.16, 1.41, -0.005],
@@ -328,16 +328,16 @@
         "Which movements are safe while I wait for treatment?"
       ],
       "differentials": [
-        { "id": "rotator_cuff", "name": "Rotator cuff problem", "system": "Musculoskeletal", "summary": "Irritated or torn tendons that steady the shoulder.", "features": { "sensations": ["dull", "sharp"], "associated": ["worse_movement", "injury", "weakness"], "onset": [], "duration": ["weeks", "months"], "key": ["worse_movement"] } },
-        { "id": "plexopathy", "name": "Brachial plexus irritation", "system": "Nerve", "summary": "Stretched, compressed or inflamed nerves between neck and arm.", "features": { "sensations": ["numbness", "radiating", "sharp"], "associated": ["weakness", "injury"], "onset": [], "duration": ["days", "weeks"], "key": ["numbness", "weakness"] } },
+        { "id": "rotator_cuff", "name": "Sore or torn shoulder tendons (rotator cuff)", "system": "Musculoskeletal", "summary": "Irritated or torn tendons that steady the shoulder.", "features": { "sensations": ["dull", "sharp"], "associated": ["worse_movement", "injury", "weakness"], "onset": [], "duration": ["weeks", "months"], "key": ["worse_movement"] } },
+        { "id": "plexopathy", "name": "Irritated arm nerves (brachial plexus)", "system": "Nerve", "summary": "Stretched, compressed or inflamed nerves between neck and arm.", "features": { "sensations": ["numbness", "radiating", "sharp"], "associated": ["weakness", "injury"], "onset": [], "duration": ["days", "weeks"], "key": ["numbness", "weakness"] } },
         { "id": "radiculopathy", "name": "Pinched nerve in the neck", "system": "Nerve", "summary": "A nerve root pressed on in the neck and felt in the arm.", "features": { "sensations": ["radiating", "numbness", "sharp"], "associated": ["weakness"], "onset": [], "duration": ["days", "weeks", "months"], "key": ["radiating", "numbness"] } },
-        { "id": "acs", "name": "Heart pain referred to the shoulder", "system": "Cardiovascular", "serious": true, "summary": "Heart pain can be felt in the left arm, sometimes without chest pain.", "features": { "sensations": ["tightness", "radiating", "dull"], "associated": ["breathless", "sweating", "nausea", "lightheaded"], "onset": ["sudden"], "duration": ["minutes", "hours"], "key": ["tightness", "breathless", "sweating"] } }
+        { "id": "acs", "name": "Heart pain felt in the shoulder", "system": "Cardiovascular", "serious": true, "summary": "Heart pain can be felt in the left arm, sometimes without chest pain.", "features": { "sensations": ["tightness", "radiating", "dull"], "associated": ["breathless", "sweating", "nausea", "lightheaded"], "onset": ["sudden"], "duration": ["minutes", "hours"], "key": ["tightness", "breathless", "sweating"] } }
       ]
     },
     {
       "id": "cervical_spine",
-      "name": "Cervical Spine",
-      "subtitle": "C1–C7 and nerve roots",
+      "name": "Neck",
+      "subtitle": "Neck bones, muscles and nerves",
       "area": "chest",
       "depth_layer": "neural",
       "anchor": [0.0, 1.52, -0.045],
@@ -358,10 +358,10 @@
       ],
       "differentials": [
         { "id": "neck_strain", "name": "Neck muscle strain", "system": "Musculoskeletal", "summary": "Posture, sleep position or sudden loading of the neck.", "features": { "sensations": ["dull", "tightness"], "associated": ["worse_movement"], "onset": [], "duration": ["days", "weeks"], "key": ["worse_movement"] } },
-        { "id": "radiculopathy", "name": "Cervical radiculopathy", "system": "Nerve", "summary": "A pinched nerve root, usually from a disc or bony wear.", "features": { "sensations": ["radiating", "numbness", "sharp"], "associated": ["weakness"], "onset": [], "duration": ["days", "weeks", "months"], "key": ["radiating", "numbness"] } },
-        { "id": "myelopathy", "name": "Spinal cord compression (myelopathy)", "system": "Nerve", "serious": true, "summary": "Pressure on the cord itself. Often slow and easy to miss.", "features": { "sensations": ["numbness", "dull"], "associated": ["clumsy_gait", "weakness", "bladder_bowel"], "onset": ["gradual"], "duration": ["weeks", "months"], "key": ["clumsy_gait", "numbness"] } },
-        { "id": "meningitis", "name": "Meningitis", "system": "Infection", "serious": true, "summary": "Infection of the lining around the brain and cord.", "features": { "sensations": ["tightness"], "associated": ["fever", "severe_headache"], "onset": ["sudden"], "duration": ["hours", "days"], "key": ["fever", "severe_headache"] } },
-        { "id": "acs", "name": "Heart pain referred to the neck", "system": "Cardiovascular", "serious": true, "summary": "Heart pain can be felt in the neck or jaw.", "features": { "sensations": ["tightness", "radiating"], "associated": ["sweating", "breathless"], "onset": ["sudden"], "duration": ["minutes", "hours"], "key": ["tightness", "sweating"] } }
+        { "id": "radiculopathy", "name": "Trapped nerve in the neck (radiculopathy)", "system": "Nerve", "summary": "A pinched nerve root, usually from a disc or bony wear.", "features": { "sensations": ["radiating", "numbness", "sharp"], "associated": ["weakness"], "onset": [], "duration": ["days", "weeks", "months"], "key": ["radiating", "numbness"] } },
+        { "id": "myelopathy", "name": "Pressure on the spinal cord (myelopathy)", "system": "Nerve", "serious": true, "summary": "Pressure on the cord itself. Often slow and easy to miss.", "features": { "sensations": ["numbness", "dull"], "associated": ["clumsy_gait", "weakness", "bladder_bowel"], "onset": ["gradual"], "duration": ["weeks", "months"], "key": ["clumsy_gait", "numbness"] } },
+        { "id": "meningitis", "name": "Infection around the brain (meningitis)", "system": "Infection", "serious": true, "summary": "Infection of the lining around the brain and cord.", "features": { "sensations": ["tightness"], "associated": ["fever", "severe_headache"], "onset": ["sudden"], "duration": ["hours", "days"], "key": ["fever", "severe_headache"] } },
+        { "id": "acs", "name": "Heart pain felt in the neck", "system": "Cardiovascular", "serious": true, "summary": "Heart pain can be felt in the neck or jaw.", "features": { "sensations": ["tightness", "radiating"], "associated": ["sweating", "breathless"], "onset": ["sudden"], "duration": ["minutes", "hours"], "key": ["tightness", "sweating"] } }
       ]
     },
     {
@@ -386,17 +386,17 @@
         "Which movements help, and which should I avoid?"
       ],
       "differentials": [
-        { "id": "hip_oa", "name": "Osteoarthritis of the hip", "system": "Musculoskeletal", "summary": "Worn joint surfaces that ache and stiffen, often with walking.", "features": { "sensations": ["dull"], "associated": ["worse_movement", "walking_pain"], "onset": ["gradual"], "duration": ["months"], "key": ["dull", "worse_movement"] } },
+        { "id": "hip_oa", "name": "Worn hip joint (osteoarthritis)", "system": "Musculoskeletal", "summary": "Worn joint surfaces that ache and stiffen, often with walking.", "features": { "sensations": ["dull"], "associated": ["worse_movement", "walking_pain"], "onset": ["gradual"], "duration": ["months"], "key": ["dull", "worse_movement"] } },
         { "id": "hip_fracture", "name": "Broken hip", "system": "Musculoskeletal", "serious": true, "summary": "A break near the top of the thigh bone, usually after a fall.", "features": { "sensations": ["sharp"], "associated": ["injury", "no_weight", "severe", "looks_broken"], "onset": ["sudden"], "duration": ["minutes", "hours"], "key": ["injury", "no_weight"] } },
         { "id": "hip_tendon", "name": "Irritated tendons at the side of the hip", "system": "Musculoskeletal", "summary": "Sore tendons over the outer hip, often worse lying on that side.", "features": { "sensations": ["dull", "sharp"], "associated": ["worse_movement"], "onset": ["gradual"], "duration": ["weeks", "months"], "key": ["worse_movement"] } },
-        { "id": "sciatica", "name": "Sciatica", "system": "Nerve", "summary": "An irritated nerve in the lower back that is felt in the buttock and leg.", "features": { "sensations": ["radiating", "numbness", "sharp"], "associated": ["weakness"], "onset": [], "duration": ["days", "weeks"], "key": ["radiating", "numbness"] } },
+        { "id": "sciatica", "name": "Irritated nerve from the lower back (sciatica)", "system": "Nerve", "summary": "An irritated nerve in the lower back that is felt in the buttock and leg.", "features": { "sensations": ["radiating", "numbness", "sharp"], "associated": ["weakness"], "onset": [], "duration": ["days", "weeks"], "key": ["radiating", "numbness"] } },
         { "id": "joint_infection", "name": "Infected joint", "system": "Infection", "serious": true, "summary": "Bacteria inside the joint. It needs treatment the same day.", "features": { "sensations": ["sharp", "dull"], "associated": ["fever", "warm_red", "swollen_leg", "severe"], "onset": ["sudden"], "duration": ["hours", "days"], "key": ["fever", "severe"] } }
       ]
     },
     {
       "id": "thigh",
       "name": "Thigh",
-      "subtitle": "Thigh muscles, thigh bone and deep veins",
+      "subtitle": "Upper leg",
       "area": "legs",
       "paired": true,
       "depth_layer": "msk",
@@ -417,14 +417,14 @@
       "differentials": [
         { "id": "strain", "name": "Muscle strain", "system": "Musculoskeletal", "summary": "Overstretched or torn muscle fibres, usually after effort or a slip.", "features": { "sensations": ["sharp", "dull", "tightness"], "associated": ["injury", "worse_movement"], "onset": ["sudden"], "duration": ["days"], "key": ["injury", "worse_movement"] } },
         { "id": "dvt", "name": "Blood clot in a deep vein (DVT)", "system": "Cardiovascular", "serious": true, "summary": "A clot in a deep leg vein. Part of it can travel to the lungs.", "features": { "sensations": ["dull", "tightness"], "associated": ["swollen_leg", "warm_red"], "onset": [], "duration": ["hours", "days"], "key": ["swollen_leg", "dull"] } },
-        { "id": "sciatica", "name": "Sciatica", "system": "Nerve", "summary": "An irritated nerve in the lower back that is felt down the leg.", "features": { "sensations": ["radiating", "numbness", "sharp"], "associated": ["weakness"], "onset": [], "duration": ["days", "weeks"], "key": ["radiating", "numbness"] } },
+        { "id": "sciatica", "name": "Irritated nerve from the lower back (sciatica)", "system": "Nerve", "summary": "An irritated nerve in the lower back that is felt down the leg.", "features": { "sensations": ["radiating", "numbness", "sharp"], "associated": ["weakness"], "onset": [], "duration": ["days", "weeks"], "key": ["radiating", "numbness"] } },
         { "id": "pad", "name": "Narrowed leg arteries (PAD)", "system": "Cardiovascular", "serious": true, "summary": "Too little blood reaches the muscles during walking.", "features": { "sensations": ["dull", "tightness"], "associated": ["walking_pain", "cold_limb"], "onset": ["gradual"], "duration": ["weeks", "months"], "key": ["walking_pain"] } }
       ]
     },
     {
       "id": "knee",
       "name": "Knee",
-      "subtitle": "Knee joint, kneecap and ligaments",
+      "subtitle": "Knee joint and kneecap",
       "area": "legs",
       "paired": true,
       "depth_layer": "msk",
@@ -444,7 +444,7 @@
       ],
       "differentials": [
         { "id": "ligament", "name": "Ligament or cartilage injury", "system": "Musculoskeletal", "summary": "A sprain or tear, often after a twist.", "features": { "sensations": ["sharp"], "associated": ["injury", "knee_locks", "swollen_leg", "no_weight", "worse_movement"], "onset": ["sudden"], "duration": ["hours", "days"], "key": ["injury", "knee_locks"] } },
-        { "id": "knee_oa", "name": "Osteoarthritis of the knee", "system": "Musculoskeletal", "summary": "Worn joint surfaces that ache and stiffen.", "features": { "sensations": ["dull"], "associated": ["worse_movement", "swollen_leg"], "onset": ["gradual"], "duration": ["months"], "key": ["dull", "worse_movement"] } },
+        { "id": "knee_oa", "name": "Worn knee joint (osteoarthritis)", "system": "Musculoskeletal", "summary": "Worn joint surfaces that ache and stiffen.", "features": { "sensations": ["dull"], "associated": ["worse_movement", "swollen_leg"], "onset": ["gradual"], "duration": ["months"], "key": ["dull", "worse_movement"] } },
         { "id": "kneecap", "name": "Pain around the kneecap", "system": "Musculoskeletal", "summary": "An overloaded kneecap, often felt on stairs or after sitting.", "features": { "sensations": ["dull"], "associated": ["worse_movement"], "onset": ["gradual"], "duration": ["weeks", "months"], "key": ["worse_movement", "gradual"] } },
         { "id": "joint_infection", "name": "Infected joint", "system": "Infection", "serious": true, "summary": "Bacteria inside the joint. It needs treatment the same day.", "features": { "sensations": ["sharp", "dull"], "associated": ["fever", "warm_red", "swollen_leg", "severe"], "onset": ["sudden"], "duration": ["hours", "days"], "key": ["fever", "swollen_leg"] } },
         { "id": "dvt", "name": "Blood clot in a deep vein (DVT)", "system": "Cardiovascular", "serious": true, "summary": "A clot in a vein behind the knee. Part of it can travel to the lungs.", "features": { "sensations": ["dull", "tightness"], "associated": ["swollen_leg", "warm_red"], "onset": [], "duration": ["hours", "days"], "key": ["swollen_leg", "dull"] } }
@@ -452,8 +452,8 @@
     },
     {
       "id": "calf",
-      "name": "Calf & Shin",
-      "subtitle": "Calf muscles, shin bone and deep veins",
+      "name": "Calf & shin",
+      "subtitle": "Lower leg",
       "area": "legs",
       "paired": true,
       "depth_layer": "msk",
@@ -476,14 +476,14 @@
         { "id": "calf_strain", "name": "Calf strain or cramp", "system": "Musculoskeletal", "summary": "A tight or torn calf muscle, often during exercise or at night.", "features": { "sensations": ["sharp", "tightness"], "associated": ["injury", "worse_movement"], "onset": ["sudden"], "duration": ["minutes", "days"], "key": ["tightness", "worse_movement"] } },
         { "id": "pad", "name": "Narrowed leg arteries (PAD)", "system": "Cardiovascular", "serious": true, "summary": "Too little blood reaches the calf during walking.", "features": { "sensations": ["dull", "tightness"], "associated": ["walking_pain", "cold_limb"], "onset": ["gradual"], "duration": ["weeks", "months"], "key": ["walking_pain"] } },
         { "id": "cellulitis", "name": "Skin infection (cellulitis)", "system": "Infection", "serious": true, "summary": "Bacteria under the skin, which can spread quickly.", "features": { "sensations": ["dull"], "associated": ["warm_red", "swollen_leg", "fever"], "onset": [], "duration": ["hours", "days"], "key": ["warm_red"] } },
-        { "id": "shin_splints", "name": "Shin splints", "system": "Musculoskeletal", "summary": "Sore tissue along the shin bone after running or jumping.", "features": { "sensations": ["dull"], "associated": ["worse_movement"], "onset": ["gradual"], "duration": ["days", "weeks"], "key": ["dull", "worse_movement"] } },
-        { "id": "compartment", "name": "Compartment syndrome", "system": "Musculoskeletal", "serious": true, "summary": "Dangerous pressure inside a muscle, usually after an injury.", "features": { "sensations": ["tightness", "numbness"], "associated": ["severe", "injury"], "onset": ["sudden"], "duration": ["hours"], "key": ["severe", "tightness"] } }
+        { "id": "shin_splints", "name": "Sore shin from exercise (shin splints)", "system": "Musculoskeletal", "summary": "Sore tissue along the shin bone after running or jumping.", "features": { "sensations": ["dull"], "associated": ["worse_movement"], "onset": ["gradual"], "duration": ["days", "weeks"], "key": ["dull", "worse_movement"] } },
+        { "id": "compartment", "name": "Dangerous pressure in a muscle (compartment syndrome)", "system": "Musculoskeletal", "serious": true, "summary": "Dangerous pressure inside a muscle, usually after an injury.", "features": { "sensations": ["tightness", "numbness"], "associated": ["severe", "injury"], "onset": ["sudden"], "duration": ["hours"], "key": ["severe", "tightness"] } }
       ]
     },
     {
       "id": "foot",
-      "name": "Ankle & Foot",
-      "subtitle": "Ankle joint, heel, sole and toes",
+      "name": "Ankle & foot",
+      "subtitle": "Ankle, heel, sole and toes",
       "area": "legs",
       "paired": true,
       "depth_layer": "msk",
@@ -504,7 +504,7 @@
       "differentials": [
         { "id": "sprain", "name": "Ankle sprain", "system": "Musculoskeletal", "summary": "Overstretched ligaments, usually after rolling the ankle.", "features": { "sensations": ["sharp"], "associated": ["injury", "swollen_leg", "worse_movement"], "onset": ["sudden"], "duration": ["hours", "days"], "key": ["injury", "swollen_leg"] } },
         { "id": "fracture", "name": "Broken ankle or foot bone", "system": "Musculoskeletal", "serious": true, "summary": "A break can look like a bad sprain.", "features": { "sensations": ["sharp"], "associated": ["injury", "no_weight", "looks_broken", "swollen_leg", "severe"], "onset": ["sudden"], "duration": ["minutes", "hours"], "key": ["injury", "no_weight"] } },
-        { "id": "plantar", "name": "Plantar fasciitis", "system": "Musculoskeletal", "summary": "Sore tissue under the heel, often worst with the first steps.", "features": { "sensations": ["sharp", "dull"], "associated": ["worse_movement"], "onset": ["gradual"], "duration": ["weeks", "months"], "key": ["worse_movement", "gradual"] } },
+        { "id": "plantar", "name": "Sore tissue under the heel (plantar fasciitis)", "system": "Musculoskeletal", "summary": "Sore tissue under the heel, often worst with the first steps.", "features": { "sensations": ["sharp", "dull"], "associated": ["worse_movement"], "onset": ["gradual"], "duration": ["weeks", "months"], "key": ["worse_movement", "gradual"] } },
         { "id": "gout", "name": "Gout", "system": "Musculoskeletal", "summary": "Crystals in a joint, often the big toe, that cause sudden pain and swelling.", "features": { "sensations": ["sharp"], "associated": ["severe", "warm_red", "swollen_leg"], "onset": ["sudden"], "duration": ["hours", "days"], "key": ["severe", "warm_red"] } },
         { "id": "blocked_artery", "name": "Blocked leg artery", "system": "Cardiovascular", "serious": true, "summary": "Blood suddenly cannot reach the foot. The limb is at risk within hours.", "features": { "sensations": ["numbness"], "associated": ["cold_limb", "severe", "weakness"], "onset": ["sudden"], "duration": ["minutes", "hours"], "key": ["cold_limb", "sudden"] } },
         { "id": "neuropathy", "name": "Nerve damage in the feet", "system": "Nerve", "summary": "Tingling or lost feeling, for example with diabetes.", "features": { "sensations": ["numbness"], "associated": ["weakness"], "onset": ["gradual"], "duration": ["months"], "key": ["numbness", "gradual"] } }
@@ -695,7 +695,7 @@
     {
       "id": "abdomen_severe",
       "level": "emergency",
-      "title": "Severe abdominal or flank pain",
+      "title": "Severe pain in the belly or side",
       "guidance": "Severe pain in this area needs emergency assessment.",
       "question": "What serious causes have been excluded?",
       "source": "nhs_stomach",
@@ -704,7 +704,7 @@
     {
       "id": "abdomen_sudden",
       "level": "urgent",
-      "title": "Abdominal or flank pain that started suddenly",
+      "title": "Belly or side pain that started suddenly",
       "guidance": "Get same-day advice. If it is also severe, call emergency services.",
       "question": "Why did this start so suddenly?",
       "source": "nhs_stomach",
@@ -722,7 +722,7 @@
     {
       "id": "upper_abdomen_cardiac",
       "level": "emergency",
-      "title": "Upper abdominal symptoms with signs of heart strain",
+      "title": "Upper belly symptoms with signs of heart strain",
       "guidance": "A heart attack can feel like indigestion or upper abdominal pain.",
       "question": "Could this be my heart and not my stomach?",
       "source": "nhs_heart_attack",
@@ -731,7 +731,7 @@
     {
       "id": "upper_abdomen_tight_radiating",
       "level": "urgent",
-      "title": "Upper abdominal tightness that spreads",
+      "title": "Upper belly tightness that spreads",
       "guidance": "Heart pain can feel like this. If you also have chest pain, sweating or breathlessness, call emergency services.",
       "question": "Should I have an ECG to exclude a heart cause?",
       "source": "nhs_heart_attack",
@@ -758,7 +758,7 @@
     {
       "id": "liver_fever",
       "level": "urgent",
-      "title": "Right upper abdominal pain with fever",
+      "title": "Pain under the right ribs with fever",
       "guidance": "This can be an inflamed gallbladder and should be checked today.",
       "question": "Is my gallbladder inflamed, and will I need surgery?",
       "source": "nidirect_gallstones",
@@ -767,7 +767,7 @@
     {
       "id": "kidney_fever",
       "level": "urgent",
-      "title": "Flank pain with fever",
+      "title": "Pain in the side or lower back with fever",
       "guidance": "This can be a kidney infection, which can lead to sepsis if untreated.",
       "question": "Do I have a kidney infection, and do I need antibiotics today?",
       "source": "nhs_kidney_infection",
@@ -776,7 +776,7 @@
     {
       "id": "kidney_blood",
       "level": "urgent",
-      "title": "Flank pain with blood in the urine",
+      "title": "Pain in the side or lower back with blood in the urine",
       "guidance": "This can be a stone or an infection and should be checked today.",
       "question": "Why is there blood in my urine?",
       "source": "nhs_kidney_infection",
@@ -785,7 +785,7 @@
     {
       "id": "kidney_faint",
       "level": "emergency",
-      "title": "Flank or back pain with faintness",
+      "title": "Pain in the side or lower back with faintness",
       "guidance": "This can mean serious internal bleeding or a severe infection.",
       "question": "Has my main artery been checked?",
       "source": "nhs_stomach",
@@ -929,7 +929,7 @@
     {
       "id": "abdomen_chest_pain",
       "level": "urgent",
-      "title": "Belly or flank symptoms with chest pain",
+      "title": "Belly or side symptoms with chest pain",
       "guidance": "Get same-day advice. If the chest pain is sudden, spreads, feels tight or does not go away, call emergency services.",
       "question": "Has a heart cause been excluded?",
       "source": "nhs_chest",

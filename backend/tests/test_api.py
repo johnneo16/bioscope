@@ -50,9 +50,9 @@ def test_reasoning_names_matches_and_gaps(client):
     attack = next(
         d for g in data["differentials"] for d in g["items"] if d["name"] == "Heart attack"
     )
-    assert attack["reasoning"].startswith("Matches tightness.")
-    assert "Less likely without radiating pain or sweating" in attack["reasoning"]
-    assert "cannot rule it out" in attack["reasoning"]
+    assert attack["reasoning"].startswith("You said: a tight or heavy feeling.")
+    assert "Also typical: pain that spreads, sweating" in attack["reasoning"]
+    assert "Only a doctor can rule it out" in attack["reasoning"]
 
 
 @pytest.mark.parametrize(
