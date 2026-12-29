@@ -79,7 +79,7 @@ def ask():
 def test_model_is_not_called_without_agreement(ask):
     out = ask(message(reading()), use_ai=False)
     assert ask.sent == []
-    assert out["engine"] == "keyword-stub"
+    assert out["engine"] == "phrase-search"
     assert out["ai_unavailable"] is False
 
 
@@ -89,7 +89,7 @@ def test_server_switch_is_off_by_default(monkeypatch):
     assert get_ai_reader() is None
     with TestClient(app) as client:
         out = client.post("/api/parse-symptoms", json={"text": TEXT, "use_ai": True}).json()
-    assert out["engine"] == "keyword-stub"
+    assert out["engine"] == "phrase-search"
     assert out["ai_unavailable"] is True
 
 
@@ -160,7 +160,7 @@ def test_every_failure_falls_back_to_keywords(ask, monkeypatch, caplog, reply):
         out = ask(reply)
     assert len(ask.sent) == 1  # It was tried once and not retried.
     assert out["ai_unavailable"] is True
-    assert out["engine"] == "keyword-stub"
+    assert out["engine"] == "phrase-search"
     assert out["region_id"] == "chest_wall"
     assert out["sensations"] == ["tightness"]
     assert "AI reader unavailable" in caplog.text

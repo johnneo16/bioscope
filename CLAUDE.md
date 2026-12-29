@@ -12,6 +12,7 @@ React + Vite + TypeScript + three.js UI in `frontend/`, FastAPI rules service in
 - A rule with `"regions": "any"` holds in every place. Its symptom must be in the top-level `anywhere` list and be an emergency alone, because the page reacts to it before a place is known.
 - Regions with `paired: true` exist on both sides. The graph describes one side and `frontend/src/lib/sides.ts` mirrors it. No text in the graph may name a side for them.
 - `test_full_body.py` lists the known gaps: serious symptoms without a rule in older places. Never add to that list.
+- Phrase search only suggests. It never applies a tag and never removes what keywords read. Never tune `phrases.json` on `evals/holdout.json`.
 - What people type is health information. Never log or save it, and send it to the AI reader only after they agree.
 - A calm result (routine, soon) stays hidden while an open question could raise it (`may_rise`, `holdReason`). "Today" and "Emergency" are never hidden.
 

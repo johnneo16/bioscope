@@ -9,12 +9,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from .engine import load_graph
+from .phrase_search import enabled, get_store
 from .routes import router
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     load_graph()  # Fail at startup, not on the first request, if the graph is invalid.
+    if enabled():
+        get_store()
     yield
 
 

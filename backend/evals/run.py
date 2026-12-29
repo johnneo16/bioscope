@@ -1,8 +1,10 @@
 """Measure how well free text becomes tags.
 
     python -m evals.run                                    keywords only, free, offline
+    python -m evals.run --search                           plus phrase search, free, offline
     python -m evals.run --ai --model claude-opus-5-5 --runs 3    calls the paid API
 
+--holdout uses holdout.json: sentences for checking only. Never tune phrases on them.
 The sentences are made up. Never add a real person's words to sentences.json.
 """
 
@@ -18,8 +20,10 @@ from typing import Any
 from app.engine import LEVEL_RANK, analyze, load_graph, rule_matches
 from app.models import AnalyzeRequest, ParseResponse
 from app.parser import KeywordParser
+from app.phrase_search import add_suggestions
 
 SENTENCES = Path(__file__).parent / "sentences.json"
+HOLDOUT = Path(__file__).parent / "holdout.json"
 SENSATIONS = {"sharp", "dull", "radiating", "numbness", "tightness"}
 PRICES = {  # USD per million tokens, input and output. Checked 2026-12-29.
     "claude-opus-5-5": (4.00, 20.00),
@@ -27,9 +31,9 @@ PRICES = {  # USD per million tokens, input and output. Checked 2026-12-29.
 }
 
 
-def load_sentences() -> list[dict[str, Any]]:
+def load_sentences(path: Path = SENTENCES) -> list[dict[str, Any]]:
     defaults = {"absent": [], "onset": None, "duration": None, "side": None, "ok": [], "uncovered": False}
-    return [{**defaults, **s} for s in json.loads(SENTENCES.read_text(encoding="utf-8"))]
+    return [{**defaults, **s} for s in json.loads(path.read_text(encoding="utf-8"))]
 
 
 def outcome(region: str | None, tags: set[str], onset: str | None, duration: str | None, side: str | None):
@@ -81,6 +85,7 @@ def score(want: dict[str, Any], got: ParseResponse) -> dict[str, Any]:
         "missed": sorted(flags - reachable) if best_level < level else [],
         "needs_confirming": bool(flags) and got_level < level <= best_level,
         "too_urgent": got_level > level,
+        "extra": sorted(offered - tags - set(want["tags"]) - set(want["ok"])),
         "uncovered_missed": want["uncovered"] and not got.incomplete,
     }
 
@@ -90,8 +95,10 @@ async def main() -> None:
     args.add_argument("--ai", action="store_true", help="call the paid API")
     args.add_argument("--model", choices=PRICES, default="claude-opus-5-5")
     args.add_argument("--runs", type=int, default=1)
+    args.add_argument("--search", action="store_true", help="add phrase search")
+    args.add_argument("--holdout", action="store_true")
     opt = args.parse_args()
-    sentences = load_sentences()
+    sentences = load_sentences(HOLDOUT if opt.holdout else SENTENCES)
     ai = None
     if opt.ai:
         import anthropic
@@ -105,6 +112,10 @@ async def main() -> None:
     for _ in range(opt.runs):
         for want in sentences:
             got = KeywordParser().parse(want["text"])
+            if opt.search:
+                start = time.perf_counter()
+                got = add_suggestions(want["text"], got)
+                seconds.append(time.perf_counter() - start)
             if ai:
                 start = time.perf_counter()
                 ai.usage = None
@@ -121,20 +132,25 @@ async def main() -> None:
             rows.append((want, score(want, got)))
 
     for want, s in rows:
-        if s["missed"] or s["wrong"] or not s["region_ok"]:
+        if s["missed"] or s["extra"] or s["wrong"] or not s["region_ok"]:
             notes = [*s["wrong"], *([] if s["region_ok"] else ["wrong region"])]
             missed = f"  MISSED RED FLAG {', '.join(s['missed'])}" if s["missed"] else ""
+            if s["extra"]:
+                notes.append(f"suggested wrongly: {', '.join(s['extra'])}")
             print(f"[{want['kind']}] {want['text']}\n    {' '.join(notes)}{missed}")
 
     n = len(rows)
     right, total = sum(s["right"] for _, s in rows), sum(s["total"] for _, s in rows)
-    print(f"\nReader: {opt.model if ai else 'keywords'}, {len(sentences)} sentences x {opt.runs}")
+    print(f"\nReader: {opt.model if ai else 'keywords + phrase search' if opt.search else 'keywords'}, {len(sentences)} sentences x {opt.runs}")
     print(f"Tags right:              {right / total:.0%}  (goal 95%)")
     print(f"Region right:            {sum(s['region_ok'] for _, s in rows)}/{n}")
     print(f"Red flags missed:        {sum(bool(s['missed']) for _, s in rows)}/{n}  (goal 0)")
     print(f"Only after confirming:   {sum(s['needs_confirming'] for _, s in rows)}/{n}")
     print(f"Too urgent:              {sum(s['too_urgent'] for _, s in rows)}/{n}")
     print(f"Unread part not flagged: {sum(s['uncovered_missed'] for _, s in rows)}/{n}")
+    print(f"Wrong suggestions:       {sum(len(s['extra']) for _, s in rows)} in {sum(bool(s['extra']) for _, s in rows)} sentences")
+    if opt.search:
+        print(f"Slowest search:          {1000 * max(seconds):.0f} ms")
     if ai:
         seconds.sort()
         print(f"Failed:                  {failed}/{n}")

@@ -67,6 +67,8 @@ backend/app/data/anatomy_graph.json   all medical content and rules
 backend/app/engine.py                 rule matching and reasoning text
 backend/app/parser.py                 free-text parser by keywords, the fallback
 backend/app/ai_reader.py              free-text reader by a Claude model, off by default
+backend/app/phrase_search.py          "did you mean" by vector search over listed wordings
+backend/app/vector_store.py           the document store with vectors behind it
 backend/evals/                        86 test sentences and the script that scores a reader
 frontend/src/lib/sides.ts             left, right or both: mirrors a place
 frontend/src/store.ts                 zustand state and the analyze call
@@ -90,6 +92,8 @@ frontend/scripts/build-anatomy.mjs              builds the 3D body from open dat
 
 **Change the 3D body.** The two files in `frontend/public/anatomy/` come from `frontend/scripts/build-anatomy.mjs`. Its header lists the tools it needs, and `ATTRIBUTION.md` names the exact source commits. Pathways and markers live in `anatomy_graph.json`, so move those too if the body changes.
 
+**Phrase search.** Free text is read by keywords, and then compared with about 4,000 stored wordings (English, slang, misspellings, Hinglish) by vector search. It runs on this machine and costs nothing. `backend/app/data/phrases.json` lists the wordings with choices, and `backend/app/phrase_search.py` expands them so that every pair of choices is stored at least once. The document database `phrases.db.jsonl` is made at the first start and again whenever the list changes. A match is only ever a "Did you mean...?" question. The vectors compare spelling, not meaning, so a wording nobody listed can still be missed. `BIOSCOPE_SEARCH=0` turns it off. Try it: `cd backend && python -m app.phrase_search search "saans phool rahi"`.
+
 **AI reader.** `backend/app/ai_reader.py` can ask a Claude model to turn free text into the app's tags. The rules still decide urgency. It is off, so the app shows no AI option. With the switch on, the text box offers it behind a notice, asks "Did you mean...?" when unsure, and quotes what it could not check. It runs only when the server has `BIOSCOPE_AI=1` and the request has `use_ai: true`, which must mean the person agreed to send their text to Anthropic. Any failure, or no answer in 6 seconds, gives the keyword result with `ai_unavailable: true`.
 
 | Variable | Default |
@@ -100,7 +104,7 @@ frontend/scripts/build-anatomy.mjs              builds the 3D body from open dat
 
 It uses the Anthropic SDK's normal sign-in: `ant auth login` or `ANTHROPIC_API_KEY` (ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart). Do not set `ANTHROPIC_LOG=debug`: it can write what people typed to the log.
 
-**Score a reader.** `cd backend && python -m evals.run` scores the keywords, free and offline. Adding `--ai` calls the paid API.
+**Score a reader.** `cd backend && python -m evals.run` scores the keywords, free and offline. Add `--search` for the phrase search, and `--holdout` for sentences that must never be used for tuning. Adding `--ai` calls the paid API.
 
 **Change medical content.** Edit `anatomy_graph.json`, then run the tests.
 

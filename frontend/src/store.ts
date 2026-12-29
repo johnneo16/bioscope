@@ -217,7 +217,11 @@ export const useStore = create<State>((set, get) => ({
       // An older result must not look like the answer to this text.
       get().select(null)
       const keep =
-        !foundNothing(parsed) || parsed.area !== null || (askedAI(parsed) && (hint !== null || parsed.incomplete))
+        !foundNothing(parsed) ||
+        !foundNothing({ ...parsed, ...parsed.suggested }) ||
+        parsed.area !== null ||
+        hint !== null ||
+        (askedAI(parsed) && parsed.incomplete)
       set({ lastRead: { region: null, parsed }, unplaced: keep ? { parsed, hint } : null })
       return
     }

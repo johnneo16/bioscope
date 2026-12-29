@@ -35,6 +35,7 @@ from .models import (
     Suggestion,
 )
 from .parser import KeywordParser
+from .phrase_search import add_suggestions, enabled
 
 log = logging.getLogger("bioscope.ai")
 
@@ -238,16 +239,26 @@ def merge(text: str, reading: Reading, keywords: ParseResponse) -> ParseResponse
     )
 
 
+async def _search(text: str, keywords: ParseResponse) -> ParseResponse:
+    if not enabled():
+        return keywords
+    try:
+        return await asyncio.to_thread(add_suggestions, text, keywords)
+    except Exception as exc:  # The keyword result still stands.
+        log.warning("Phrase search failed: %s", type(exc).__name__)
+        return keywords
+
+
 async def read_symptoms(text: str, *, use_ai: bool, ai: AIReader | None) -> ParseResponse:
     keywords = KeywordParser().parse(text)
     if not use_ai:
-        return keywords
+        return await _search(text, keywords)
     if ai is not None:
         try:
             return merge(text, await ai.read(text), keywords)
         except Exception as exc:  # Whatever went wrong, the person still gets an answer.
             log.warning("AI reader unavailable: %s", type(exc).__name__)
-    return keywords.model_copy(update={"ai_unavailable": True})
+    return (await _search(text, keywords)).model_copy(update={"ai_unavailable": True})
 
 
 @lru_cache(maxsize=1)
