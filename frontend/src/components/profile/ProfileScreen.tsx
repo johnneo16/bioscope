@@ -3,6 +3,7 @@ import { CreateProfile, RecoverProfile, RecoveryCode, UnlockProfile } from './Ac
 import { ProfileHome, ProfilePoints, ProfileSettings } from './Home'
 import { Measurements } from './Measurements'
 import { Medicines } from './Medicines'
+import { Reports } from './Reports'
 import { StepList, Steps } from './Steps'
 import { Symptoms } from './Symptoms'
 
@@ -18,6 +19,7 @@ const PANELS: Record<ProfileView, () => React.ReactNode> = {
   symptoms: Symptoms,
   measurements: Measurements,
   medicines: Medicines,
+  reports: Reports,
 }
 
 const FACTS = [

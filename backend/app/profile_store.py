@@ -18,12 +18,14 @@ import time
 import unicodedata
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 
 from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-from .profile_models import Contents, Profile, SaveRequest, dated, points_of
+from . import report_files
+from .profile_models import Contents, Profile, Report, ReportRequest, SaveRequest, dated, points_of
 from .topics import topics_for, unclear
 from .tracking import TrackingError, follow_answers
 
@@ -191,6 +193,7 @@ class ProfileStore:
             topics=topics_for(contents.answers),
             unclear=unclear(contents.answers),
             tracking=contents.tracking,
+            reports=contents.reports,
             step=contents.step,
             done=contents.done,
             revision=contents.revision,
@@ -291,6 +294,7 @@ class ProfileStore:
             if tracking is not contents.tracking:
                 contents = contents.model_copy(update={"tracking": tracking})
                 self._write(self._close(record, key, contents))
+            report_files.tidy(folder(), profile_id, contents.reports)
             return self._view(record, contents)
 
     def recover(self, name: str, code: str, password: str) -> tuple[str, Profile, str]:
@@ -331,6 +335,7 @@ class ProfileStore:
                 done=request.done,
                 revision=old.revision + 1,
                 tracking=follow_answers(request.answers, old.tracking),
+                reports=old.reports,
             )
             self._write(self._close(record, session.data_key, contents))
             return self._view(record, contents)
@@ -346,6 +351,83 @@ class ProfileStore:
                 raise ProfileError(error.code) from None
             self._write(self._close(record, session.data_key, contents))
             return self._view(record, contents)
+
+    # --- reports -------------------------------------------------------------
+
+    def _reports(self, token: str) -> tuple[Session, dict, Contents]:
+        session = self._session(token)
+        record = self._read(session.profile_id)
+        return session, record, self._open(record, session.data_key)
+
+    @staticmethod
+    def _report(contents: Contents, report_id: str) -> Report:
+        found = next((r for r in contents.reports if r.id == report_id), None)
+        if found is None:
+            raise ProfileError("gone")
+        return found
+
+    def add_report(self, token: str, about: ReportRequest, data: bytes) -> Profile:
+        kind = report_files.type_of(data)
+        if kind is None:
+            raise ProfileError("file_type")
+        if len(data) > report_files.MAX_FILE:
+            raise ProfileError("file_size")
+        with self._files:
+            session, record, contents = self._reports(token)
+            used = sum(r.size for r in contents.reports)
+            if len(contents.reports) >= report_files.MAX_COUNT or used + len(data) > report_files.MAX_ALL:
+                raise ProfileError("full")
+            report = Report(
+                id=secrets.token_hex(8), **about.model_dump(), added=date.today(), type=kind, size=len(data)
+            )
+            # The file first, so that the list never names one that is not there.
+            try:
+                report_files.write(folder(), record["id"], report.id, session.data_key, data)
+                contents = contents.model_copy(update={"reports": [*contents.reports, report]})
+                self._write(self._close(record, session.data_key, contents))
+            except OSError:
+                report_files.remove(folder(), record["id"], report.id)
+                raise ProfileError("disk") from None
+            return self._view(record, contents)
+
+    def set_report(self, token: str, report_id: str, about: ReportRequest) -> Profile:
+        with self._files:
+            session, record, contents = self._reports(token)
+            new = self._report(contents, report_id).model_copy(update=dict(about))
+            reports = [new if r.id == report_id else r for r in contents.reports]
+            contents = contents.model_copy(update={"reports": reports})
+            self._write(self._close(record, session.data_key, contents))
+            return self._view(record, contents)
+
+    def remove_report(self, token: str, report_id: str) -> Profile:
+        with self._files:
+            session, record, contents = self._reports(token)
+            self._report(contents, report_id)
+            reports = [r for r in contents.reports if r.id != report_id]
+            contents = contents.model_copy(update={"reports": reports})
+            self._write(self._close(record, session.data_key, contents))
+            report_files.remove(folder(), record["id"], report_id)
+            return self._view(record, contents)
+
+    def read_report(self, token: str, report_id: str) -> bytes:
+        with self._files:
+            session, record, contents = self._reports(token)
+            self._report(contents, report_id)
+            data = report_files.read(folder(), record["id"], report_id, session.data_key)
+        if data is None:
+            raise ProfileError("file_damaged")
+        return data
+
+    def pack_reports(self, token: str) -> bytes:
+        with self._files:
+            session, record, contents = self._reports(token)
+            files = [
+                (r, report_files.read(folder(), record["id"], r.id, session.data_key)) for r in contents.reports
+            ]
+        # A copy that silently misses a file would be trusted as complete.
+        if any(data is None for _, data in files):
+            raise ProfileError("file_damaged")
+        return report_files.pack(files)
 
     def _confirm(self, token: str, password: str) -> tuple[Session, dict]:
         with self._files:
@@ -365,7 +447,9 @@ class ProfileStore:
     def delete(self, token: str, password: str) -> None:
         _, record = self._confirm(token, password)
         with self._files:
+            # The key first: without it, nothing else can be opened.
             (folder() / f"{record['id']}.json").unlink(missing_ok=True)
+            report_files.remove_all(folder(), record["id"])
             self._sessions = {t: s for t, s in self._sessions.items() if s.profile_id != record["id"]}
 
 

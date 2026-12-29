@@ -21,7 +21,7 @@ export const shortDay = (iso: string) => {
 }
 export const longDay = (iso: string) =>
   asDate(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })
-const fullDay = (iso: string) =>
+export const fullDay = (iso: string) =>
   asDate(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
 export const clock = (iso: string) =>
   asDate(iso).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })

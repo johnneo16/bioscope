@@ -41,6 +41,7 @@ A person can finish onboarding in about three minutes, see which topics to raise
 - **REQ-13 — Symptom history:** WHEN a check is finished, the app shall offer to save it, and save only on a click.
 - **REQ-14 — Measurements:** The app shall show readings as charts, without judging them.
 - **REQ-15 — Medicines over time:** The app shall keep dose changes and stops with their dates, and correct a mistake without keeping it as a change.
+- **REQ-16 — Reports:** The app shall keep PDFs and photos encrypted, show them, and delete them completely, without reading or explaining what is in them.
 - **REQ-11 — Body:** WHEN an answer belongs to a place on the body, the app shall light that place. Facts with no single place, such as high blood pressure, are listed as "Affects the whole body" and never drawn on an organ.
 - **REQ-12 — Check and save:** The app shall show all answers for correction before they are saved.
 
@@ -57,7 +58,7 @@ A person can finish onboarding in about three minutes, see which topics to raise
 1. **Login, onboarding and encrypted profile** (REQ-01 to 06, 09, 10)
 2. **Topics database, and the profile in results and the brief** (REQ-07, 08)
 3. **Tracking:** symptom history, measurements as charts, medicines over time (REQ-13 to 15)
-4. **Reports and files:** stored, not interpreted
+4. **Reports and files:** stored, not interpreted (REQ-16)
 
 ## How it is stored
 

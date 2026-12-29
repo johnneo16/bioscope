@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { messageFor, profileApi } from '../../lib/profileApi'
+import { saveCopy } from '../../lib/reports'
 import type { Profile } from '../../lib/types'
+import { isoDay } from '../../lib/tracking'
 import { profileToken, useProfile } from '../../profile'
 import { OpenQuestions, Points } from './Points'
 import { Field, Problem, Row, useSubmit } from './parts'
@@ -100,16 +102,29 @@ export function ProfilePoints() {
 }
 
 function download(profile: Profile) {
-  const { name, answers, points, tracking } = profile
+  const { name, answers, points, tracking, reports } = profile
   const file = new Blob(
-    [JSON.stringify({ app: 'BioScope 3D', exported: new Date().toISOString(), name, points, answers, tracking }, null, 2)],
+    [JSON.stringify({ app: 'BioScope 3D', exported: new Date().toISOString(), name, points, answers, tracking, reports }, null, 2)],
     { type: 'application/json' },
   )
-  const link = document.createElement('a')
-  link.href = URL.createObjectURL(file)
-  link.download = `bioscope-profile-${new Date().toISOString().slice(0, 10)}.json`
-  link.click()
-  setTimeout(() => URL.revokeObjectURL(link.href), 10_000)
+  saveCopy(file, `bioscope-profile-${isoDay()}.json`)
+}
+
+/** All stored files in one zip, for a person who wants to leave or to keep a backup. */
+function SaveFiles({ count }: { count: number }) {
+  const { busy, error, submit } = useSubmit(async () => {
+    const zip = await profileApi.allReports(profileToken())
+    // It may have been locked while the files were read.
+    if (useProfile.getState().profile) saveCopy(new Blob([zip], { type: 'application/zip' }), `bioscope-files-${isoDay()}.zip`)
+  }, messageFor)
+  return (
+    <>
+      <button type="button" className="text-action" disabled={busy} onClick={() => void submit()}>
+        {busy ? 'Preparing files' : count === 1 ? 'Save a copy of your file' : `Save copies of all ${count} files`}
+      </button>
+      <Problem>{error}</Problem>
+    </>
+  )
 }
 
 function WithPassword({
@@ -171,11 +186,15 @@ export function ProfileSettings() {
 
         <h2 className="mt-6 text-[15px] font-semibold">Export</h2>
         <p className="mt-1 text-[14px] leading-snug text-soft">
-          Saves your answers and your history as a file. The file is not encrypted, so anyone who opens it can read it.
+          Saves your answers and your history as a file. Reports are saved separately. Exported files are not encrypted, so
+          anyone who opens them can read them.
         </p>
-        <button type="button" className="text-action" onClick={() => download(profile)}>
-          Export profile
-        </button>
+        <div className="flex flex-col items-start">
+          <button type="button" className="text-action" onClick={() => download(profile)}>
+            Export profile
+          </button>
+          {profile.reports.length > 0 && <SaveFiles count={profile.reports.length} />}
+        </div>
 
         <h2 className="mt-6 text-[15px] font-semibold">Recovery code</h2>
         <p className="mt-1 text-[14px] leading-snug text-soft">
@@ -189,8 +208,8 @@ export function ProfileSettings() {
 
         <h2 className="mt-6 text-[15px] font-semibold">Delete</h2>
         <p className="mt-1 text-[14px] leading-snug text-soft">
-          Deletes this profile, its answers and its history from this Mac. It cannot be undone. Backups made by other
-          programs, such as Time Machine, can still hold the encrypted file.
+          Deletes this profile, its answers, history and files from this Mac. It cannot be undone. Backups made by other
+          programs, such as Time Machine, can still hold the encrypted files.
         </p>
         <WithPassword
           danger

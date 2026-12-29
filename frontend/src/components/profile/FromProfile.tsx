@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { isReport } from '../../lib/reports'
 import type { Region } from '../../lib/types'
 import { forBrief, type Related, useProfile, useTrackingChoices } from '../../profile'
 import { Check } from './parts'
@@ -30,18 +32,26 @@ export function ProfileNotes({ related }: { related: Related }) {
   )
 }
 
+/** More rows than this would bury the rest. */
+const FEW = 5
+
 /** Questions that link the profile to this symptom, and what may go into the brief. */
 export function FromProfile({ region, related, questions }: { region: Region; related: Related; questions: boolean }) {
   const profile = useProfile((s) => s.profile)
   const inBrief = useProfile((s) => s.inBrief)
-  const tracking = useTrackingChoices(region.id)
+  const choices = useTrackingChoices(region.id)
+  const [every, setEvery] = useState(false)
   const { setInBrief } = useProfile.getState()
   if (!profile) return null
   const points = forBrief(profile).map((p) => ({
     id: p.id,
     label: p.group === 'allergies' && p.id !== 'no_allergies' ? `Allergy: ${p.label}` : p.label,
   }))
-  const offered = [...points, ...tracking]
+  const tracking = choices.filter((c) => !isReport(c))
+  const files = choices.filter(isReport)
+  // “Add all” means what is on screen, and a ticked report is always on screen.
+  const reports = files.filter((r, i) => every || i < FEW || inBrief.includes(r.id))
+  const offered = [...points, ...tracking, ...reports]
   const topics = questions ? (related.topics ?? []) : []
   if (!topics.length && !offered.length) return null
   const all = offered.every((p) => inBrief.includes(p.id))
@@ -78,6 +88,13 @@ export function FromProfile({ region, related, questions }: { region: Region; re
           {points.map(row)}
           {tracking.length > 0 && <h4 className="mt-4 text-[13px] text-soft">From your tracking</h4>}
           {tracking.map(row)}
+          {reports.length > 0 && <h4 className="mt-4 text-[13px] text-soft">Reports you can bring (only the names)</h4>}
+          {reports.map(row)}
+          {files.length > reports.length && (
+            <button type="button" className="text-action" onClick={() => setEvery(true)}>
+              Show all {files.length} reports
+            </button>
+          )}
         </>
       )}
     </section>

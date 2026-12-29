@@ -38,5 +38,13 @@
     { "id": "pulse", "label": "Pulse", "unit": "beats a minute", "min": 20, "max": 320, "lower": null, "span": 40 },
     { "id": "sugar_mmol", "label": "Blood sugar", "unit": "mmol/L", "min": 0.5, "max": 80, "lower": null, "span": 4 },
     { "id": "sugar_mg", "label": "Blood sugar", "unit": "mg/dL", "min": 10, "max": 1500, "lower": null, "span": 80 }
+  ],
+  "report_kinds": [
+    { "id": "lab", "label": "Blood or lab test" },
+    { "id": "scan", "label": "Scan or X-ray" },
+    { "id": "letter", "label": "Doctor’s letter" },
+    { "id": "prescription", "label": "Prescription" },
+    { "id": "vaccination", "label": "Vaccination" },
+    { "id": "other", "label": "Other" }
   ]
 }

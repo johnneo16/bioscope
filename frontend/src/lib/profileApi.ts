@@ -1,4 +1,4 @@
-import type { Answers, CourseInput, Entry, OpenedProfile, Profile, ProfileCatalog, Reading, Suggested, Topic } from './types'
+import type { Answers, CourseInput, Entry, OpenedProfile, Profile, ProfileCatalog, Reading, ReportInput, Suggested, Topic } from './types'
 
 const BASE = import.meta.env.VITE_API_BASE ?? ''
 
@@ -9,17 +9,14 @@ export class ProfileFailure extends Error {
   }
 }
 
-async function call<T>(method: string, path: string, body?: unknown, token?: string): Promise<T> {
+async function send(method: string, path: string, init: RequestInit, token?: string): Promise<Response> {
   let res: Response
   try {
     res = await fetch(`${BASE}/api/profiles${path}`, {
       method,
       cache: 'no-store',
-      headers: {
-        ...(body !== undefined && { 'Content-Type': 'application/json' }),
-        ...(token && { Authorization: `Bearer ${token}` }),
-      },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      ...init,
+      headers: { ...init.headers, ...(token && { Authorization: `Bearer ${token}` }) },
     })
   } catch {
     throw new ProfileFailure('offline')
@@ -31,7 +28,21 @@ async function call<T>(method: string, path: string, body?: unknown, token?: str
     )
     throw new ProfileFailure(typeof detail === 'string' ? detail : res.status === 422 ? 'invalid' : 'offline')
   }
+  return res
+}
+
+async function call<T>(method: string, path: string, body?: unknown, token?: string): Promise<T> {
+  const json = body === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+  const res = await send(method, path, json, token)
   return (res.status === 204 ? undefined : await res.json()) as T
+}
+
+/** The bytes of a stored file, still without a type. */
+async function bytes(path: string, token: string): Promise<ArrayBuffer> {
+  const res = await send('GET', path, {}, token)
+  return res.arrayBuffer().catch(() => {
+    throw new ProfileFailure('offline')
+  })
 }
 
 export const profileApi = {
@@ -58,6 +69,15 @@ export const profileApi = {
     call<Profile>('PUT', `/me/medicines/${id}`, body, token),
   removeItem: (token: string, kind: 'checks' | 'readings' | 'medicines', id: string) =>
     call<Profile>('DELETE', `/me/${kind}/${id}`, undefined, token),
+  addReport: async (token: string, file: File, about: ReportInput): Promise<Profile> => {
+    // A header, because an address with the title in it would end up in logs.
+    const headers = { 'Content-Type': 'application/octet-stream', 'X-Report': encodeURIComponent(JSON.stringify(about)) }
+    return (await send('POST', '/me/reports', { headers, body: file }, token)).json()
+  },
+  setReport: (token: string, id: string, about: ReportInput) => call<Profile>('PUT', `/me/reports/${id}`, about, token),
+  removeReport: (token: string, id: string) => call<Profile>('DELETE', `/me/reports/${id}`, undefined, token),
+  report: (token: string, id: string) => bytes(`/me/reports/${id}`, token),
+  allReports: (token: string) => bytes('/me/reports', token),
   newCode: (token: string, password: string) =>
     call<{ recovery_code: string }>('POST', '/me/recovery-code', { password }, token),
   remove: (token: string, password: string) => call<void>('POST', '/me/delete', { password }, token),
@@ -76,6 +96,10 @@ const MESSAGES: Record<string, string> = {
   dates: 'That date is before the day of the check.',
   unfinished: 'This check is not finished, so it cannot be saved yet.',
   unsaved: 'An earlier change is not saved yet. Try again.',
+  file_type: 'BioScope can keep PDF, JPEG, PNG, WebP and HEIC files. This is a different kind of file.',
+  file_size: 'This file is larger than 25 MB.',
+  file_damaged: 'This file is missing or was changed outside BioScope, so it cannot be opened.',
+  disk: 'The file could not be written. Check that this Mac has free space, then try again.',
   invalid: 'Something here cannot be saved. Check what you typed.',
 }
 

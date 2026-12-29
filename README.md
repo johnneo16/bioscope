@@ -100,6 +100,8 @@ frontend/scripts/build-anatomy.mjs              builds the 3D body from open dat
 
 **Tracking.** A person with a profile can keep symptom checks, readings (blood pressure, weight, pulse, blood sugar) and medicines over time. Everything sits in the same encrypted file. A check is saved only on a click: the place, the choices, the date and the result, which the server works out again, but not the typed text. Readings are drawn as they were typed. The app does not judge them and gives no warning about a high or low one. Medicine changes keep their dates, and a date nobody gave stays unknown. All of it can be ticked for the brief.
 
+**Reports and files.** A person with a profile can keep PDFs and photos of test results, scans and letters (25 MB each, 500 MB in all). Each one is encrypted with the key of the profile, in a folder next to the profile file. The app stores and shows them and never reads or explains them. Only the name, kind and date can be ticked for the brief. Copies can be saved from Settings, and those are not encrypted.
+
 **AI reader.** `backend/app/ai_reader.py` can ask a Claude model to turn free text into the app's tags. The rules still decide urgency. It is off, so the app shows no AI option. With the switch on, the text box offers it behind a notice, asks "Did you mean...?" when unsure, and quotes what it could not check. It runs only when the server has `BIOSCOPE_AI=1` and the request has `use_ai: true`, which must mean the person agreed to send their text to Anthropic. Any failure, or no answer in 6 seconds, gives the keyword result with `ai_unavailable: true`.
 
 | Variable | Default |

@@ -51,12 +51,18 @@ class Measurement(Range):
     span: float
 
 
+class ReportKind(Strict):
+    id: str
+    label: str
+
+
 class Catalog(Strict):
     about: str = Field(exclude=True)
     conditions: list[Condition]
     family: list[FamilyCondition]
     different: list[str] = Field(exclude=True)
     measurements: list[Measurement]
+    report_kinds: list[ReportKind]
 
 
 @lru_cache
@@ -178,6 +184,34 @@ class Tracking(Strict):
     medicines: list[Course] = []
 
 
+class ReportRequest(Strict):
+    """What the person says about a file. The app never reads the file to fill it in."""
+
+    title: Text
+    kind: Annotated[str, Field(max_length=20)]
+    # The date on the report. None means the person has not said.
+    day: date | None = None
+
+    @model_validator(mode="after")
+    def known(self) -> ReportRequest:
+        if self.kind not in {k.id for k in load_catalog().report_kinds}:
+            raise ValueError("unknown kind of report")
+        _not_later(self.day)
+        return self
+
+
+class Report(Strict):
+    """A stored file. Its bytes are encrypted in a file of their own (`report_files.py`)."""
+
+    id: str
+    title: Text
+    kind: str
+    day: date | None = None
+    added: date
+    type: Literal["pdf", "jpeg", "png", "webp", "heic"]
+    size: int
+
+
 class Contents(Strict):
     """Everything inside the encrypted part of a profile file."""
 
@@ -188,6 +222,7 @@ class Contents(Strict):
     done: bool = False
     revision: int = 0
     tracking: Tracking = Tracking()
+    reports: list[Report] = []
 
 
 class Source(Strict):
@@ -225,6 +260,7 @@ class Profile(Strict):
     topics: list[Topic]
     unclear: list[Unclear]
     tracking: Tracking
+    reports: list[Report]
     step: int
     done: bool
     revision: int

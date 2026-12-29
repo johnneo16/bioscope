@@ -1,6 +1,7 @@
 import { durationLabel, layerLabel, onsetLabel, sensationLabel } from './labels'
 import { openSuggestions, type Review } from './review'
 import { placeCoordinates, placeName, SIDES } from './sides'
+import { isReport, REPORTS_TITLE } from './reports'
 import type { TrackingChoice } from './tracking'
 import type { Analysis, Entry, HealthPoint, Region, Topic } from './types'
 
@@ -75,6 +76,8 @@ export function profilePart(
   topics: Topic[],
 ): ProfilePart {
   const picked = points.filter((p) => chosen.includes(p.id))
+  const kept = tracking.filter((t) => chosen.includes(t.id))
+  const reports = kept.filter(isReport).flatMap((t) => t.lines)
   const line = (label: string, group: HealthPoint['group']) => {
     const value = picked.filter((p) => p.group === group).map((p) => p.label)
     return value.length ? [{ label, value: value.join('; ') }] : []
@@ -85,7 +88,8 @@ export function profilePart(
       ...line('Medicines', 'medicines'),
       ...line('Allergies', 'allergies'),
       ...line('Pregnancy', 'about'),
-      ...tracking.filter((t) => chosen.includes(t.id)).map((t) => ({ label: t.title, value: t.lines.join('\n'), long: true })),
+      ...kept.filter((t) => !isReport(t)).map((t) => ({ label: t.title, value: t.lines.join('\n'), long: true })),
+      ...(reports.length ? [{ label: REPORTS_TITLE, value: reports.join('\n'), long: true }] : []),
     ],
     questions: topics.filter((t) => t.points.every((id) => picked.some((p) => p.id === id))).map((t) => t.ask),
   }

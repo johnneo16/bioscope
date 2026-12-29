@@ -32,8 +32,8 @@ app.add_middleware(
     allow_origins=os.getenv(
         "BIOSCOPE_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
     ).split(","),
-    allow_methods=["GET", "POST", "PUT"],
-    allow_headers=["Content-Type", "Authorization"],
+    allow_methods=["GET", "POST", "PUT", "DELETE"],
+    allow_headers=["Content-Type", "Authorization", "X-Report"],
 )
 app.include_router(router)
 app.include_router(profile_router)

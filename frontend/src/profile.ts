@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { create } from 'zustand'
 import { messageFor, profileApi, ProfileFailure } from './lib/profileApi'
+import { reportChoices } from './lib/reports'
 import { type TrackingChoice, trackingChoices } from './lib/tracking'
 import type { Answers, HealthPoint, OpenedProfile, Profile, ProfileCatalog, Region, Side, Topic } from './lib/types'
 import { unconfirmedFor, useEntry, useStore } from './store'
 
-export type ProfileView = 'create' | 'unlock' | 'recover' | 'code' | 'steps' | 'home' | 'points' | 'settings' | 'symptoms' | 'measurements' | 'medicines'
+export type ProfileView = 'create' | 'unlock' | 'recover' | 'code' | 'steps' | 'home' | 'points' | 'settings' | 'symptoms' | 'measurements' | 'medicines' | 'reports'
 
 /** The menu of a finished profile. The short names are for phones. */
 export const PLACES: { view: ProfileView; label: string; short: string }[] = [
@@ -13,6 +14,7 @@ export const PLACES: { view: ProfileView; label: string; short: string }[] = [
   { view: 'symptoms', label: 'Symptoms', short: 'Symptoms' },
   { view: 'measurements', label: 'Measurements', short: 'Readings' },
   { view: 'medicines', label: 'Medicines', short: 'Medicines' },
+  { view: 'reports', label: 'Reports and files', short: 'Files' },
   { view: 'points', label: 'All answers', short: 'Answers' },
 ]
 
@@ -521,11 +523,15 @@ export function useRelated(region: Region | null | undefined): Related {
 /** What the person kept over time that may go into the brief. */
 export function useTrackingChoices(region: string): TrackingChoice[] {
   const tracking = useProfile((s) => s.profile?.tracking)
+  const reports = useProfile((s) => s.profile?.reports)
   const catalog = useProfile((s) => s.catalog)
   const check = useProfile((s) => (s.savedCheck?.region === region ? s.savedCheck.id : undefined))
   const graph = useStore((s) => s.graph)
   return useMemo(
-    () => (tracking ? trackingChoices(tracking, graph, catalog, { region, check }) : []),
-    [tracking, graph, catalog, region, check],
+    () =>
+      tracking && reports
+        ? [...trackingChoices(tracking, graph, catalog, { region, check }), ...reportChoices(reports, catalog)]
+        : [],
+    [tracking, reports, graph, catalog, region, check],
   )
 }

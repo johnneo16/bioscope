@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 from typing import Annotated, Literal
+from urllib.parse import unquote
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
+from fastapi.concurrency import run_in_threadpool
+from pydantic import ValidationError
 
 from . import tracking
 from .engine import UnknownRegionError, UnknownSymptomError
@@ -22,17 +25,20 @@ from .profile_models import (
     RecoverRequest,
     RelatedRequest,
     RelatedResponse,
+    ReportRequest,
     SaveRequest,
     StatusResponse,
     load_catalog,
 )
 from .profile_store import ProfileError, store
+from .report_files import MAX_FILE
 from .topics import related
 
 LOCAL = {"localhost", "127.0.0.1", "::1"}
 STATUS = {"locked": 401, "wrong": 403, "name_taken": 409, "changed_elsewhere": 409, "wait": 429, "damaged": 500}
 # Words from `tracking.py`.
 STATUS |= {"gone": 404, "full": 409, "twice": 409, "dates": 422, "unfinished": 422}
+STATUS |= {"file_type": 415, "file_size": 413, "file_damaged": 500, "disk": 507}
 
 
 def only_here(request: Request, response: Response) -> None:
@@ -139,6 +145,56 @@ def add_medicine(body: CourseRequest, token: Token) -> Profile:
 @router.put("/me/medicines/{item_id}")
 def set_medicine(item_id: str, body: CourseRequest, token: Token) -> Profile:
     return store.track(token, lambda c: tracking.set_medicine(c, item_id, body))
+
+
+def _about(header: str) -> ReportRequest:
+    try:
+        return ReportRequest.model_validate_json(unquote(header))
+    except ValidationError:
+        raise HTTPException(422, "invalid") from None
+
+
+@router.post("/me/reports")
+async def add_report(request: Request, token: Token, x_report: Annotated[str, Header()] = "") -> Profile:
+    """The file is the body. Its title goes in a header, because addresses end up in logs."""
+    await run_in_threadpool(store.touch, token)
+    about = _about(x_report)
+    data = bytearray()
+    async for chunk in request.stream():
+        data += chunk
+        if len(data) > MAX_FILE:
+            raise HTTPException(413, "file_size")
+    return await run_in_threadpool(store.add_report, token, about, bytes(data))
+
+
+@router.put("/me/reports/{report_id}")
+def set_report(report_id: str, body: ReportRequest, token: Token) -> Profile:
+    return store.set_report(token, report_id, body)
+
+
+@router.delete("/me/reports/{report_id}")
+def remove_report(report_id: str, token: Token) -> Profile:
+    return store.remove_report(token, report_id)
+
+
+def _bytes(data: bytes) -> Response:
+    # Never a type that a browser would open by itself: a file could hold anything.
+    headers = {
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Content-Disposition": "attachment",
+    }
+    return Response(data, media_type="application/octet-stream", headers=headers)
+
+
+@router.get("/me/reports")
+def pack_reports(token: Token) -> Response:
+    return _bytes(store.pack_reports(token))
+
+
+@router.get("/me/reports/{report_id}")
+def read_report(report_id: str, token: Token) -> Response:
+    return _bytes(store.read_report(token, report_id))
 
 
 @router.delete("/me/{kind}/{item_id}")

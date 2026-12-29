@@ -21,6 +21,8 @@ React + Vite + TypeScript + three.js UI in `frontend/`, FastAPI rules service in
 - Tracking (`backend/app/tracking.py`): readings are shown as typed. Never add a normal range, a color, a comment or an average. The limits in `health_points.json` only catch typing mistakes. Never convert between the two units of blood sugar.
 - A saved check holds the result the server worked out that day, worded as past (`PAST_RESULT`), and never the typed text. Old checks never change a new result.
 - An unknown date stays unknown (`start`, `end`) and is drawn dotted. The medicines in the answers and in the history are the same list: change both through `tracking.py`.
+- Stored reports (`backend/app/report_files.py`): the app never reads a file for meaning, not for topics, results or the brief. Only the name, kind and date a person typed may appear. File titles go in a header or body, never in an address, because addresses are logged. Bytes are served as `application/octet-stream`, and the type comes from the first bytes, never from the file name.
+- Anything that builds a new `Contents` must carry over `tracking` and `reports`, or a save deletes them.
 - A calm result (routine, soon) stays hidden while an open question could raise it (`may_rise`, `holdReason`). "Today" and "Emergency" are never hidden.
 
 ## Conventions
@@ -39,7 +41,6 @@ React + Vite + TypeScript + three.js UI in `frontend/`, FastAPI rules service in
 
 ## Not built yet
 
-- Health profile story 4 in `_bmad-output/epic-health-profile`: files
 - Clinician review of the graph
 - Head, whole body, back, lower belly and arm places (stories 2 to 4 in `_bmad-output/epic-full-body`)
 - Any run of the AI reader against the real API: so far only simulated replies

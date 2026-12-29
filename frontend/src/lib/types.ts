@@ -216,6 +216,21 @@ export interface Tracking {
   medicines: Course[]
 }
 
+export interface ReportInput {
+  title: string
+  kind: string
+  /** The date on the report. Null means the person has not said. */
+  day: string | null
+}
+
+/** A stored file. The app keeps it and never reads what is in it. */
+export interface Report extends ReportInput {
+  id: string
+  added: string
+  type: 'pdf' | 'jpeg' | 'png' | 'webp' | 'heic'
+  size: number
+}
+
 export interface Measurement {
   id: string
   label: string
@@ -234,6 +249,7 @@ export interface Profile {
   topics: Topic[]
   unclear: Unclear[]
   tracking: Tracking
+  reports: Report[]
   step: number
   done: boolean
   revision: number
@@ -243,6 +259,7 @@ export interface ProfileCatalog {
   conditions: { id: string; label: string; body: string | null; common: boolean }[]
   family: { id: string; label: string }[]
   measurements: Measurement[]
+  report_kinds: { id: string; label: string }[]
 }
 
 export interface OpenedProfile {
