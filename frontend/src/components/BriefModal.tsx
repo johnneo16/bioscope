@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom'
 import { briefToText, buildBrief } from '../lib/brief'
 import { LEVELS } from '../lib/labels'
 import { EMPTY_REVIEW } from '../lib/review'
+import { placeName } from '../lib/sides'
 import type { Analysis, Region } from '../lib/types'
 import { useEntry, useSelectedRegion, useStore } from '../store'
 
@@ -96,7 +97,7 @@ function BriefContent({ region, analysis }: { region: Region; analysis: Analysis
             <figure className="max-sm:order-first">
               <img
                 src={image}
-                alt={`3D view of ${region.name} with its referral pathways`}
+                alt={`3D view of ${placeName(region, entry.side)} with its referral pathways`}
                 className="aspect-square w-full rounded-md border border-hairline object-cover max-sm:max-h-56"
               />
               <figcaption className="mt-1.5 text-[12px] leading-snug text-soft">

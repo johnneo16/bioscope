@@ -3,6 +3,7 @@
 export type Vec3 = [number, number, number]
 export type DepthLayer = 'skin' | 'msk' | 'visceral' | 'neural'
 export type Sensation = 'sharp' | 'dull' | 'radiating' | 'numbness' | 'tightness'
+export type Side = 'left' | 'right' | 'both'
 export type Onset = 'sudden' | 'gradual'
 export type Duration = 'minutes' | 'hours' | 'days' | 'weeks' | 'months'
 export type TriageLevel = 'routine' | 'soon' | 'urgent' | 'emergency'
@@ -19,6 +20,9 @@ export interface Region {
   id: string
   name: string
   subtitle: string
+  area: string
+  /** Exists on both sides. Anchor and pathways describe one; `lib/sides.ts` mirrors them. */
+  paired: boolean
   depth_layer: DepthLayer
   anchor: Vec3
   view: 'anterior' | 'posterior' | 'left'
@@ -33,6 +37,9 @@ export interface RegionsResponse {
   version: string
   emergency_numbers: { region: string; number: string }[]
   associated_symptoms: Record<string, string>
+  /** Offered in every region. Each one alone is an emergency. */
+  anywhere: { id: string; label: string; guidance: string }[]
+  areas: { id: string; name: string }[]
   regions: Region[]
   /** The server can read text with AI. The person must still agree first. */
   ai_reading: boolean
@@ -43,6 +50,8 @@ export interface Entry {
   associated: string[]
   onset: Onset | null
   duration: Duration | null
+  /** Only for regions that exist on both sides. */
+  side: Side | null
 }
 
 /** Things the person may have meant. Never applied until they confirm. */
@@ -88,6 +97,8 @@ export interface Analysis {
 export interface ParseResponse extends Entry {
   engine: string
   region_id: string | null
+  /** A body area was named, but no place in it. */
+  area: string | null
   negated: string[]
   suggested: Suggested
   incomplete: boolean

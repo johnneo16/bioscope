@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { create } from 'zustand'
 import { analyze, fetchRegions } from './lib/api'
 import { LAYERS } from './lib/labels'
@@ -13,12 +14,13 @@ import {
   type Review,
   union,
 } from './lib/review'
-import type { Analysis, Entry, ParseResponse, Region, RegionsResponse, Sensation } from './lib/types'
+import { type Face, facesOf } from './lib/sides'
+import type { Analysis, Entry, ParseResponse, Region, RegionsResponse, Sensation, Side } from './lib/types'
 
 export type Preset = 'anterior' | 'posterior' | 'thorax'
 export type View = { kind: 'preset'; id: Preset } | { kind: 'region'; id: string }
 
-export const EMPTY_ENTRY: Entry = { sensations: [], associated: [], onset: null, duration: null }
+export const EMPTY_ENTRY: Entry = { sensations: [], associated: [], onset: null, duration: null, side: null }
 
 interface State {
   status: 'loading' | 'ready' | 'error'
@@ -30,6 +32,8 @@ interface State {
   viewNonce: number
   selectedId: string | null
   hoveredId: string | null
+  /** Which copy the pointer is on. Null when the region is hovered in the list. */
+  hoveredSide: Face['side']
   /** Symptoms are kept per region, so a stray click never wipes what was entered. */
   entries: Record<string, Entry>
   /** What typed text left open, per region: suggestions and parts nothing could check. */
@@ -54,8 +58,8 @@ interface State {
   loadGraph: () => Promise<void>
   setDepth: (depth: number) => void
   setPreset: (preset: Preset) => void
-  select: (id: string | null) => void
-  hover: (id: string | null) => void
+  select: (id: string | null, side?: Side | null) => void
+  hover: (id: string | null, side?: Face['side']) => void
   patchEntry: (patch: Partial<Entry>) => void
   applyParsed: (parsed: ParseResponse) => void
   /** The problem starts in another region: take the symptoms and open questions there. */
@@ -83,7 +87,18 @@ const merged = (current: Entry, added: Entry): Entry => ({
   associated: union(current.associated, added.associated),
   onset: added.onset ?? current.onset,
   duration: added.duration ?? current.duration,
+  side: added.side ?? current.side,
 })
+
+/** A side belongs to the place it was written about: "left calf" says nothing about the lungs. */
+function forRegion(parsed: ParseResponse, region: Region | undefined): ParseResponse {
+  const about = parsed.region_id === region?.id || (!parsed.region_id && region?.area === 'legs')
+  return region?.paired && about
+    ? parsed
+    : { ...parsed, side: null, suggested: { ...parsed.suggested, side: null } }
+}
+
+const sideMissing = (region: Region | undefined, entry: Entry | undefined) => !!region?.paired && !entry?.side
 
 export const useStore = create<State>((set, get) => ({
   status: 'loading',
@@ -93,6 +108,7 @@ export const useStore = create<State>((set, get) => ({
   viewNonce: 0,
   selectedId: null,
   hoveredId: null,
+  hoveredSide: null,
   entries: {},
   reviews: {},
   unplaced: null,
@@ -119,7 +135,7 @@ export const useStore = create<State>((set, get) => ({
 
   setPreset: (id) => set((s) => ({ view: { kind: 'preset', id }, viewNonce: s.viewNonce + 1 })),
 
-  select: (id) => {
+  select: (id, side) => {
     const region = get().graph?.regions.find((r) => r.id === id)
     if (!region) {
       inflight?.abort()
@@ -129,12 +145,23 @@ export const useStore = create<State>((set, get) => ({
     }
     const changed = get().selectedId !== region.id
     const waiting = get().unplaced
+    const parsed = waiting && forRegion(waiting.parsed, region)
+    const turned = region.paired && !!side && side !== get().entries[region.id]?.side
     set((s) => ({
-      ...(waiting && {
+      ...(parsed && {
         unplaced: null,
-        lastRead: { region: region.id, parsed: waiting.parsed },
-        entries: { ...s.entries, [region.id]: merged(s.entries[region.id] ?? EMPTY_ENTRY, waiting.parsed) },
-        reviews: { ...s.reviews, [region.id]: mergeReview(s.reviews[region.id], waiting.parsed, null) },
+        lastRead: { region: region.id, parsed },
+        reviews: { ...s.reviews, [region.id]: mergeReview(s.reviews[region.id], parsed, null) },
+      }),
+      ...((parsed || turned) && {
+        entries: {
+          ...s.entries,
+          [region.id]: {
+            ...merged(s.entries[region.id] ?? EMPTY_ENTRY, parsed ?? EMPTY_ENTRY),
+            // The side that was tapped wins over the one in the text.
+            ...(turned && { side }),
+          },
+        },
       }),
       selectedId: region.id,
       // The list row under the pointer unmounts without a leave event.
@@ -145,17 +172,24 @@ export const useStore = create<State>((set, get) => ({
       // Never leave another region's result on screen.
       analysis: changed ? null : s.analysis,
     }))
-    if (changed || waiting) get().runAnalysis()
+    if (changed || waiting || turned) get().runAnalysis()
   },
 
-  hover: (hoveredId) => set({ hoveredId }),
+  hover: (hoveredId, side = null) => set({ hoveredId, hoveredSide: side }),
 
   patchEntry: (patch) => {
     const id = get().selectedId
     if (!id) return
     set((s) => ({
       entries: { ...s.entries, [id]: { ...(s.entries[id] ?? EMPTY_ENTRY), ...patch } },
-      reviews: { ...s.reviews, [id]: { ...(s.reviews[id] ?? EMPTY_REVIEW), blocked: null } },
+      reviews: {
+        ...s.reviews,
+        [id]: {
+          ...(s.reviews[id] ?? EMPTY_REVIEW),
+          // Choosing a side does not answer which symptoms the text meant.
+          ...(Object.keys(patch).some((k) => k !== 'side') && { blocked: null }),
+        },
+      },
     }))
     get().runAnalysis()
   },
@@ -165,25 +199,39 @@ export const useStore = create<State>((set, get) => ({
     // "tight and spreading to my left arm" still describes the chest.
     const open = get().selectedId
     const hint = parsed.suggested.region_id
-    const inChest = open !== null && CHEST.has(open)
+    const regions = get().graph?.regions
+    const areaOf = (id: string | null) => regions?.find((r) => r.id === id)?.area ?? null
+    // A leg problem is its own place, except swelling: with chest symptoms that can be a clot.
+    const aboutLeg = parsed.area === 'legs' || areaOf(parsed.region_id) === 'legs'
+    // An emergency on screen is never replaced by a text about another place.
+    const alarm = get().analysis?.triage.level === 'emergency'
+    const inChest =
+      open !== null && CHEST.has(open) && (!aboutLeg || alarm || parsed.associated.includes('swollen_leg'))
     // With only a hint of another place, ask instead of assuming the open region.
-    const unsure = !parsed.region_id && hint !== null && hint !== open
+    const unsure =
+      !parsed.region_id &&
+      ((hint !== null && hint !== open) || (parsed.area !== null && parsed.area !== areaOf(open) && !alarm))
     const target = inChest ? open : (parsed.region_id ?? (unsure ? null : open))
     set({ unplaced: null })
     if (!target) {
       // An older result must not look like the answer to this text.
       get().select(null)
-      const keep = askedAI(parsed) && (hint !== null || parsed.incomplete || !foundNothing(parsed))
+      const keep =
+        !foundNothing(parsed) || parsed.area !== null || (askedAI(parsed) && (hint !== null || parsed.incomplete))
       set({ lastRead: { region: null, parsed }, unplaced: keep ? { parsed, hint } : null })
       return
     }
     // Keywords alone never ask about the region, only the AI reader does.
     const other =
       parsed.engine === 'ai' ? ([parsed.region_id, hint].find((r) => r && r !== target) ?? null) : null
+    const fitting = forRegion(
+      parsed,
+      regions?.find((r) => r.id === target),
+    )
     set((s) => ({
-      lastRead: { region: target, parsed },
-      entries: { ...s.entries, [target]: merged(s.entries[target] ?? EMPTY_ENTRY, parsed) },
-      reviews: { ...s.reviews, [target]: mergeReview(s.reviews[target], parsed, other) },
+      lastRead: { region: target, parsed: fitting },
+      entries: { ...s.entries, [target]: merged(s.entries[target] ?? EMPTY_ENTRY, fitting) },
+      reviews: { ...s.reviews, [target]: mergeReview(s.reviews[target], fitting, other) },
     }))
     if (open !== target) get().select(target)
     else get().runAnalysis()
@@ -197,7 +245,7 @@ export const useStore = create<State>((set, get) => ({
       const there = s.reviews[id] ?? EMPTY_REVIEW
       return {
         lastRead: null,
-        entries: { ...s.entries, [id]: merged(s.entries[id] ?? EMPTY_ENTRY, s.entries[from] ?? EMPTY_ENTRY) },
+        entries: { ...s.entries, [id]: merged(s.entries[id] ?? EMPTY_ENTRY, { ...(s.entries[from] ?? EMPTY_ENTRY), side: null }) },
         reviews: {
           ...s.reviews,
           [from]: EMPTY_REVIEW,
@@ -208,6 +256,7 @@ export const useStore = create<State>((set, get) => ({
               associated: union(there.suggested.associated, review.suggested.associated),
               onset: review.suggested.onset ?? there.suggested.onset,
               duration: review.suggested.duration ?? there.suggested.duration,
+              side: there.suggested.side,
             },
             incomplete: there.incomplete || review.incomplete,
             notCovered: union(there.notCovered, review.notCovered),
@@ -261,7 +310,12 @@ export const useStore = create<State>((set, get) => ({
       try {
         const entry = get().entries[id] ?? EMPTY_ENTRY
         const open = openSuggestions(id, entry, get().reviews[id])
-        const analysis = await analyze(id, entry, open, controller.signal)
+        // Both sides can be more urgent than one, so an unanswered side is an open question.
+        const region = get().graph?.regions.find((r) => r.id === id)
+        const unsure = sideMissing(region, entry)
+          ? { ...(open ?? NO_SUGGESTION), side: 'both' as const }
+          : open
+        const analysis = await analyze(id, entry, unsure, controller.signal)
         if (!controller.signal.aborted) set({ analysis, analysisStatus: 'ready' })
       } catch {
         // A stale "no red flag" is worse than none, so a failure clears the result.
@@ -284,7 +338,28 @@ export const useEntry = (): Entry =>
 
 /** Why the calm result on screen must not be shown yet, or null. */
 export const useHold = (): Hold | null =>
-  useStore((s) => (s.analysis && s.selectedId ? holdReason(s.analysis, s.reviews[s.selectedId]) : null))
+  useStore((s) => {
+    if (!s.analysis || !s.selectedId) return null
+    const region = s.graph?.regions.find((r) => r.id === s.selectedId)
+    return holdReason(s.analysis, s.reviews[s.selectedId], sideMissing(region, s.entries[s.selectedId]))
+  })
+
+/** The copies of the selected region on the body: one side, or both. */
+export function useFaces(): Face[] {
+  const region = useSelectedRegion()
+  const { side } = useEntry()
+  return useMemo(() => (region ? facesOf(region, side) : []), [region, side])
+}
+
+/** Signs in a text without a place that are an emergency wherever they are. */
+export function useUnplacedSigns() {
+  const signs = useStore((s) => s.graph?.anywhere)
+  const parsed = useStore((s) => s.unplaced?.parsed)
+  return useMemo(() => {
+    const said = parsed ? [...parsed.associated, ...parsed.suggested.associated] : []
+    return signs?.filter((a) => said.includes(a.id)) ?? []
+  }, [signs, parsed])
+}
 
 export const toggle = <T extends string | Sensation>(list: T[], item: T): T[] =>
   list.includes(item) ? list.filter((x) => x !== item) : [...list, item]

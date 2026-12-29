@@ -2,30 +2,32 @@ import { useFrame } from '@react-three/fiber'
 import { type RefObject, useRef } from 'react'
 import { Vector3 } from 'three'
 import { insetsFor } from '../lib/layout'
+import { placeName } from '../lib/sides'
 import type { Region } from '../lib/types'
-import { useSelectedRegion, useStore } from '../store'
+import { useEntry, useFaces, useStore } from '../store'
 
 const GAP = 22
 const MARGIN = 16
 const SIDE_MARGIN = 5
 
-/** The first point is the organ, the rest are the places its pain can be felt. */
+/** With both sides drawn, only one copy is labelled. The first point is the organ, the rest are the places its pain can be felt. */
 const pointsOf = (region: Region) => [region.anchor, ...region.pathways.map((p) => p.points.at(-1)!)]
 
 /** Side labels, joined to the body by dotted lines that `LeaderDriver` places on every frame. */
 export function Leaders({ layer, color }: { layer: RefObject<HTMLDivElement | null>; color: string }) {
-  const region = useSelectedRegion()
+  const region = useFaces()[0]?.region
+  const { side } = useEntry()
   if (!region) return null
   const count = region.pathways.length
   return (
-    <div key={region.id} ref={layer} className="leaders" style={{ color }} aria-hidden>
+    <div key={`${region.id}/${side}`} ref={layer} className="leaders" style={{ color }} aria-hidden>
       <svg>
         {pointsOf(region).map((_, i) => (
           <polyline key={i} style={{ animationDelay: `${i ? 1 + i * 0.16 : 0.2}s` }} />
         ))}
       </svg>
       <div className="leader leader--organ" style={{ animationDelay: '0.2s' }}>
-        <strong>{region.name}</strong>
+        <strong>{placeName(region, side)}</strong>
         <span className="leader-count">{count}</span>
         <span className="leader-note">{count === 1 ? 'place' : 'places'} this pain can be felt</span>
       </div>
@@ -41,8 +43,8 @@ export function Leaders({ layer, color }: { layer: RefObject<HTMLDivElement | nu
 const v = new Vector3()
 
 export function LeaderDriver({ layer }: { layer: RefObject<HTMLDivElement | null> }) {
-  const region = useSelectedRegion()
-  const sides = useRef<{ id: string; left: boolean[] }>({ id: '', left: [] })
+  const region = useFaces()[0]?.region
+  const sides = useRef<{ of: Region | null; left: boolean[] }>({ of: null, left: [] })
 
   // Runs after the camera controls, so the lines never trail the body.
   useFrame(({ camera, size }) => {
@@ -57,7 +59,7 @@ export function LeaderDriver({ layer }: { layer: RefObject<HTMLDivElement | null
     const x0 = inset.left || MARGIN
     const x1 = size.width - inset.right - MARGIN
     const middle = (x0 + x1) / 2
-    if (sides.current.id !== region.id) sides.current = { id: region.id, left: [] }
+    if (sides.current.of !== region) sides.current = { of: region, left: [] }
     const { left } = sides.current
 
     const items = points.map((p, i) => {

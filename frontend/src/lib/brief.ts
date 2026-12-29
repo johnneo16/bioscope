@@ -1,5 +1,6 @@
-import { durationLabel, formatCoordinates, layerLabel, onsetLabel, sensationLabel } from './labels'
+import { durationLabel, layerLabel, onsetLabel, sensationLabel } from './labels'
 import { openSuggestions, type Review } from './review'
+import { placeCoordinates, placeName, SIDES } from './sides'
 import type { Analysis, Entry, Region } from './types'
 
 export interface Brief {
@@ -22,14 +23,18 @@ export function buildBrief(
   const maybe = [
     ...(open?.sensations.map(sensationLabel) ?? []),
     ...(open?.associated.map((id) => names[id] ?? id) ?? []),
+    ...(open?.side ? [`side: ${open.side}`] : []),
   ]
   return {
     created: new Date().toLocaleString(undefined, { dateStyle: 'long', timeStyle: 'short' }),
     facts: [
-      { label: 'Region', value: `${region.name} (${region.subtitle})` },
+      { label: 'Region', value: `${placeName(region, entry.side)} (${region.subtitle})` },
+      ...(region.paired
+        ? [{ label: 'Side', value: SIDES.find((s) => s.id === entry.side)?.label ?? 'Not chosen' }]
+        : []),
       {
         label: 'Model position',
-        value: formatCoordinates(region.anchor)
+        value: placeCoordinates(region, entry.side)
           .map((c) => `${c.axis} ${c.value}`)
           .join(' · '),
       },

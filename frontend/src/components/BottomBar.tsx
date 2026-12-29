@@ -1,8 +1,10 @@
 import { ClipboardList } from 'lucide-react'
-import { useHold, useSelectedRegion, useStore } from '../store'
+import { placeName } from '../lib/sides'
+import { useEntry, useHold, useSelectedRegion, useStore } from '../store'
 
 export function BottomBar() {
   const region = useSelectedRegion()
+  const { side } = useEntry()
   const status = useStore((s) => s.analysisStatus)
   const setBriefOpen = useStore((s) => s.setBriefOpen)
   const reading = useStore((s) => s.reading)
@@ -13,11 +15,13 @@ export function BottomBar() {
     ? 'Select a body region to start.'
     : status === 'error'
       ? 'Reconnect to the API to create the brief.'
+      : hold === 'side'
+        ? 'Choose a side to create the brief.'
       : hold === 'question'
         ? 'Answer the question to create the brief.'
         : hold
           ? 'Pick your symptoms to create the brief.'
-          : region.name
+          : placeName(region, side)
 
   return (
     <div className="glass pointer-events-auto flex items-center justify-between gap-3 p-2 pl-4 lg:absolute lg:bottom-4 lg:left-[240px] lg:right-[400px] lg:mx-auto lg:w-fit">

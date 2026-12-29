@@ -78,6 +78,8 @@ export function createOrganMaterial(): ShaderMaterial {
       uColor: { value: new Color('#9AA3AD') },
       /** 0 = faint shell, 1 = solid and lit. */
       uSolid: { value: 0 },
+      /** For a pair such as the lungs: 1 lights only the left one, -1 the right one, 0 both. */
+      uSide: { value: 0 },
       uOpacity: { value: 0 },
     },
     vertexShader: /* glsl */ `
@@ -96,7 +98,7 @@ export function createOrganMaterial(): ShaderMaterial {
       }`,
     fragmentShader: /* glsl */ `
       uniform vec3 uColor;
-      uniform float uSolid, uOpacity;
+      uniform float uSolid, uOpacity, uSide;
       varying vec3 vNormalView;
       varying vec3 vToEye;
       varying vec3 vBody;
@@ -132,8 +134,10 @@ export function createOrganMaterial(): ShaderMaterial {
         vec3 lit = tissue * (0.05 + 0.85 * diffuse * diffuse) * (0.74 + 0.32 * grain);
         lit += uColor * rim * 0.45 + vec3(1.0, 0.97, 0.92) * gloss * 0.32;
 
-        vec3 color = mix(uColor, lit, uSolid);
-        float alpha = mix(0.07 + rim * 0.5, 1.0, uSolid);
+        bool other = uSide * vBody.x < 0.0;
+        float solid = other ? 0.0 : uSolid;
+        vec3 color = mix(other ? vec3(0.32, 0.36, 0.41) : uColor, lit, solid);
+        float alpha = mix(0.07 + rim * 0.5, 1.0, solid);
         gl_FragColor = vec4(color, alpha * uOpacity);
         #include <colorspace_fragment>
       }`,

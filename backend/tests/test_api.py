@@ -77,9 +77,10 @@ def test_triage_levels(client, body, level):
 
 def test_every_rule_can_fire_in_every_region_it_names():
     graph = load_graph()
+    ids = [r.id for r in graph.regions]
     for rule in graph.red_flags:
         w = rule.when
-        for region in w.regions:
+        for region in ids if w.regions == "any" else w.regions:
             offered = next(r.associated for r in graph.regions if r.id == region)
             req = AnalyzeRequest(
                 region_id=region,
@@ -87,6 +88,7 @@ def test_every_rule_can_fire_in_every_region_it_names():
                 associated=[*w.all_associated, *[a for a in w.any_associated if a in offered][:1]],
                 onset=w.onset[0] if w.onset else None,
                 duration=w.duration[0] if w.duration else None,
+                side=w.sides[0] if w.sides else None,
             )
             assert rule_matches(rule, req), (rule.id, region)
             result = analyze(graph, req)

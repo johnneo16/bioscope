@@ -9,7 +9,7 @@ def answer(want, **changes):
         engine="test", region_id=next(iter(want["region"]), None),
         sensations=[t for t in tags if t in SENSATION_LABELS],
         associated=[t for t in tags if t not in SENSATION_LABELS],
-        onset=want["onset"], duration=want["duration"], negated=want["absent"],
+        onset=want["onset"], duration=want["duration"], side=want["side"], negated=want["absent"],
         incomplete=want["uncovered"],
     )
     return ParseResponse(**{**base, **changes})
@@ -19,7 +19,9 @@ def test_sentences_use_known_tags():
     graph = load_graph()
     tags = {*SENSATION_LABELS, *graph.associated_symptoms}
     sentences = load_sentences()
-    assert len({s["text"] for s in sentences}) == 60
+    # Every sign that counts anywhere has a sentence of its own (REQ-10).
+    assert set(graph.anywhere) <= {t for s in sentences for t in s["tags"]}
+    assert len({s["text"] for s in sentences}) == 86
     for s in sentences:
         assert {*s["tags"], *s["absent"], *s["ok"]} <= tags, s["text"]
         assert not set(s["tags"]) & {*s["absent"], *s["ok"]}, s["text"]
@@ -36,6 +38,6 @@ def test_a_perfect_reader_scores_perfectly():
 
 def test_a_missed_red_flag_is_counted_unless_it_is_suggested():
     want = next(s for s in load_sentences() if "coffee grounds" in s["text"])
-    assert score(want, answer(want, associated=["nausea"]))["missed"] == ["stomach_blood"]
-    hinted = score(want, answer(want, associated=["nausea"], suggested={"associated": ["blood"]}))
+    assert score(want, answer(want, associated=["nausea"]))["missed"] == ["any_blood_cough_vomit"]
+    hinted = score(want, answer(want, associated=["nausea"], suggested={"associated": ["blood_cough_vomit"]}))
     assert hinted["missed"] == [] and hinted["needs_confirming"]

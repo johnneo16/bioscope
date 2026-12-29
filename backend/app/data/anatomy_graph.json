@@ -1,5 +1,5 @@
 {
-  "version": "2026.12-mvp",
+  "version": "2026.12-legs",
   "emergency_numbers": [
     { "region": "India, EU", "number": "112" },
     { "region": "UK", "number": "999" },
@@ -17,7 +17,7 @@
     "blood": "Blood in cough, vomit, stool or urine",
     "jaundice": "Yellow skin or eyes",
     "urinary": "Burning or frequent urination",
-    "weakness": "Weakness in an arm or hand",
+    "weakness": "Weakness in an arm or leg",
     "clumsy_gait": "Clumsy hands or unsteady walking",
     "bladder_bowel": "Loss of bladder or bowel control",
     "severe_headache": "Severe headache",
@@ -26,8 +26,49 @@
     "after_eating": "Linked to meals",
     "worse_breathing": "Worse on a deep breath",
     "worse_movement": "Worse with movement or pressing",
-    "weight_loss": "Unplanned weight loss"
+    "weight_loss": "Unplanned weight loss",
+    "chest_pain": "Chest pain",
+    "swollen_leg": "Swelling in the leg",
+    "warm_red": "Hot, red or discoloured skin",
+    "cold_limb": "Cold, pale or blue skin",
+    "no_weight": "Cannot walk or put weight on it",
+    "looks_broken": "Looks broken, or heard a crack",
+    "knee_locks": "Locks or gives way",
+    "walking_pain": "Comes on with walking, eases with rest",
+    "saddle_numb": "Numbness around the genitals or bottom",
+    "face_droop": "Face drooping on one side",
+    "slurred_speech": "Slurred speech or cannot find words",
+    "one_side_weak": "Weakness or numbness down one side of the body",
+    "sight_loss": "Sudden loss of sight",
+    "confusion": "Sudden confusion",
+    "seizure": "A seizure (fit)",
+    "struggling_breathe": "Struggling to breathe",
+    "throat_swelling": "Swollen lips, tongue or throat",
+    "rash_no_fade": "Rash that does not fade under a glass",
+    "blood_cough_vomit": "Coughing or vomiting blood",
+    "heavy_bleeding": "Heavy bleeding that will not stop",
+    "self_harm": "Thoughts of suicide or self-harm"
   },
+  "anywhere": [
+    "face_droop",
+    "slurred_speech",
+    "one_side_weak",
+    "sight_loss",
+    "confusion",
+    "seizure",
+    "struggling_breathe",
+    "throat_swelling",
+    "rash_no_fade",
+    "blood_cough_vomit",
+    "heavy_bleeding",
+    "self_harm"
+  ],
+  "areas": [
+    { "id": "chest", "name": "Neck & chest" },
+    { "id": "belly", "name": "Belly" },
+    { "id": "arms", "name": "Arms" },
+    { "id": "legs", "name": "Legs" }
+  ],
   "sources": {
     "nhs_chest": { "title": "NHS: Chest pain", "url": "https://www.nhs.uk/symptoms/chest-pain/" },
     "nhs_heart_attack": { "title": "NHS: Heart attack symptoms", "url": "https://www.nhs.uk/conditions/heart-attack/symptoms/" },
@@ -41,13 +82,37 @@
     "nhs_meningitis": { "title": "NHS: Meningitis", "url": "https://www.nhs.uk/conditions/meningitis/" },
     "bjgp_neck": { "title": "BJGP: Cervical radiculopathy and myelopathy", "url": "https://bjgp.org/content/68/666/44" },
     "aafp_neck": { "title": "AAFP: Neck pain evaluation", "url": "https://www.aafp.org/pubs/afp/issues/2020/0801/p150.html" },
-    "lothian_neck": { "title": "NHS Lothian: Cervical spine red flags", "url": "https://apps.nhslothian.scot/refhelp/?p=27899" }
+    "lothian_neck": { "title": "NHS Lothian: Cervical spine red flags", "url": "https://apps.nhslothian.scot/refhelp/?p=27899" },
+    "nhs_dvt": { "title": "NHS: Deep vein thrombosis", "url": "https://www.nhs.uk/conditions/deep-vein-thrombosis-dvt/" },
+    "nhs_hip": { "title": "NHS: Hip pain in adults", "url": "https://www.nhs.uk/symptoms/hip-pain/" },
+    "nhs_knee": { "title": "NHS: Knee pain", "url": "https://www.nhs.uk/symptoms/knee-pain/" },
+    "nhs_ankle": { "title": "NHS: Ankle pain", "url": "https://www.nhs.uk/symptoms/foot-pain/ankle-pain/" },
+    "nhs_cellulitis": { "title": "NHS: Cellulitis", "url": "https://www.nhs.uk/conditions/cellulitis/" },
+    "nhs_compartment": { "title": "NHS: Compartment syndrome", "url": "https://www.nhs.uk/conditions/compartment-syndrome/" },
+    "nhs_broken_leg": { "title": "NHS: Broken leg", "url": "https://www.nhs.uk/conditions/broken-leg/" },
+    "nhs_sprains": { "title": "NHS: Sprains and strains", "url": "https://www.nhs.uk/conditions/sprains-and-strains/" },
+    "nhs_septic_arthritis": { "title": "NHS: Septic arthritis", "url": "https://www.nhs.uk/conditions/septic-arthritis/" },
+    "nhs_sciatica": { "title": "NHS: Sciatica", "url": "https://www.nhs.uk/conditions/sciatica/" },
+    "nhs_pad": { "title": "NHS: Peripheral arterial disease", "url": "https://www.nhs.uk/conditions/peripheral-arterial-disease-pad/" },
+    "nidirect_pad": { "title": "nidirect: Peripheral arterial disease", "url": "https://www.nidirect.gov.uk/conditions/peripheral-arterial-disease-pad" },
+    "ncepod_limb": { "title": "NCEPOD: Acute limb ischaemia, patient leaflet", "url": "https://www.ncepod.org.uk/2025ali/Risking%20Life%20and%20Limb_Patient_Leaflet.pdf" },
+    "nhs_breathless": { "title": "NHS: Shortness of breath", "url": "https://www.nhs.uk/symptoms/shortness-of-breath/" },
+    "nhs_stroke_symptoms": { "title": "NHS: Symptoms of a stroke", "url": "https://www.nhs.uk/conditions/stroke/symptoms/" },
+    "nhs_vision": { "title": "NHS: Vision loss", "url": "https://www.nhs.uk/conditions/vision-loss/" },
+    "nhs_confusion": { "title": "NHS: Sudden confusion", "url": "https://www.nhs.uk/symptoms/confusion/" },
+    "nhs_seizure": { "title": "NHS: What to do if someone has a seizure", "url": "https://www.nhs.uk/symptoms/what-to-do-if-someone-has-a-seizure-fit/" },
+    "nhs_anaphylaxis": { "title": "NHS: Anaphylaxis", "url": "https://www.nhs.uk/conditions/anaphylaxis/" },
+    "nhs_sepsis": { "title": "NHS: Sepsis", "url": "https://www.nhs.uk/conditions/sepsis/" },
+    "nhs_vomiting_blood": { "title": "NHS: Vomiting blood", "url": "https://www.nhs.uk/symptoms/vomiting-blood/" },
+    "sja_bleeding": { "title": "St John Ambulance: Severe bleeding", "url": "https://www.sja.org.uk/first-aid-advice/severe-bleeding/" },
+    "nhs_suicide": { "title": "NHS: Help for suicidal thoughts", "url": "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/behaviours/help-for-suicidal-thoughts/" }
   },
   "regions": [
     {
       "id": "chest_skin",
       "name": "Chest Skin (left)",
       "subtitle": "T4–T6 dermatome band",
+      "area": "chest",
       "depth_layer": "skin",
       "anchor": [0.125, 1.26, 0.1],
       "view": "left",
@@ -74,6 +139,7 @@
       "id": "chest_wall",
       "name": "Chest Wall",
       "subtitle": "Sternum, ribs and pectorals",
+      "area": "chest",
       "depth_layer": "msk",
       "anchor": [0.0, 1.34, 0.1],
       "view": "anterior",
@@ -83,7 +149,7 @@
         { "id": "jaw", "zone": "Neck and jaw", "via": "Upper thoracic and cervical overlap", "points": [[0.0, 1.34, 0.1], [0.02, 1.42, 0.05], [0.035, 1.5, 0.04], [0.04, 1.565, 0.06]] },
         { "id": "rib_wrap", "zone": "Around the ribs to the back", "via": "Intercostal nerve T4", "points": [[0.0, 1.34, 0.1], [-0.09, 1.33, 0.108], [-0.165, 1.335, -0.01], [-0.12, 1.355, -0.125], [-0.02, 1.37, -0.12]] }
       ],
-      "associated": ["severe", "breathless", "sweating", "nausea", "lightheaded", "palpitations", "worse_movement", "worse_breathing", "injury", "fever", "blood"],
+      "associated": ["severe", "breathless", "sweating", "nausea", "lightheaded", "palpitations", "worse_movement", "worse_breathing", "injury", "fever", "blood", "swollen_leg"],
       "referral": { "baseline": "soon", "first_contact": "Primary care doctor", "specialties": ["Cardiology", "Musculoskeletal medicine"] },
       "questions": [
         "Has a heart or lung cause been excluded, and how?",
@@ -101,6 +167,7 @@
       "id": "heart",
       "name": "Heart",
       "subtitle": "Mediastinum, left of midline",
+      "area": "chest",
       "depth_layer": "visceral",
       "anchor": [0.035, 1.305, 0.05],
       "view": "anterior",
@@ -110,7 +177,7 @@
         { "id": "jaw", "zone": "Neck and jaw", "via": "Vagal and upper cervical overlap", "points": [[0.035, 1.305, 0.05], [0.025, 1.42, 0.02], [0.026, 1.51, 0.015], [0.04, 1.565, 0.055]] },
         { "id": "upper_back", "zone": "Between the shoulder blades", "via": "Dorsal rami T1–T5", "points": [[0.035, 1.305, 0.05], [0.055, 1.34, -0.03], [0.045, 1.365, -0.1], [0.03, 1.37, -0.125]] }
       ],
-      "associated": ["severe", "breathless", "sweating", "nausea", "lightheaded", "palpitations", "worse_breathing", "worse_movement", "fever"],
+      "associated": ["severe", "breathless", "sweating", "nausea", "lightheaded", "palpitations", "worse_breathing", "worse_movement", "fever", "swollen_leg"],
       "referral": { "baseline": "soon", "first_contact": "Primary care doctor", "specialties": ["Cardiology"] },
       "questions": [
         "Do I need an ECG, a troponin test or a stress test?",
@@ -130,6 +197,8 @@
       "id": "lungs",
       "name": "Lungs",
       "subtitle": "Lungs and pleura",
+      "area": "chest",
+      "paired": true,
       "depth_layer": "visceral",
       "anchor": [-0.075, 1.34, 0.06],
       "view": "anterior",
@@ -138,7 +207,7 @@
         { "id": "shoulder_tip", "zone": "Shoulder tip, same side", "via": "Phrenic nerve C3–C5", "points": [[-0.075, 1.34, 0.06], [-0.04, 1.43, 0.01], [-0.035, 1.49, -0.01], [-0.1, 1.46, -0.015], [-0.165, 1.44, -0.02]] },
         { "id": "chest_side", "zone": "Side of the chest", "via": "Intercostal nerves", "points": [[-0.075, 1.34, 0.06], [-0.125, 1.3, 0.07], [-0.15, 1.24, 0.05]] }
       ],
-      "associated": ["severe", "breathless", "cough", "blood", "worse_breathing", "fever", "sweating", "lightheaded", "palpitations", "injury", "weight_loss"],
+      "associated": ["severe", "breathless", "cough", "blood", "worse_breathing", "fever", "sweating", "lightheaded", "palpitations", "injury", "weight_loss", "swollen_leg"],
       "referral": { "baseline": "soon", "first_contact": "Primary care doctor", "specialties": ["Respiratory medicine"] },
       "questions": [
         "Do I need a chest X-ray or an oxygen level check?",
@@ -157,6 +226,7 @@
       "id": "liver",
       "name": "Liver & Gallbladder",
       "subtitle": "Right upper quadrant",
+      "area": "belly",
       "depth_layer": "visceral",
       "anchor": [-0.065, 1.2, 0.07],
       "view": "anterior",
@@ -166,7 +236,7 @@
         { "id": "right_shoulder", "zone": "Right shoulder tip", "via": "Phrenic nerve C3–C5", "points": [[-0.065, 1.2, 0.07], [-0.045, 1.32, 0.03], [-0.035, 1.43, 0.01], [-0.035, 1.49, -0.01], [-0.1, 1.46, -0.015], [-0.165, 1.44, -0.02]] },
         { "id": "right_scapula", "zone": "Below the right shoulder blade", "via": "Dorsal rami T7–T9", "points": [[-0.065, 1.2, 0.07], [-0.125, 1.22, -0.02], [-0.115, 1.26, -0.095], [-0.09, 1.29, -0.13]] }
       ],
-      "associated": ["severe", "jaundice", "fever", "nausea", "after_eating", "sweating", "breathless", "lightheaded", "worse_breathing", "weight_loss"],
+      "associated": ["severe", "jaundice", "fever", "nausea", "after_eating", "sweating", "breathless", "lightheaded", "worse_breathing", "weight_loss", "chest_pain"],
       "referral": { "baseline": "routine", "first_contact": "Primary care doctor", "specialties": ["Gastroenterology", "General surgery"] },
       "questions": [
         "Do I need an ultrasound or liver blood tests?",
@@ -185,6 +255,7 @@
       "id": "stomach",
       "name": "Stomach",
       "subtitle": "Epigastrium, left upper quadrant",
+      "area": "belly",
       "depth_layer": "visceral",
       "anchor": [0.06, 1.185, 0.06],
       "view": "anterior",
@@ -194,7 +265,7 @@
         { "id": "mid_back", "zone": "Middle of the back", "via": "Dorsal rami T6–T9", "points": [[0.06, 1.185, 0.06], [0.09, 1.19, 0.0], [0.065, 1.21, -0.08], [0.015, 1.22, -0.105]] },
         { "id": "retrosternal", "zone": "Behind the breastbone", "via": "Esophageal plexus", "points": [[0.06, 1.185, 0.06], [0.025, 1.25, 0.085], [0.0, 1.33, 0.095]] }
       ],
-      "associated": ["severe", "nausea", "after_eating", "blood", "fever", "sweating", "breathless", "lightheaded", "jaundice", "weight_loss"],
+      "associated": ["severe", "nausea", "after_eating", "blood", "fever", "sweating", "breathless", "lightheaded", "jaundice", "weight_loss", "chest_pain"],
       "referral": { "baseline": "routine", "first_contact": "Primary care doctor or pharmacist", "specialties": ["Gastroenterology"] },
       "questions": [
         "Should I be tested for H. pylori or an ulcer?",
@@ -212,16 +283,17 @@
       "id": "kidneys",
       "name": "Kidneys",
       "subtitle": "Behind the abdomen, T12–L3",
+      "area": "belly",
+      "paired": true,
       "depth_layer": "visceral",
       "anchor": [0.064, 1.13, -0.025],
       "view": "posterior",
       "innervated_by": ["Renal plexus T10–L1", "Least splanchnic nerve T12"],
       "pathways": [
-        { "id": "flank_groin_left", "zone": "Left flank to groin", "via": "Ilioinguinal and genitofemoral nerves L1–L2", "points": [[0.064, 1.13, -0.025], [0.112, 1.04, -0.006], [0.119, 0.985, 0.05], [0.088, 0.925, 0.055], [0.055, 0.885, 0.065]] },
-        { "id": "flank_groin_right", "zone": "Right flank to groin", "via": "Ilioinguinal and genitofemoral nerves L1–L2", "points": [[-0.064, 1.13, -0.025], [-0.112, 1.04, -0.006], [-0.119, 0.985, 0.05], [-0.088, 0.925, 0.055], [-0.055, 0.885, 0.065]] },
+        { "id": "flank_groin_left", "zone": "Flank to groin, same side", "via": "Ilioinguinal and genitofemoral nerves L1–L2", "points": [[0.064, 1.13, -0.025], [0.112, 1.04, -0.006], [0.119, 0.985, 0.05], [0.088, 0.925, 0.055], [0.055, 0.885, 0.065]] },
         { "id": "low_back", "zone": "Lower back", "via": "Dorsal rami T10–L1", "points": [[0.064, 1.13, -0.025], [0.05, 1.08, -0.08], [0.02, 1.04, -0.098]] }
       ],
-      "associated": ["severe", "fever", "blood", "urinary", "nausea", "lightheaded", "worse_movement", "injury"],
+      "associated": ["severe", "fever", "blood", "urinary", "nausea", "lightheaded", "worse_movement", "injury", "chest_pain"],
       "referral": { "baseline": "routine", "first_contact": "Primary care doctor", "specialties": ["Urology", "Nephrology"] },
       "questions": [
         "Do I need a urine test, blood test or scan for a stone?",
@@ -239,6 +311,7 @@
       "id": "left_shoulder",
       "name": "Left Shoulder",
       "subtitle": "Glenohumeral joint and brachial plexus",
+      "area": "arms",
       "depth_layer": "neural",
       "anchor": [0.16, 1.41, -0.005],
       "view": "anterior",
@@ -247,7 +320,7 @@
         { "id": "lateral_arm", "zone": "Outer arm to thumb", "via": "C5–C6 roots, median and radial nerves", "points": [[0.029, 1.502, -0.013], [0.08, 1.44, -0.02], [0.16, 1.41, -0.005], [0.205, 1.28, -0.02], [0.24, 1.11, -0.01], [0.265, 1.0, 0.003], [0.285, 0.894, 0.019], [0.3, 0.82, 0.05]] },
         { "id": "medial_arm", "zone": "Inner forearm to little finger", "via": "C8–T1 roots, ulnar nerve", "points": [[0.034, 1.44, -0.02], [0.09, 1.42, -0.015], [0.15, 1.375, -0.012], [0.181, 1.3, -0.02], [0.181, 1.215, -0.036], [0.188, 1.11, -0.043], [0.203, 1.006, -0.018], [0.239, 0.905, 0.018], [0.24, 0.79, 0.06]] }
       ],
-      "associated": ["worse_movement", "weakness", "injury", "breathless", "sweating", "nausea", "lightheaded", "fever", "severe"],
+      "associated": ["worse_movement", "weakness", "injury", "breathless", "sweating", "nausea", "lightheaded", "fever", "severe", "chest_pain"],
       "referral": { "baseline": "routine", "first_contact": "Primary care doctor or physiotherapist", "specialties": ["Orthopedics", "Neurology"] },
       "questions": [
         "Is this coming from my shoulder, my neck or my heart?",
@@ -265,6 +338,7 @@
       "id": "cervical_spine",
       "name": "Cervical Spine",
       "subtitle": "C1–C7 and nerve roots",
+      "area": "chest",
       "depth_layer": "neural",
       "anchor": [0.0, 1.52, -0.045],
       "view": "posterior",
@@ -275,7 +349,7 @@
         { "id": "occiput", "zone": "Base of the skull", "via": "Greater occipital nerve C2", "points": [[0.0, 1.52, -0.045], [0.02, 1.57, -0.075], [0.03, 1.63, -0.1]] },
         { "id": "scapula", "zone": "Between the shoulder blades", "via": "Dorsal scapular nerve C5", "points": [[0.0, 1.52, -0.045], [0.045, 1.46, -0.055], [0.051, 1.4, -0.1], [0.055, 1.345, -0.115]] }
       ],
-      "associated": ["weakness", "clumsy_gait", "bladder_bowel", "injury", "fever", "severe_headache", "worse_movement", "sweating", "breathless", "weight_loss"],
+      "associated": ["weakness", "clumsy_gait", "bladder_bowel", "injury", "fever", "severe_headache", "worse_movement", "sweating", "breathless", "weight_loss", "chest_pain"],
       "referral": { "baseline": "routine", "first_contact": "Primary care doctor or physiotherapist", "specialties": ["Spine surgery", "Neurology"] },
       "questions": [
         "Is a nerve or the spinal cord being pressed on?",
@@ -288,6 +362,152 @@
         { "id": "myelopathy", "name": "Spinal cord compression (myelopathy)", "system": "Nerve", "serious": true, "summary": "Pressure on the cord itself. Often slow and easy to miss.", "features": { "sensations": ["numbness", "dull"], "associated": ["clumsy_gait", "weakness", "bladder_bowel"], "onset": ["gradual"], "duration": ["weeks", "months"], "key": ["clumsy_gait", "numbness"] } },
         { "id": "meningitis", "name": "Meningitis", "system": "Infection", "serious": true, "summary": "Infection of the lining around the brain and cord.", "features": { "sensations": ["tightness"], "associated": ["fever", "severe_headache"], "onset": ["sudden"], "duration": ["hours", "days"], "key": ["fever", "severe_headache"] } },
         { "id": "acs", "name": "Heart pain referred to the neck", "system": "Cardiovascular", "serious": true, "summary": "Heart pain can be felt in the neck or jaw.", "features": { "sensations": ["tightness", "radiating"], "associated": ["sweating", "breathless"], "onset": ["sudden"], "duration": ["minutes", "hours"], "key": ["tightness", "sweating"] } }
+      ]
+    },
+    {
+      "id": "hip",
+      "name": "Hip",
+      "subtitle": "Hip joint and buttock",
+      "area": "legs",
+      "paired": true,
+      "depth_layer": "msk",
+      "anchor": [0.14, 0.93, 0.02],
+      "view": "anterior",
+      "innervated_by": ["Femoral and obturator nerves L2–L4", "Superior gluteal nerve L4–S1"],
+      "pathways": [
+        { "id": "groin_knee", "zone": "Front of the thigh and knee", "via": "Femoral and obturator nerves L2–L4", "points": [[0.14, 0.93, 0.02], [0.12, 0.84, 0.06], [0.105, 0.68, 0.075], [0.095, 0.52, 0.06]] },
+        { "id": "buttock", "zone": "Buttock", "via": "Lower back and sacral nerves", "points": [[0.14, 0.93, 0.02], [0.155, 0.93, -0.04], [0.11, 0.93, -0.1]] }
+      ],
+      "associated": ["swollen_leg", "warm_red", "cold_limb", "severe", "injury", "looks_broken", "no_weight", "weakness", "breathless", "chest_pain", "fever", "lightheaded", "bladder_bowel", "saddle_numb", "walking_pain", "worse_movement"],
+      "referral": { "baseline": "routine", "first_contact": "Primary care doctor or physiotherapist", "specialties": ["Orthopaedics", "Rheumatology", "Physiotherapy"] },
+      "questions": [
+        "Is this coming from the hip joint, or from my lower back?",
+        "Do I need an X-ray or a blood test?",
+        "Which movements help, and which should I avoid?"
+      ],
+      "differentials": [
+        { "id": "hip_oa", "name": "Osteoarthritis of the hip", "system": "Musculoskeletal", "summary": "Worn joint surfaces that ache and stiffen, often with walking.", "features": { "sensations": ["dull"], "associated": ["worse_movement", "walking_pain"], "onset": ["gradual"], "duration": ["months"], "key": ["dull", "worse_movement"] } },
+        { "id": "hip_fracture", "name": "Broken hip", "system": "Musculoskeletal", "serious": true, "summary": "A break near the top of the thigh bone, usually after a fall.", "features": { "sensations": ["sharp"], "associated": ["injury", "no_weight", "severe", "looks_broken"], "onset": ["sudden"], "duration": ["minutes", "hours"], "key": ["injury", "no_weight"] } },
+        { "id": "hip_tendon", "name": "Irritated tendons at the side of the hip", "system": "Musculoskeletal", "summary": "Sore tendons over the outer hip, often worse lying on that side.", "features": { "sensations": ["dull", "sharp"], "associated": ["worse_movement"], "onset": ["gradual"], "duration": ["weeks", "months"], "key": ["worse_movement"] } },
+        { "id": "sciatica", "name": "Sciatica", "system": "Nerve", "summary": "An irritated nerve in the lower back that is felt in the buttock and leg.", "features": { "sensations": ["radiating", "numbness", "sharp"], "associated": ["weakness"], "onset": [], "duration": ["days", "weeks"], "key": ["radiating", "numbness"] } },
+        { "id": "joint_infection", "name": "Infected joint", "system": "Infection", "serious": true, "summary": "Bacteria inside the joint. It needs treatment the same day.", "features": { "sensations": ["sharp", "dull"], "associated": ["fever", "warm_red", "swollen_leg", "severe"], "onset": ["sudden"], "duration": ["hours", "days"], "key": ["fever", "severe"] } }
+      ]
+    },
+    {
+      "id": "thigh",
+      "name": "Thigh",
+      "subtitle": "Thigh muscles, thigh bone and deep veins",
+      "area": "legs",
+      "paired": true,
+      "depth_layer": "msk",
+      "anchor": [0.1, 0.7, 0.05],
+      "view": "anterior",
+      "innervated_by": ["Femoral nerve L2–L4", "Sciatic nerve L4–S3"],
+      "pathways": [
+        { "id": "back_thigh", "zone": "Back of the thigh and calf", "via": "Sciatic nerve L4–S3", "points": [[0.1, 0.7, 0.05], [0.145, 0.66, -0.005], [0.115, 0.58, -0.05], [0.095, 0.48, -0.045], [0.1, 0.36, -0.05]] },
+        { "id": "knee", "zone": "Front of the knee", "via": "Femoral nerve L2–L4", "points": [[0.1, 0.7, 0.05], [0.1, 0.6, 0.07], [0.093, 0.5, 0.06]] }
+      ],
+      "associated": ["swollen_leg", "warm_red", "cold_limb", "severe", "injury", "looks_broken", "no_weight", "weakness", "breathless", "chest_pain", "fever", "lightheaded", "bladder_bowel", "saddle_numb", "walking_pain", "worse_movement"],
+      "referral": { "baseline": "routine", "first_contact": "Primary care doctor or physiotherapist", "specialties": ["Sports medicine", "Vascular medicine", "Neurology"] },
+      "questions": [
+        "Which tests do I need, and how soon?",
+        "Is this a muscle problem, or a nerve in my back?",
+        "When can I go back to normal activity?"
+      ],
+      "differentials": [
+        { "id": "strain", "name": "Muscle strain", "system": "Musculoskeletal", "summary": "Overstretched or torn muscle fibres, usually after effort or a slip.", "features": { "sensations": ["sharp", "dull", "tightness"], "associated": ["injury", "worse_movement"], "onset": ["sudden"], "duration": ["days"], "key": ["injury", "worse_movement"] } },
+        { "id": "dvt", "name": "Blood clot in a deep vein (DVT)", "system": "Cardiovascular", "serious": true, "summary": "A clot in a deep leg vein. Part of it can travel to the lungs.", "features": { "sensations": ["dull", "tightness"], "associated": ["swollen_leg", "warm_red"], "onset": [], "duration": ["hours", "days"], "key": ["swollen_leg", "dull"] } },
+        { "id": "sciatica", "name": "Sciatica", "system": "Nerve", "summary": "An irritated nerve in the lower back that is felt down the leg.", "features": { "sensations": ["radiating", "numbness", "sharp"], "associated": ["weakness"], "onset": [], "duration": ["days", "weeks"], "key": ["radiating", "numbness"] } },
+        { "id": "pad", "name": "Narrowed leg arteries (PAD)", "system": "Cardiovascular", "serious": true, "summary": "Too little blood reaches the muscles during walking.", "features": { "sensations": ["dull", "tightness"], "associated": ["walking_pain", "cold_limb"], "onset": ["gradual"], "duration": ["weeks", "months"], "key": ["walking_pain"] } }
+      ]
+    },
+    {
+      "id": "knee",
+      "name": "Knee",
+      "subtitle": "Knee joint, kneecap and ligaments",
+      "area": "legs",
+      "paired": true,
+      "depth_layer": "msk",
+      "anchor": [0.095, 0.49, 0.05],
+      "view": "anterior",
+      "innervated_by": ["Femoral, tibial and common fibular nerves L2–S2", "Obturator nerve L2–L4"],
+      "pathways": [
+        { "id": "thigh_front", "zone": "Front of the thigh", "via": "Femoral nerve L2–L4", "points": [[0.095, 0.49, 0.05], [0.1, 0.58, 0.07], [0.105, 0.68, 0.075]] },
+        { "id": "shin", "zone": "Inner shin", "via": "Saphenous nerve L3–L4", "points": [[0.095, 0.49, 0.05], [0.075, 0.4, 0.035], [0.075, 0.28, 0.01]] }
+      ],
+      "associated": ["swollen_leg", "warm_red", "cold_limb", "severe", "injury", "looks_broken", "no_weight", "weakness", "breathless", "chest_pain", "fever", "lightheaded", "bladder_bowel", "knee_locks", "worse_movement"],
+      "referral": { "baseline": "routine", "first_contact": "Primary care doctor or physiotherapist", "specialties": ["Orthopaedics", "Rheumatology", "Physiotherapy"] },
+      "questions": [
+        "Is a ligament or cartilage damaged, and do I need a scan?",
+        "Could the joint be infected or inflamed?",
+        "Which exercises are safe for this knee?"
+      ],
+      "differentials": [
+        { "id": "ligament", "name": "Ligament or cartilage injury", "system": "Musculoskeletal", "summary": "A sprain or tear, often after a twist.", "features": { "sensations": ["sharp"], "associated": ["injury", "knee_locks", "swollen_leg", "no_weight", "worse_movement"], "onset": ["sudden"], "duration": ["hours", "days"], "key": ["injury", "knee_locks"] } },
+        { "id": "knee_oa", "name": "Osteoarthritis of the knee", "system": "Musculoskeletal", "summary": "Worn joint surfaces that ache and stiffen.", "features": { "sensations": ["dull"], "associated": ["worse_movement", "swollen_leg"], "onset": ["gradual"], "duration": ["months"], "key": ["dull", "worse_movement"] } },
+        { "id": "kneecap", "name": "Pain around the kneecap", "system": "Musculoskeletal", "summary": "An overloaded kneecap, often felt on stairs or after sitting.", "features": { "sensations": ["dull"], "associated": ["worse_movement"], "onset": ["gradual"], "duration": ["weeks", "months"], "key": ["worse_movement", "gradual"] } },
+        { "id": "joint_infection", "name": "Infected joint", "system": "Infection", "serious": true, "summary": "Bacteria inside the joint. It needs treatment the same day.", "features": { "sensations": ["sharp", "dull"], "associated": ["fever", "warm_red", "swollen_leg", "severe"], "onset": ["sudden"], "duration": ["hours", "days"], "key": ["fever", "swollen_leg"] } },
+        { "id": "dvt", "name": "Blood clot in a deep vein (DVT)", "system": "Cardiovascular", "serious": true, "summary": "A clot in a vein behind the knee. Part of it can travel to the lungs.", "features": { "sensations": ["dull", "tightness"], "associated": ["swollen_leg", "warm_red"], "onset": [], "duration": ["hours", "days"], "key": ["swollen_leg", "dull"] } }
+      ]
+    },
+    {
+      "id": "calf",
+      "name": "Calf & Shin",
+      "subtitle": "Calf muscles, shin bone and deep veins",
+      "area": "legs",
+      "paired": true,
+      "depth_layer": "msk",
+      "anchor": [0.1, 0.33, -0.05],
+      "view": "posterior",
+      "innervated_by": ["Tibial nerve L4–S3", "Common fibular nerve L4–S2"],
+      "pathways": [
+        { "id": "sole", "zone": "Sole of the foot", "via": "Tibial nerve L4–S3", "points": [[0.1, 0.33, -0.05], [0.1, 0.2, -0.05], [0.1, 0.1, -0.04], [0.11, 0.02, 0.03]] },
+        { "id": "back_knee", "zone": "Back of the knee", "via": "Tibial nerve L4–S3", "points": [[0.1, 0.33, -0.05], [0.095, 0.42, -0.05], [0.09, 0.5, -0.05]] }
+      ],
+      "associated": ["swollen_leg", "warm_red", "cold_limb", "severe", "injury", "looks_broken", "no_weight", "weakness", "breathless", "chest_pain", "fever", "lightheaded", "bladder_bowel", "walking_pain", "worse_movement"],
+      "referral": { "baseline": "routine", "first_contact": "Primary care doctor or physiotherapist", "specialties": ["Vascular medicine", "Sports medicine"] },
+      "questions": [
+        "Is this coming from a vein, a muscle or a nerve?",
+        "Is the blood flow in my leg good enough?",
+        "Is it safe to keep walking and exercising?"
+      ],
+      "differentials": [
+        { "id": "dvt", "name": "Blood clot in a deep vein (DVT)", "system": "Cardiovascular", "serious": true, "summary": "A clot in a deep calf vein. Part of it can travel to the lungs.", "features": { "sensations": ["dull", "tightness"], "associated": ["swollen_leg", "warm_red"], "onset": [], "duration": ["hours", "days"], "key": ["swollen_leg", "dull"] } },
+        { "id": "calf_strain", "name": "Calf strain or cramp", "system": "Musculoskeletal", "summary": "A tight or torn calf muscle, often during exercise or at night.", "features": { "sensations": ["sharp", "tightness"], "associated": ["injury", "worse_movement"], "onset": ["sudden"], "duration": ["minutes", "days"], "key": ["tightness", "worse_movement"] } },
+        { "id": "pad", "name": "Narrowed leg arteries (PAD)", "system": "Cardiovascular", "serious": true, "summary": "Too little blood reaches the calf during walking.", "features": { "sensations": ["dull", "tightness"], "associated": ["walking_pain", "cold_limb"], "onset": ["gradual"], "duration": ["weeks", "months"], "key": ["walking_pain"] } },
+        { "id": "cellulitis", "name": "Skin infection (cellulitis)", "system": "Infection", "serious": true, "summary": "Bacteria under the skin, which can spread quickly.", "features": { "sensations": ["dull"], "associated": ["warm_red", "swollen_leg", "fever"], "onset": [], "duration": ["hours", "days"], "key": ["warm_red"] } },
+        { "id": "shin_splints", "name": "Shin splints", "system": "Musculoskeletal", "summary": "Sore tissue along the shin bone after running or jumping.", "features": { "sensations": ["dull"], "associated": ["worse_movement"], "onset": ["gradual"], "duration": ["days", "weeks"], "key": ["dull", "worse_movement"] } },
+        { "id": "compartment", "name": "Compartment syndrome", "system": "Musculoskeletal", "serious": true, "summary": "Dangerous pressure inside a muscle, usually after an injury.", "features": { "sensations": ["tightness", "numbness"], "associated": ["severe", "injury"], "onset": ["sudden"], "duration": ["hours"], "key": ["severe", "tightness"] } }
+      ]
+    },
+    {
+      "id": "foot",
+      "name": "Ankle & Foot",
+      "subtitle": "Ankle joint, heel, sole and toes",
+      "area": "legs",
+      "paired": true,
+      "depth_layer": "msk",
+      "anchor": [0.11, 0.07, 0.03],
+      "view": "anterior",
+      "innervated_by": ["Tibial nerve L4–S3", "Superficial and deep fibular nerves L4–S2"],
+      "pathways": [
+        { "id": "shin", "zone": "Up the shin", "via": "Fibular nerves L4–S2", "points": [[0.11, 0.07, 0.03], [0.105, 0.16, 0.01], [0.1, 0.28, 0.02]] },
+        { "id": "toes", "zone": "Top of the foot and toes", "via": "Superficial fibular nerve L5", "points": [[0.11, 0.07, 0.03], [0.125, 0.05, 0.08], [0.14, 0.025, 0.13]] }
+      ],
+      "associated": ["swollen_leg", "warm_red", "cold_limb", "severe", "injury", "looks_broken", "no_weight", "weakness", "breathless", "chest_pain", "fever", "lightheaded", "bladder_bowel", "walking_pain", "worse_movement"],
+      "referral": { "baseline": "routine", "first_contact": "Primary care doctor or physiotherapist", "specialties": ["Podiatry", "Orthopaedics", "Vascular medicine"] },
+      "questions": [
+        "Is anything broken, and do I need an X-ray?",
+        "Is the blood flow and feeling in my foot normal?",
+        "What support or shoes would help?"
+      ],
+      "differentials": [
+        { "id": "sprain", "name": "Ankle sprain", "system": "Musculoskeletal", "summary": "Overstretched ligaments, usually after rolling the ankle.", "features": { "sensations": ["sharp"], "associated": ["injury", "swollen_leg", "worse_movement"], "onset": ["sudden"], "duration": ["hours", "days"], "key": ["injury", "swollen_leg"] } },
+        { "id": "fracture", "name": "Broken ankle or foot bone", "system": "Musculoskeletal", "serious": true, "summary": "A break can look like a bad sprain.", "features": { "sensations": ["sharp"], "associated": ["injury", "no_weight", "looks_broken", "swollen_leg", "severe"], "onset": ["sudden"], "duration": ["minutes", "hours"], "key": ["injury", "no_weight"] } },
+        { "id": "plantar", "name": "Plantar fasciitis", "system": "Musculoskeletal", "summary": "Sore tissue under the heel, often worst with the first steps.", "features": { "sensations": ["sharp", "dull"], "associated": ["worse_movement"], "onset": ["gradual"], "duration": ["weeks", "months"], "key": ["worse_movement", "gradual"] } },
+        { "id": "gout", "name": "Gout", "system": "Musculoskeletal", "summary": "Crystals in a joint, often the big toe, that cause sudden pain and swelling.", "features": { "sensations": ["sharp"], "associated": ["severe", "warm_red", "swollen_leg"], "onset": ["sudden"], "duration": ["hours", "days"], "key": ["severe", "warm_red"] } },
+        { "id": "blocked_artery", "name": "Blocked leg artery", "system": "Cardiovascular", "serious": true, "summary": "Blood suddenly cannot reach the foot. The limb is at risk within hours.", "features": { "sensations": ["numbness"], "associated": ["cold_limb", "severe", "weakness"], "onset": ["sudden"], "duration": ["minutes", "hours"], "key": ["cold_limb", "sudden"] } },
+        { "id": "neuropathy", "name": "Nerve damage in the feet", "system": "Nerve", "summary": "Tingling or lost feeling, for example with diabetes.", "features": { "sensations": ["numbness"], "associated": ["weakness"], "onset": ["gradual"], "duration": ["months"], "key": ["numbness", "gradual"] } }
       ]
     }
   ],
@@ -579,6 +799,447 @@
       "question": "Which tests look into unplanned weight loss?",
       "source": "aafp_neck",
       "when": { "regions": ["lungs", "liver", "stomach", "cervical_spine"], "all_associated": ["weight_loss"] }
+    },
+    {
+      "id": "any_face_droop",
+      "level": "emergency",
+      "title": "Face drooping on one side",
+      "guidance": "This can be a stroke. Call emergency services even if it has already stopped.",
+      "question": "Has a stroke or mini-stroke been excluded?",
+      "source": "nhs_stroke_symptoms",
+      "when": { "regions": "any", "all_associated": ["face_droop"] }
+    },
+    {
+      "id": "any_slurred_speech",
+      "level": "emergency",
+      "title": "Slurred speech or trouble finding words",
+      "guidance": "This can be a stroke. Call emergency services even if it has already stopped.",
+      "question": "Has a stroke or mini-stroke been excluded?",
+      "source": "nhs_stroke_symptoms",
+      "when": { "regions": "any", "all_associated": ["slurred_speech"] }
+    },
+    {
+      "id": "any_one_side_weak",
+      "level": "emergency",
+      "title": "Weakness or numbness down one side",
+      "guidance": "This can be a stroke. Call emergency services even if it has already stopped.",
+      "question": "Has a stroke or mini-stroke been excluded?",
+      "source": "nhs_stroke_symptoms",
+      "when": { "regions": "any", "all_associated": ["one_side_weak"] }
+    },
+    {
+      "id": "any_sight_loss",
+      "level": "emergency",
+      "title": "Sudden loss of sight",
+      "guidance": "Suddenly not seeing from one or both eyes needs emergency care. Do not drive.",
+      "question": "Why did I lose my sight, and can it happen again?",
+      "source": "nhs_vision",
+      "when": { "regions": "any", "all_associated": ["sight_loss"] }
+    },
+    {
+      "id": "any_confusion",
+      "level": "emergency",
+      "title": "Sudden confusion",
+      "guidance": "Sudden confusion can have many serious causes. Do not leave the person alone.",
+      "question": "What caused the sudden confusion?",
+      "source": "nhs_confusion",
+      "when": { "regions": "any", "all_associated": ["confusion"] }
+    },
+    {
+      "id": "any_seizure",
+      "level": "emergency",
+      "title": "A seizure (fit)",
+      "guidance": "Call emergency services for a first seizure, one that lasts over 5 minutes, or if the person does not wake fully. With known epilepsy, follow the care plan.",
+      "question": "What caused the seizure, and could it happen again?",
+      "source": "nhs_seizure",
+      "when": { "regions": "any", "all_associated": ["seizure"] }
+    },
+    {
+      "id": "any_struggling_breathe",
+      "level": "emergency",
+      "title": "Struggling to breathe",
+      "guidance": "Gasping, choking or not getting words out needs emergency help now.",
+      "question": "What made it so hard to breathe?",
+      "source": "nhs_breathless",
+      "when": { "regions": "any", "all_associated": ["struggling_breathe"] }
+    },
+    {
+      "id": "any_throat_swelling",
+      "level": "emergency",
+      "title": "Swollen lips, tongue or throat",
+      "guidance": "This can be a severe allergic reaction. Use an adrenaline pen if you have one, and call emergency services.",
+      "question": "Was this an allergic reaction, and what set it off?",
+      "source": "nhs_anaphylaxis",
+      "when": { "regions": "any", "all_associated": ["throat_swelling"] }
+    },
+    {
+      "id": "any_rash_no_fade",
+      "level": "emergency",
+      "title": "Rash that does not fade under a glass",
+      "guidance": "This can mean sepsis or meningitis. Do not wait for other signs.",
+      "question": "Have sepsis and meningitis been excluded?",
+      "source": "nhs_sepsis",
+      "when": { "regions": "any", "all_associated": ["rash_no_fade"] }
+    },
+    {
+      "id": "any_blood_cough_vomit",
+      "level": "emergency",
+      "title": "Coughing or vomiting blood",
+      "guidance": "Vomiting blood, or coughing up more than a few streaks, needs emergency care. For only a few small streaks in phlegm, get urgent advice today.",
+      "question": "Where is the blood coming from?",
+      "source": "nhs_vomiting_blood",
+      "when": { "regions": "any", "all_associated": ["blood_cough_vomit"] }
+    },
+    {
+      "id": "any_heavy_bleeding",
+      "level": "emergency",
+      "title": "Heavy bleeding",
+      "guidance": "Press firmly on the wound with a clean cloth and call emergency services.",
+      "question": "How much blood have I lost, and what caused it?",
+      "source": "sja_bleeding",
+      "when": { "regions": "any", "all_associated": ["heavy_bleeding"] }
+    },
+    {
+      "id": "any_self_harm",
+      "level": "emergency",
+      "title": "Thoughts of suicide or self-harm",
+      "guidance": "If you might act on these thoughts, or have hurt yourself, call emergency services or go to an emergency department now. You can also talk to someone free at any hour: India 14416, UK 116 123, US 988.",
+      "question": "What support can I get today, and who can I call at night?",
+      "source": "nhs_suicide",
+      "when": { "regions": "any", "all_associated": ["self_harm"] }
+    },
+    {
+      "id": "chest_leg_clot",
+      "level": "emergency",
+      "title": "Chest symptoms with a swollen leg",
+      "guidance": "A clot in the leg can travel to the lungs.",
+      "question": "Have clots in my leg and lungs been excluded?",
+      "source": "nhs_dvt",
+      "when": { "regions": ["chest_wall", "heart", "lungs"], "all_associated": ["swollen_leg"] }
+    },
+    {
+      "id": "arm_neck_chest_pain",
+      "level": "emergency",
+      "title": "Arm or neck symptoms with chest pain",
+      "guidance": "Chest pain together with arm or neck symptoms can be a heart attack.",
+      "question": "Could this be my heart?",
+      "source": "nhs_chest",
+      "when": { "regions": ["left_shoulder", "cervical_spine"], "all_associated": ["chest_pain"] }
+    },
+    {
+      "id": "abdomen_chest_pain",
+      "level": "urgent",
+      "title": "Belly or flank symptoms with chest pain",
+      "guidance": "Get same-day advice. If the chest pain is sudden, spreads, feels tight or does not go away, call emergency services.",
+      "question": "Has a heart cause been excluded?",
+      "source": "nhs_chest",
+      "when": { "regions": ["liver", "stomach", "kidneys"], "all_associated": ["chest_pain"] }
+    },
+    {
+      "id": "leg_chest_pain",
+      "level": "emergency",
+      "title": "Leg symptoms with chest pain",
+      "guidance": "A clot in the leg can travel to the lungs.",
+      "question": "Have clots in my leg and lungs been excluded?",
+      "source": "nhs_dvt",
+      "when": { "regions": ["hip", "thigh", "knee", "calf", "foot"], "all_associated": ["chest_pain"] }
+    },
+    {
+      "id": "leg_clot_breathless",
+      "level": "emergency",
+      "title": "Thigh or calf symptoms with shortness of breath",
+      "guidance": "A clot in the leg can travel to the lungs.",
+      "question": "Have clots in my leg and lungs been excluded?",
+      "source": "nhs_dvt",
+      "when": { "regions": ["thigh", "calf"], "all_associated": ["breathless"] }
+    },
+    {
+      "id": "leg_swelling_breathless",
+      "level": "emergency",
+      "title": "Swollen leg with shortness of breath",
+      "guidance": "A clot in the leg can travel to the lungs.",
+      "question": "Have clots in my leg and lungs been excluded?",
+      "source": "nhs_dvt",
+      "when": { "regions": ["hip", "knee", "foot"], "all_associated": ["swollen_leg", "breathless"] }
+    },
+    {
+      "id": "leg_breathless",
+      "level": "urgent",
+      "title": "Leg symptoms with shortness of breath",
+      "guidance": "Being more short of breath than usual needs advice today. If you are struggling to breathe, call emergency services.",
+      "question": "Why am I short of breath?",
+      "source": "nhs_breathless",
+      "when": { "regions": ["hip", "knee", "foot"], "all_associated": ["breathless"] }
+    },
+    {
+      "id": "limb_cold_sudden",
+      "level": "emergency",
+      "title": "Leg that is suddenly cold, pale or blue",
+      "guidance": "The blood supply may be blocked. The leg can be damaged within hours.",
+      "question": "Is an artery in my leg blocked?",
+      "source": "ncepod_limb",
+      "when": { "regions": ["hip", "thigh", "knee", "calf", "foot"], "all_associated": ["cold_limb"], "onset": ["sudden"] }
+    },
+    {
+      "id": "limb_numb_sudden",
+      "level": "emergency",
+      "title": "Sudden numbness in a leg",
+      "guidance": "This can be a blocked artery or a stroke.",
+      "question": "Have a blocked artery and a stroke been excluded?",
+      "source": "ncepod_limb",
+      "when": { "regions": ["hip", "thigh", "knee", "calf", "foot"], "all_sensations": ["numbness"], "onset": ["sudden"] }
+    },
+    {
+      "id": "limb_weak_sudden",
+      "level": "emergency",
+      "title": "Sudden weakness in a leg",
+      "guidance": "This can be a blocked artery or a stroke.",
+      "question": "Have a blocked artery and a stroke been excluded?",
+      "source": "ncepod_limb",
+      "when": { "regions": ["hip", "thigh", "knee", "calf", "foot"], "all_associated": ["weakness"], "onset": ["sudden"] }
+    },
+    {
+      "id": "limb_cold_numb",
+      "level": "emergency",
+      "title": "Cold or pale leg with numbness",
+      "guidance": "Together these can mean that too little blood reaches the leg.",
+      "question": "Is an artery in my leg blocked?",
+      "source": "ncepod_limb",
+      "when": { "regions": ["hip", "thigh", "knee", "calf", "foot"], "all_associated": ["cold_limb"], "any_sensations": ["numbness"] }
+    },
+    {
+      "id": "limb_severe_sudden",
+      "level": "emergency",
+      "title": "Sudden, severe leg pain",
+      "guidance": "Sudden, severe pain needs emergency assessment.",
+      "question": "Have a blocked artery and pressure in the muscle been excluded?",
+      "source": "nhs_compartment",
+      "when": { "regions": ["hip", "thigh", "knee", "calf", "foot"], "all_associated": ["severe"], "onset": ["sudden"] }
+    },
+    {
+      "id": "leg_looks_broken",
+      "level": "emergency",
+      "title": "Leg that may be broken",
+      "guidance": "Do not move the leg or put weight on it. Call emergency services.",
+      "question": "What is broken, and are nerves or blood vessels damaged?",
+      "source": "nhs_broken_leg",
+      "when": { "regions": ["hip", "thigh", "knee", "calf", "foot"], "all_associated": ["looks_broken"] }
+    },
+    {
+      "id": "leg_injury_numb",
+      "level": "emergency",
+      "title": "Injury with numbness or tingling",
+      "guidance": "A nerve or blood vessel may be damaged.",
+      "question": "Is a nerve or blood vessel damaged?",
+      "source": "nhs_sprains",
+      "when": { "regions": ["hip", "thigh", "knee", "calf", "foot"], "all_associated": ["injury"], "any_sensations": ["numbness"] }
+    },
+    {
+      "id": "leg_injury_cold",
+      "level": "emergency",
+      "title": "Injury with cold, pale or blue skin",
+      "guidance": "A blood vessel may be damaged.",
+      "question": "Is the blood supply to my leg damaged?",
+      "source": "nhs_sprains",
+      "when": { "regions": ["hip", "thigh", "knee", "calf", "foot"], "all_associated": ["injury", "cold_limb"] }
+    },
+    {
+      "id": "leg_injury_breathless",
+      "level": "emergency",
+      "title": "Leg injury with shortness of breath",
+      "guidance": "After a leg injury this can be shock or a clot.",
+      "question": "Am I in shock, or is there a clot?",
+      "source": "nhs_broken_leg",
+      "when": { "regions": ["hip", "thigh", "knee", "calf", "foot"], "all_associated": ["injury", "breathless"] }
+    },
+    {
+      "id": "hip_injury_severe",
+      "level": "emergency",
+      "title": "Severe hip pain after an injury",
+      "guidance": "The hip may be broken. Do not try to walk.",
+      "question": "Is my hip broken?",
+      "source": "nhs_hip",
+      "when": { "regions": ["hip"], "all_associated": ["injury", "severe"] }
+    },
+    {
+      "id": "hip_no_weight",
+      "level": "emergency",
+      "title": "Hip symptoms and unable to walk",
+      "guidance": "Not being able to walk or put weight on the leg can mean a broken hip.",
+      "question": "Is my hip broken?",
+      "source": "nhs_hip",
+      "when": { "regions": ["hip"], "all_associated": ["no_weight"] }
+    },
+    {
+      "id": "leg_skin_infection_severe",
+      "level": "emergency",
+      "title": "Hot or red skin with fever, or feeling faint",
+      "guidance": "A skin infection may be spreading into the blood.",
+      "question": "Do I have sepsis, and do I need antibiotics now?",
+      "source": "nhs_cellulitis",
+      "when": { "regions": ["hip", "thigh", "knee", "calf", "foot"], "all_associated": ["warm_red"], "any_associated": ["fever", "lightheaded"] }
+    },
+    {
+      "id": "leg_bladder_bowel",
+      "level": "emergency",
+      "title": "Loss of bladder or bowel control with leg symptoms",
+      "guidance": "Nerves at the base of the spine may be compressed.",
+      "question": "Do I need an emergency MRI of my spine?",
+      "source": "nhs_sciatica",
+      "when": { "regions": ["hip", "thigh", "knee", "calf", "foot"], "all_associated": ["bladder_bowel"] }
+    },
+    {
+      "id": "leg_saddle_numb",
+      "level": "emergency",
+      "title": "Numbness around the genitals or bottom",
+      "guidance": "Nerves at the base of the spine may be compressed.",
+      "question": "Do I need an emergency MRI of my spine?",
+      "source": "nhs_sciatica",
+      "when": { "regions": ["hip", "thigh"], "all_associated": ["saddle_numb"] }
+    },
+    {
+      "id": "both_legs_radiating",
+      "level": "emergency",
+      "title": "Pain that spreads down both legs",
+      "guidance": "Sciatica on both sides can mean pressure on the nerves at the base of the spine.",
+      "question": "Do I need an emergency MRI of my spine?",
+      "source": "nhs_sciatica",
+      "when": { "regions": ["hip", "thigh", "knee", "calf", "foot"], "all_sensations": ["radiating"], "sides": ["both"] }
+    },
+    {
+      "id": "both_legs_weak",
+      "level": "emergency",
+      "title": "Weakness in both legs",
+      "guidance": "This can mean pressure on the nerves at the base of the spine.",
+      "question": "Do I need an emergency MRI of my spine?",
+      "source": "nhs_sciatica",
+      "when": { "regions": ["hip", "thigh", "knee", "calf", "foot"], "all_associated": ["weakness"], "sides": ["both"] }
+    },
+    {
+      "id": "both_legs_numb",
+      "level": "urgent",
+      "title": "Numbness in both legs",
+      "guidance": "Get advice today. If it is severe or getting worse, call emergency services.",
+      "question": "Why are both legs numb?",
+      "source": "nhs_sciatica",
+      "when": { "regions": ["hip", "thigh", "knee", "calf", "foot"], "all_sensations": ["numbness"], "sides": ["both"] }
+    },
+    {
+      "id": "leg_clot",
+      "level": "urgent",
+      "title": "Swelling in the thigh or calf",
+      "guidance": "This can be a clot in a deep vein. Ask for a check today. With chest pain or shortness of breath, call emergency services.",
+      "question": "Do I have a blood clot, and do I need a scan today?",
+      "source": "nhs_dvt",
+      "when": { "regions": ["thigh", "calf"], "all_associated": ["swollen_leg"] }
+    },
+    {
+      "id": "joint_swelling",
+      "level": "urgent",
+      "title": "Swelling around a joint",
+      "guidance": "A swollen joint can be infected and is best checked today.",
+      "question": "Is the joint infected?",
+      "source": "nhs_septic_arthritis",
+      "when": { "regions": ["hip", "knee", "foot"], "all_associated": ["swollen_leg"] }
+    },
+    {
+      "id": "leg_fever",
+      "level": "urgent",
+      "title": "Leg symptoms with fever",
+      "guidance": "This can be an infection in the skin, joint or bone.",
+      "question": "Is there an infection in my leg?",
+      "source": "nhs_septic_arthritis",
+      "when": { "regions": ["hip", "thigh", "knee", "calf", "foot"], "all_associated": ["fever"] }
+    },
+    {
+      "id": "leg_skin_infection",
+      "level": "urgent",
+      "title": "Hot, red or discoloured skin",
+      "guidance": "This can be a skin infection or a clot, and both need a check today.",
+      "question": "Is this an infection or a clot?",
+      "source": "nhs_cellulitis",
+      "when": { "regions": ["hip", "thigh", "knee", "calf", "foot"], "all_associated": ["warm_red"] }
+    },
+    {
+      "id": "leg_cold",
+      "level": "urgent",
+      "title": "Cold, pale or blue skin",
+      "guidance": "Too little blood may reach the leg. If it started suddenly, call emergency services.",
+      "question": "Is the blood flow in my leg good enough?",
+      "source": "nidirect_pad",
+      "when": { "regions": ["hip", "thigh", "knee", "calf", "foot"], "all_associated": ["cold_limb"] }
+    },
+    {
+      "id": "leg_severe",
+      "level": "urgent",
+      "title": "Severe leg pain",
+      "guidance": "Get advice today. If it started suddenly, call emergency services.",
+      "question": "What is causing such strong pain?",
+      "source": "nhs_broken_leg",
+      "when": { "regions": ["hip", "thigh", "knee", "calf", "foot"], "all_associated": ["severe"] }
+    },
+    {
+      "id": "leg_sudden",
+      "level": "urgent",
+      "title": "Leg pain that started suddenly",
+      "guidance": "Get same-day advice. If the leg is also cold, pale, numb or weak, call emergency services.",
+      "question": "Why did this start so suddenly?",
+      "source": "ncepod_limb",
+      "when": { "regions": ["thigh", "calf", "foot"], "any_sensations": ["sharp", "dull", "radiating", "tightness"], "onset": ["sudden"] }
+    },
+    {
+      "id": "leg_no_weight",
+      "level": "urgent",
+      "title": "Cannot walk or put weight on the leg",
+      "guidance": "This should be checked today.",
+      "question": "Is anything broken or torn?",
+      "source": "nhs_sprains",
+      "when": { "regions": ["thigh", "knee", "calf", "foot"], "all_associated": ["no_weight"] }
+    },
+    {
+      "id": "leg_weakness",
+      "level": "urgent",
+      "title": "Weakness in a leg",
+      "guidance": "Get advice today. If it came on suddenly, or affects one side of the body, call emergency services.",
+      "question": "Which nerve is affected, and will the strength come back?",
+      "source": "nhs_stroke_symptoms",
+      "when": { "regions": ["hip", "thigh", "knee", "calf", "foot"], "all_associated": ["weakness"] }
+    },
+    {
+      "id": "leg_faint",
+      "level": "urgent",
+      "title": "Leg pain with feeling faint",
+      "guidance": "Feeling faint or dizzy from the pain needs advice today.",
+      "question": "Why do I feel faint?",
+      "source": "nhs_ankle",
+      "when": { "regions": ["hip", "thigh", "knee", "calf", "foot"], "all_associated": ["lightheaded"] }
+    },
+    {
+      "id": "knee_locks",
+      "level": "urgent",
+      "title": "Knee that locks or gives way",
+      "guidance": "This can be a torn ligament or cartilage.",
+      "question": "Is something torn inside my knee?",
+      "source": "nhs_knee",
+      "when": { "regions": ["knee"], "all_associated": ["knee_locks"] }
+    },
+    {
+      "id": "leg_walking_pain",
+      "level": "soon",
+      "title": "Leg pain that comes with walking and eases with rest",
+      "guidance": "This can mean narrowed leg arteries.",
+      "question": "Should the blood flow in my legs be measured?",
+      "source": "nhs_pad",
+      "when": { "regions": ["hip", "thigh", "calf", "foot"], "all_associated": ["walking_pain"] }
+    },
+    {
+      "id": "leg_numbness",
+      "level": "soon",
+      "title": "Numbness or tingling in a leg",
+      "guidance": "Have this checked within days. If it is sudden, call emergency services.",
+      "question": "Which nerve is affected?",
+      "source": "nhs_ankle",
+      "when": { "regions": ["hip", "thigh", "knee", "calf", "foot"], "all_sensations": ["numbness"] }
     }
   ]
 }

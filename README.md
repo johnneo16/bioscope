@@ -67,7 +67,8 @@ backend/app/data/anatomy_graph.json   all medical content and rules
 backend/app/engine.py                 rule matching and reasoning text
 backend/app/parser.py                 free-text parser by keywords, the fallback
 backend/app/ai_reader.py              free-text reader by a Claude model, off by default
-backend/evals/                        60 test sentences and the script that scores a reader
+backend/evals/                        86 test sentences and the script that scores a reader
+frontend/src/lib/sides.ts             left, right or both: mirrors a place
 frontend/src/store.ts                 zustand state and the analyze call
 frontend/src/components/BodyScannerCanvas.tsx   scene, camera, pathways
 frontend/src/components/Leaders.tsx             side labels and dotted lines
@@ -79,6 +80,8 @@ frontend/scripts/build-anatomy.mjs              builds the 3D body from open dat
 
 - A rule fires when every condition in its `when` block holds. The highest level wins.
 - Levels are `routine`, `soon`, `urgent` and `emergency`. Adding a symptom can never lower the level, and a test checks this.
+- Twelve signs, such as face drooping or a seizure, are an emergency in every place.
+- Lungs, kidneys and leg places ask for left, right or both. Some signs are more urgent on both sides.
 - Each region has a baseline. Chest regions start at `soon`.
 - If the API fails, the UI clears the old result and says that nothing was checked.
 - The server refuses to start if the graph has a broken reference or a rule that no one could trigger.

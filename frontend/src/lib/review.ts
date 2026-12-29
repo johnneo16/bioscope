@@ -15,6 +15,7 @@ export const NO_SUGGESTION: Suggested = {
   associated: [],
   onset: null,
   duration: null,
+  side: null,
 }
 export const EMPTY_REVIEW: Review = {
   suggested: NO_SUGGESTION,
@@ -41,8 +42,9 @@ export function openSuggestions(regionId: string, entry: Entry, review: Review |
     associated: s.associated.filter((x) => !entry.associated.includes(x)),
     onset: s.onset === entry.onset ? null : s.onset,
     duration: s.duration === entry.duration ? null : s.duration,
+    side: s.side === entry.side ? null : s.side,
   }
-  return open.region_id || !isEmpty(open) ? open : null
+  return open.region_id || open.side || !isEmpty(open) ? open : null
 }
 
 /** Adds what a new text left open. Nothing from an earlier text is dropped silently. */
@@ -56,6 +58,7 @@ export function mergeReview(old: Review | undefined, parsed: ParseResponse, othe
       associated: union(before.suggested.associated, s.associated),
       onset: s.onset ?? before.suggested.onset,
       duration: s.duration ?? before.suggested.duration,
+      side: s.side ?? before.suggested.side,
     },
     incomplete: before.incomplete || parsed.incomplete,
     notCovered: union(before.notCovered, parsed.not_covered),
@@ -63,11 +66,11 @@ export function mergeReview(old: Review | undefined, parsed: ParseResponse, othe
   }
 }
 
-export type Hold = 'question' | 'empty' | 'unread'
+export type Hold = 'side' | 'question' | 'empty' | 'unread'
 
 /** Why a calm result must not be shown yet. "Today" and "Emergency" are never hidden. */
-export function holdReason(analysis: Analysis, review: Review | undefined): Hold | null {
+export function holdReason(analysis: Analysis, review: Review | undefined, sideMissing: boolean): Hold | null {
   const { level } = analysis.triage
   if (level === 'urgent' || level === 'emergency') return null
-  return review?.blocked ?? (analysis.may_rise ? 'question' : null)
+  return review?.blocked ?? (analysis.may_rise ? (sideMissing ? 'side' : 'question') : null)
 }

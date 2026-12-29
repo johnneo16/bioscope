@@ -18,6 +18,7 @@ from .models import (
     AnalyzeRequest,
     AnalyzeResponse,
     AnatomyGraph,
+    AnywhereSign,
     AssociatedOption,
     DifferentialGroup,
     DifferentialNode,
@@ -27,6 +28,7 @@ from .models import (
     RegionOut,
     RegionRedFlag,
     RegionsResponse,
+    RuleCondition,
     Triage,
     TriggeredFlag,
 )
@@ -81,8 +83,20 @@ def validate_references(graph: AnatomyGraph) -> None:
         if unknown:
             raise ValueError(f"{where}: unknown reference {sorted(unknown)}")
 
-    offered = {r.id: set(r.associated) for r in graph.regions}
+    area_ids = {a.id for a in graph.areas}
+    check(graph.anywhere, symptoms, "anywhere")
+    for sign in graph.anywhere:
+        # The page treats these as an emergency before a region is known.
+        if not any(
+            r.level == "emergency"
+            and r.when == RuleCondition(regions="any", all_associated=[sign])
+            for r in graph.red_flags
+        ):
+            raise ValueError(f"anywhere/{sign}: no emergency rule of its own")
+
+    offered = {r.id: {*r.associated, *graph.anywhere} for r in graph.regions}
     for region in graph.regions:
+        check([region.area], area_ids, region.id)
         check(region.associated, symptoms, region.id)
         for diff in region.differentials:
             f = diff.features
@@ -91,9 +105,12 @@ def validate_references(graph: AnatomyGraph) -> None:
             check(f.key, known, f"{region.id}/{diff.id} key")
 
     for rule in graph.red_flags:
-        check(rule.when.regions, set(region_ids), rule.id)
         check([rule.source], set(graph.sources), rule.id)
-        for region_id in rule.when.regions:
+        where = region_ids if rule.when.regions == "any" else rule.when.regions
+        check(where, set(region_ids), rule.id)
+        if rule.when.sides:
+            check(where, {r.id for r in graph.regions if r.paired}, f"{rule.id} sides")
+        for region_id in where:
             # A rule nobody can trigger from the UI is a silent safety gap.
             check(rule.when.all_associated, offered[region_id], f"{rule.id}@{region_id}")
             any_of = set(rule.when.any_associated)
@@ -121,11 +138,24 @@ def list_regions(graph: AnatomyGraph) -> RegionsResponse:
         version=graph.version,
         emergency_numbers=graph.emergency_numbers,
         associated_symptoms=graph.associated_symptoms,
+        anywhere=[
+            AnywhereSign(
+                id=a,
+                label=graph.associated_symptoms[a],
+                guidance=next(
+                    r.guidance
+                    for r in graph.red_flags
+                    if r.when.regions == "any" and r.when.all_associated == [a]
+                ),
+            )
+            for a in graph.anywhere
+        ],
+        areas=graph.areas,
         regions=[
             RegionOut(
                 **region.model_dump(
                     include={
-                        "id", "name", "subtitle", "depth_layer", "anchor",
+                        "id", "name", "subtitle", "area", "paired", "depth_layer", "anchor",
                         "view", "innervated_by", "pathways",
                     }
                 ),
@@ -137,7 +167,7 @@ def list_regions(graph: AnatomyGraph) -> RegionsResponse:
                 red_flags=[
                     RegionRedFlag(id=r.id, level=r.level, title=r.title)
                     for r in graph.red_flags
-                    if region.id in r.when.regions
+                    if applies_in(r, region.id)
                 ],
             )
             for region in graph.regions
@@ -145,17 +175,22 @@ def list_regions(graph: AnatomyGraph) -> RegionsResponse:
     )
 
 
+def applies_in(rule: RedFlagRule, region_id: str) -> bool:
+    return rule.when.regions == "any" or region_id in rule.when.regions
+
+
 def rule_matches(rule: RedFlagRule, req: AnalyzeRequest) -> bool:
     w = rule.when
     sensations, associated = set(req.sensations), set(req.associated)
     return (
-        req.region_id in w.regions
+        applies_in(rule, req.region_id)
         and set(w.all_sensations) <= sensations
         and (not w.any_sensations or bool(sensations & set(w.any_sensations)))
         and set(w.all_associated) <= associated
         and (not w.any_associated or bool(associated & set(w.any_associated)))
         and (not w.onset or req.onset in w.onset)
         and (not w.duration or req.duration in w.duration)
+        and (not w.sides or req.side in w.sides)
     )
 
 
@@ -221,7 +256,7 @@ def may_rise(graph: AnatomyGraph, req: AnalyzeRequest, level: str) -> bool:
     """Could confirming the unconfirmed parts give a more urgent level?
 
     Adding a symptom never lowers the level, so all of them together is the worst
-    case. Region, onset and duration replace each other, so each pairing is tried.
+    case. Region, onset, duration and side replace each other, so each mix is tried.
     """
     maybe = req.unconfirmed
     if maybe is None:
@@ -236,14 +271,16 @@ def may_rise(graph: AnatomyGraph, req: AnalyzeRequest, level: str) -> bool:
                     associated=list({*req.associated, *maybe.associated}),
                     onset=onset,
                     duration=duration,
+                    side=side,
                 ),
             )[1]
         ]
         > LEVEL_RANK[level]
-        for region, onset, duration in product(
+        for region, onset, duration, side in product(
             {req.region_id, maybe.region_id or req.region_id},
             {req.onset, maybe.onset or req.onset},
             {req.duration, maybe.duration or req.duration},
+            {req.side, maybe.side or req.side},
         )
     )
 

@@ -10,6 +10,6 @@ export function insetsFor(width: number, height: number, hasRegion: boolean, ban
     left: 0,
     right: 0,
     top: Math.max(112, bannerBottom + 8),
-    bottom: hasRegion ? height * 0.56 : height * 0.36,
+    bottom: height * 0.56,
   }
 }

@@ -30,6 +30,7 @@ from .models import (
     Onset,
     ParseResponse,
     Sensation,
+    Side,
     Strict,
     Suggestion,
 )
@@ -58,6 +59,7 @@ class Reading(Strict):
     findings: list[Finding] = Field(max_length=60)
     onset: Onset | None
     duration: Duration | None
+    side: Side | None
     not_covered: list[str] = Field(max_length=20)
 
 
@@ -93,6 +95,7 @@ def build_schema(graph: AnatomyGraph) -> dict[str, Any]:
             "findings": {"type": "array", "items": finding},
             "onset": optional(list(ONSET_LABELS)),
             "duration": optional(list(DURATION_LABELS)),
+            "side": optional(list(get_args(Side))),
             "not_covered": {"type": "array", "items": {"type": "string"}},
         }
     )
@@ -110,6 +113,9 @@ Latin letters.
 region_id is where the main problem starts, not where it spreads to. Use null if no listed \
 region fits. Set region_sure to false when the text only hints at it.
 {lines({r.id: f"{r.name} ({r.subtitle})" for r in graph.regions})}
+side is the person's own left, right or both, only for these regions: \
+{", ".join(r.id for r in graph.regions if r.paired)}. Use null for any other region, or when the \
+text does not say.
 For chest pain, use chest_wall unless the person names the heart, the lungs or the skin.
 
 findings lists every tag the text mentions, once each:
@@ -205,6 +211,8 @@ def merge(text: str, reading: Reading, keywords: ParseResponse) -> ParseResponse
     other_region = next(
         (r for r in (reading.region_id, keywords.region_id) if r and r != region), None
     )
+    paired = {r.id for r in load_graph().regions if r.paired}
+    side = reading.side if region is None or region in paired else None
     squashed = _squash(text)
     return ParseResponse(
         engine=AIReader.engine,
@@ -213,6 +221,8 @@ def merge(text: str, reading: Reading, keywords: ParseResponse) -> ParseResponse
         associated=[t for t in present if t not in SENSATIONS],
         onset=reading.onset,
         duration=reading.duration,
+        side=side,
+        area=keywords.area if region is None else None,
         negated=[t for t, s in status.items() if s == "absent" and t not in suggested],
         suggested=Suggestion(
             region_id=other_region,
@@ -220,6 +230,7 @@ def merge(text: str, reading: Reading, keywords: ParseResponse) -> ParseResponse
             associated=[t for t in suggested if t not in SENSATIONS],
             onset=keywords.onset if keywords.onset != reading.onset else None,
             duration=keywords.duration if keywords.duration != reading.duration else None,
+            side=keywords.side if keywords.side != side and (region is None or region in paired) else None,
         ),
         incomplete=bool(reading.not_covered),
         # Shown as the person's own words, so only quotes that really are.

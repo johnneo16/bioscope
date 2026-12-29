@@ -2,6 +2,7 @@ import { ArrowRight, LoaderCircle } from 'lucide-react'
 import { type FormEvent, useLayoutEffect, useRef, useState } from 'react'
 import { parseSymptoms } from '../lib/api'
 import { durationLabel, onsetLabel, sensationLabel } from '../lib/labels'
+import { placeName } from '../lib/sides'
 import type { Sensation } from '../lib/types'
 import { useStore } from '../store'
 import { ReviewCards } from './ReviewCards'
@@ -28,7 +29,8 @@ function ReadNote() {
     onsetLabel(parsed.onset),
     durationLabel(parsed.duration),
   ].filter((x) => x !== null)
-  const region = regions?.find((r) => r.id === last.region)?.name
+  const place = regions?.find((r) => r.id === last.region)
+  const region = place && placeName(place, parsed.side)
 
   let text: string
   if (!region) {
@@ -36,7 +38,7 @@ function ReadNote() {
       ? found.length
         ? `Understood: ${found.join(', ')}.`
         : ''
-      : 'No body region recognized. Name one, such as "chest" or "neck".'
+      : 'No body region recognized. Name one, such as "chest" or "knee".'
   } else {
     text = found.length
       ? `Added to ${region}: ${found.join(', ')}.`

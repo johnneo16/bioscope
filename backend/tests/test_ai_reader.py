@@ -21,7 +21,8 @@ TEXT = "Heavy feeling in my chest and down my arm, no fever, and my ears are rin
 
 def reading(**changes):
     base = dict(
-        region_id="chest_wall", region_sure=True, findings=[], onset=None, duration=None, not_covered=[]
+        region_id="chest_wall", region_sure=True, findings=[], onset=None, duration=None,
+        side=None, not_covered=[],
     )
     return {**base, **changes}
 

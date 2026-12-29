@@ -9,6 +9,9 @@ React + Vite + TypeScript + three.js UI in `frontend/`, FastAPI rules service in
 - Every red-flag rule needs a `source`. Adding a symptom must never lower the triage level.
 - A failed request must never leave an old "no red flag" result on screen.
 - `frontend/src/lib/types.ts` mirrors `backend/app/models.py`. Change both together.
+- A rule with `"regions": "any"` holds in every place. Its symptom must be in the top-level `anywhere` list and be an emergency alone, because the page reacts to it before a place is known.
+- Regions with `paired: true` exist on both sides. The graph describes one side and `frontend/src/lib/sides.ts` mirrors it. No text in the graph may name a side for them.
+- `test_full_body.py` lists the known gaps: serious symptoms without a rule in older places. Never add to that list.
 - What people type is health information. Never log or save it, and send it to the AI reader only after they agree.
 - A calm result (routine, soon) stays hidden while an open question could raise it (`may_rise`, `holdReason`). "Today" and "Emergency" are never hidden.
 
@@ -29,6 +32,7 @@ React + Vite + TypeScript + three.js UI in `frontend/`, FastAPI rules service in
 ## Not built yet
 
 - Clinician review of the graph
+- Head, whole body, back, lower belly and arm places (stories 2 to 4 in `_bmad-output/epic-full-body`)
 - Any run of the AI reader against the real API: so far only simulated replies
 - Comparison of the AI reader's models on `backend/evals` (paid)
 - Labels or picking for single muscles, bones and nerves: each tissue is one point cloud

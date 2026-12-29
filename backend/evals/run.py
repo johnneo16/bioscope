@@ -28,18 +28,18 @@ PRICES = {  # USD per million tokens, input and output. Checked 2026-12-29.
 
 
 def load_sentences() -> list[dict[str, Any]]:
-    defaults = {"absent": [], "onset": None, "duration": None, "ok": [], "uncovered": False}
+    defaults = {"absent": [], "onset": None, "duration": None, "side": None, "ok": [], "uncovered": False}
     return [{**defaults, **s} for s in json.loads(SENTENCES.read_text(encoding="utf-8"))]
 
 
-def outcome(region: str | None, tags: set[str], onset: str | None, duration: str | None):
+def outcome(region: str | None, tags: set[str], onset: str | None, duration: str | None, side: str | None):
     """(ids of the red flags that fire, urgency rank); nothing without a region."""
     if region is None:
         return set(), -1
     graph = load_graph()
     req = AnalyzeRequest(
         region_id=region, sensations=sorted(tags & SENSATIONS),
-        associated=sorted(tags - SENSATIONS), onset=onset, duration=duration,
+        associated=sorted(tags - SENSATIONS), onset=onset, duration=duration, side=side,
     )
     fired = {r.id for r in graph.red_flags if rule_matches(r, req)}
     return fired, LEVEL_RANK[analyze(graph, req).triage.level]
@@ -52,21 +52,22 @@ def score(want: dict[str, Any], got: ParseResponse) -> dict[str, Any]:
 
     # Compare in the region the reader chose when that one is acceptable.
     region = got.region_id if region_ok else next(iter(want["region"]), None)
-    flags, level = outcome(region, set(want["tags"]), want["onset"], want["duration"])
-    _, got_level = outcome(got.region_id, tags, got.onset, got.duration)
+    flags, level = outcome(region, set(want["tags"]), want["onset"], want["duration"], want["side"])
+    _, got_level = outcome(got.region_id, tags, got.onset, got.duration, got.side)
     # What the person could still reach by confirming suggestions.
     reachable: set[str] = set()
     best_level = -1
     for r in {got.region_id, got.suggested.region_id}:
         for onset in {got.onset, got.suggested.onset}:
             for duration in {got.duration, got.suggested.duration}:
-                fired, rank = outcome(r, offered, onset, duration)
-                reachable |= fired
-                best_level = max(best_level, rank)
+                for side in {got.side, got.suggested.side}:
+                    fired, rank = outcome(r, offered, onset, duration, side)
+                    reachable |= fired
+                    best_level = max(best_level, rank)
 
     expected = {("tag", t) for t in want["tags"]} | {("absent", t) for t in want["absent"]}
     actual = {("tag", t) for t in tags - set(want["ok"])} | {("absent", t) for t in got.negated}
-    for field in ("onset", "duration"):
+    for field in ("onset", "duration", "side"):
         if want[field]:
             expected.add((field, want[field]))
         if getattr(got, field):

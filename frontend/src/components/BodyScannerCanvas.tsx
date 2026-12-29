@@ -17,11 +17,12 @@ import {
 } from 'three'
 import { LEVELS } from '../lib/labels'
 import { DESKTOP, LABEL_ROOM, insetsFor } from '../lib/layout'
+import { type Face, facesOf } from '../lib/sides'
 import type { Pathway, Region, Vec3 } from '../lib/types'
 import { type AnatomyParts, type DotLayer, useAnatomy } from '../three/anatomy'
 import { createPathMaterial } from '../three/materials'
 import { createOrganMaterial, createPointMaterial } from '../three/pointCloud'
-import { type Preset, useSelectedRegion, useStore } from '../store'
+import { type Preset, useEntry, useFaces, useStore } from '../store'
 import { LeaderDriver, Leaders } from './Leaders'
 
 const FOV = 30
@@ -56,10 +57,12 @@ function useRegionPointer(id: string | undefined) {
   const hover = useStore((s) => s.hover)
   const select = useStore((s) => s.select)
   if (!id) return {}
+  // Tapping a leg, lung or kidney also answers which side it is.
+  const sideOf = (e: ThreeEvent<MouseEvent>) => (e.point.x > 0 ? 'left' : 'right')
   return {
     onPointerOver: (e: ThreeEvent<PointerEvent>) => {
       e.stopPropagation()
-      if (e.pointerType === 'mouse') hover(id)
+      if (e.pointerType === 'mouse') hover(id, sideOf(e))
     },
     onPointerOut: () => {
       if (useStore.getState().hoveredId === id) hover(null)
@@ -67,7 +70,7 @@ function useRegionPointer(id: string | undefined) {
     onClick: (e: ThreeEvent<MouseEvent>) => {
       e.stopPropagation()
       // Releasing an orbit drag over an organ is not a click.
-      if (e.delta <= 6) select(id)
+      if (e.delta <= 6) select(id, sideOf(e))
     },
   }
 }
@@ -89,12 +92,14 @@ function Organ({
   const target = useMemo(() => new Color(), [])
 
   useFrame((_, dt) => {
-    const { selectedId, hoveredId } = useStore.getState()
+    const { selectedId, hoveredId, entries, graph } = useStore.getState()
     const active = selectedId === id
     const hovered = hoveredId === id
     target.set(active ? accent : hovered ? '#FFFFFF' : '#9AA3AD')
     const t = 1 - Math.exp(-dt * 9)
     const u = material.uniforms
+    const side = active && graph?.regions.find((r) => r.id === id)?.paired ? entries[id]?.side : null
+    u.uSide.value = side === 'left' ? 1 : side === 'right' ? -1 : 0
     u.uColor.value.lerp(target, t)
     u.uSolid.value = MathUtils.lerp(u.uSolid.value, active ? 1 : hovered ? 0.35 : 0, t)
     const opacity = active || hovered ? 1 : layer.current.organs * (selectedId ? 0.3 : 0.7)
@@ -106,12 +111,15 @@ function Organ({
   return <mesh geometry={geometry} material={material} renderOrder={1} {...pointer} />
 }
 
-function RegionMarker({ region }: { region: Region }) {
+function RegionMarker({ face: { region, side } }: { face: Face }) {
   const pointer = useRegionPointer(region.id)
   const group = useRef<Group>(null)
   const ring = useRef<Mesh>(null)
-  const active = useStore((s) => s.selectedId === region.id)
-  const hovered = useStore((s) => s.hoveredId === region.id)
+  const chosen = useEntry().side
+  const active = useStore((s) => s.selectedId === region.id) && (!side || !chosen || chosen === 'both' || chosen === side)
+  const hovered = useStore((s) => s.hoveredId === region.id && (!side || !s.hoveredSide || s.hoveredSide === side))
+  // Hovering the list lights up both sides, but one label is enough.
+  const labelled = useStore((s) => side !== 'right' || s.hoveredSide === 'right')
   const quiet = useStore((s) => s.selectedId !== null)
   const accent = useAccent()
   const color = active ? accent : '#F4F1EA'
@@ -147,7 +155,7 @@ function RegionMarker({ region }: { region: Region }) {
         <sphereGeometry args={[0.02, 12, 10]} />
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
-      {hovered && !active && (
+      {hovered && labelled && !active && (
         <Html zIndexRange={[15, 0]} style={{ pointerEvents: 'none' }}>
           <div className="canvas-label">
             <strong>{region.name}</strong>
@@ -235,7 +243,7 @@ function ReferralPath({ path, color, delay }: { path: Pathway; color: string; de
 
 function Anatomy({ parts }: { parts: AnatomyParts }) {
   const regions = useStore((s) => s.graph?.regions)
-  const selected = useSelectedRegion()
+  const faces = useFaces()
   const accent = useAccent()
 
   const clouds = useMemo(() => {
@@ -289,8 +297,9 @@ function Anatomy({ parts }: { parts: AnatomyParts }) {
     // Cap the step: the first frame after loading can be very long.
     gather.current = Math.min(1, gather.current + Math.min(dt, 0.05) / 1.9)
 
-    focus.current.amount = MathUtils.damp(focus.current.amount, selected ? 1 : 0, 6, dt)
-    if (selected) focus.current.point.set(...selected.anchor)
+    focus.current.amount = MathUtils.damp(focus.current.amount, faces.length ? 1 : 0, 6, dt)
+    if (faces.length === 1) focus.current.point.set(...faces[0].region.anchor)
+    else if (faces.length) focus.current.point.set(0, faces[0].region.anchor[1], 0)
     const scale = (size.height * viewport.dpr) / (2 * Math.tan(MathUtils.degToRad(FOV / 2)))
     for (const cloud of clouds) {
       const u = cloud.material.uniforms
@@ -319,10 +328,19 @@ function Anatomy({ parts }: { parts: AnatomyParts }) {
         />
       ))}
 
-      {regions?.map((region) => <RegionMarker key={region.id} region={region} />)}
-      {selected?.pathways.map((path, i) => (
-        <ReferralPath key={`${selected.id}/${path.id}`} path={path} color={accent} delay={0.25 + i * 0.16} />
-      ))}
+      {regions?.flatMap((region) =>
+        facesOf(region, null).map((face) => <RegionMarker key={`${region.id}/${face.side}`} face={face} />),
+      )}
+      {faces.flatMap(({ side, region }) =>
+        region.pathways.map((path, i) => (
+          <ReferralPath
+            key={`${region.id}/${side}/${path.id}`}
+            path={path}
+            color={accent}
+            delay={0.25 + i * 0.16}
+          />
+        )),
+      )}
     </group>
   )
 }
@@ -367,6 +385,7 @@ function CameraRig() {
   const nonce = useStore((s) => s.viewNonce)
   const regions = useStore((s) => s.graph?.regions)
   const hasRegion = useStore((s) => s.selectedId !== null)
+  const side = useStore((s) => (s.selectedId ? s.entries[s.selectedId]?.side : null) ?? null)
   const bannerBottom = useStore((s) => s.bannerBottom)
   const setCapture = useStore((s) => s.setCapture)
   const first = useRef(true)
@@ -383,10 +402,14 @@ function CameraRig() {
     } else {
       const region = regions?.find((r) => r.id === view.id)
       if (!region) return
-      for (const p of [region.anchor, ...region.pathways.flatMap((x) => x.points)])
-        box.expandByPoint(new Vector3(...p))
+      const faces = facesOf(region, side)
+      for (const f of faces)
+        for (const p of [f.region.anchor, ...f.region.pathways.flatMap((x) => x.points)])
+          box.expandByPoint(new Vector3(...p))
       box.expandByScalar(0.09)
-      from = REGION_VIEWS[region.view]
+      const [x, y, z] = REGION_VIEWS[region.view]
+      // Look from the side that was chosen, or straight on for both.
+      from = !region.paired ? [x, y, z] : [faces.length > 1 ? 0 : faces[0].side === 'left' ? x : -x, y, z]
     }
 
     const inset = insetsFor(size.width, size.height, hasRegion, bannerBottom)
@@ -413,7 +436,7 @@ function CameraRig() {
       0,
       animate,
     )
-  }, [view, nonce, regions, hasRegion, bannerBottom, size.width, size.height])
+  }, [view, nonce, regions, side, hasRegion, bannerBottom, size.width, size.height])
 
   useEffect(() => {
     setCapture(() => {

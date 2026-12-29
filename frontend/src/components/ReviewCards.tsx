@@ -1,7 +1,8 @@
 import { type ReactNode, useRef } from 'react'
 import { durationLabel, onsetLabel, sensationLabel } from '../lib/labels'
 import { openSuggestions } from '../lib/review'
-import { toggle, useEntry, useStore } from '../store'
+import { SIDES } from '../lib/sides'
+import { toggle, useEntry, useStore, useUnplacedSigns } from '../store'
 
 export function ReviewCard({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -39,11 +40,31 @@ function PlaceQuestion() {
   const regions = useStore((s) => s.graph?.regions)
   const select = useStore((s) => s.select)
   const dropHint = useStore((s) => s.dropPlaceHint)
+  const signs = useUnplacedSigns()
   if (!unplaced) return null
+  const { area, associated } = unplaced.parsed
+  const inArea = regions?.filter((r) => r.area === area) ?? []
   const hint = regions?.find((r) => r.id === unplaced.hint)
   return (
     <>
-      <ReviewCard title="Where does it start?">
+      {signs.length > 0 && (
+        <section
+          role="alert"
+          data-testid="unplaced-emergency"
+          className="mt-3 rounded-md border border-alert bg-alert/20 p-3 text-[13px] leading-snug"
+        >
+          <h3 className="text-[14px] font-semibold">Get emergency help now</h3>
+          {signs.map((s) => (
+            <p key={s.id} className="mt-1.5">
+              <strong className="font-medium">
+                {associated.includes(s.id) ? s.label : `Possibly: ${s.label}`}.
+              </strong>{' '}
+              {s.guidance}
+            </p>
+          ))}
+        </section>
+      )}
+      <ReviewCard title={inArea.length ? 'Which part of the leg?' : 'Where does it start?'}>
         {hint ? (
           <div className="mt-2.5 flex flex-wrap gap-2">
             <button type="button" className="chip chip--maybe" onClick={() => select(hint.id)}>
@@ -53,11 +74,20 @@ function PlaceQuestion() {
               Somewhere else
             </button>
           </div>
+        ) : inArea.length ? (
+          <div className="mt-2.5 flex flex-wrap gap-2">
+            {inArea.map((r) => (
+              <button key={r.id} type="button" className="chip" onClick={() => select(r.id)}>
+                {r.name}
+              </button>
+            ))}
+          </div>
         ) : (
           <p className="mt-2">Tap the body or choose from the list below.</p>
         )}
         <p className="mt-2.5 text-soft">
-          Nothing has been checked yet. If you feel seriously unwell, call emergency services now.
+          {signs.length ? 'The rest has not been checked yet.' : 'Nothing has been checked yet.'} If you feel seriously
+          unwell, call emergency services now.
         </p>
       </ReviewCard>
       {unplaced.parsed.incomplete && <NotChecked quotes={unplaced.parsed.not_covered} />}
@@ -91,6 +121,15 @@ function RegionQuestions({ regionId }: { regionId: string }) {
           label: names[id] ?? id,
           pick: () => patch({ associated: toggle(entry.associated, id) }),
         })),
+        ...(open.side
+          ? [
+              {
+                id: open.side,
+                label: `Side: ${SIDES.find((s) => s.id === open.side)?.label}`,
+                pick: () => patch({ side: open.side }),
+              },
+            ]
+          : []),
         ...(open.onset
           ? [{ id: open.onset, label: `Start: ${onsetLabel(open.onset)}`, pick: () => patch({ onset: open.onset }) }]
           : []),

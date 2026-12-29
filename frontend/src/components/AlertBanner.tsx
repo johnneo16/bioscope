@@ -1,13 +1,15 @@
 import { Phone, TriangleAlert } from 'lucide-react'
 import { useEffect, useRef } from 'react'
-import { useStore } from '../store'
+import { useStore, useUnplacedSigns } from '../store'
 
 export function AlertBanner() {
   const analysis = useStore((s) => s.analysis)
   const numbers = useStore((s) => s.graph?.emergency_numbers)
   const setBottom = useStore((s) => s.setBannerBottom)
   const box = useRef<HTMLDivElement>(null)
-  const shown = analysis?.triage.level === 'emergency'
+  const signs = useUnplacedSigns()
+  const emergency = analysis?.triage.level === 'emergency'
+  const shown = emergency || signs.length > 0
 
   // The camera frames the body below the banner, so report where it ends.
   useEffect(() => {
@@ -24,7 +26,7 @@ export function AlertBanner() {
     }
   }, [shown, setBottom])
 
-  if (!analysis || !shown) return null
+  if (!shown) return null
 
   // On phones the region sheet carries the full wording, so the body stays visible.
   return (
@@ -36,8 +38,8 @@ export function AlertBanner() {
       <div className="flex gap-3">
         <TriangleAlert className="mt-0.5 size-5 shrink-0 text-[#fca5a5]" aria-hidden />
         <div className="min-w-0">
-          <p className="font-semibold">{analysis.triage.headline}</p>
-          <p className="mt-0.5 hidden text-[13px] lg:block leading-snug text-[#fecaca]">{analysis.triage.action}</p>
+          <p className="font-semibold">{emergency ? analysis.triage.headline : 'Get emergency help now'}</p>
+          <p className="mt-0.5 hidden text-[13px] lg:block leading-snug text-[#fecaca]">{emergency ? analysis.triage.action : signs[0].guidance}</p>
           <div className="mt-2 -ml-8 flex flex-wrap gap-1 lg:ml-0 lg:gap-2">
             {numbers?.map((n) => (
               <a
