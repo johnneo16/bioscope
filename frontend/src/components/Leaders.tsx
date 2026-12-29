@@ -1,9 +1,10 @@
 import { useFrame } from '@react-three/fiber'
-import { type RefObject, useRef } from 'react'
+import { type RefObject, useMemo, useRef } from 'react'
 import { Vector3 } from 'three'
 import { insetsFor } from '../lib/layout'
 import { placeName } from '../lib/sides'
 import type { Region } from '../lib/types'
+import { useLit, useProfile } from '../profile'
 import { useEntry, useFaces, useStore } from '../store'
 
 const GAP = 22
@@ -13,10 +14,36 @@ const SIDE_MARGIN = 5
 /** With both sides drawn, only one copy is labelled. The first point is the organ, the rest are the places its pain can be felt. */
 const pointsOf = (region: Region) => [region.anchor, ...region.pathways.map((p) => p.points.at(-1)!)]
 
+/** Organs that answers in the health profile belong to. */
+function useLitRegions() {
+  const lit = useLit()
+  const regions = useStore((s) => s.graph?.regions)
+  return useMemo(
+    () => lit.flatMap(({ id, label }) => regions?.filter((r) => r.id === id).map((region) => ({ region, label })) ?? []),
+    [lit, regions],
+  )
+}
+
 /** Side labels, joined to the body by dotted lines that `LeaderDriver` places on every frame. */
 export function Leaders({ layer, color }: { layer: RefObject<HTMLDivElement | null>; color: string }) {
   const region = useFaces()[0]?.region
   const { side } = useEntry()
+  const lit = useLitRegions()
+  if (lit.length)
+    return (
+      <div key="profile" ref={layer} className="leaders text-signal">
+        <svg aria-hidden>
+          {lit.map(({ region: r }) => (
+            <polyline key={r.id} />
+          ))}
+        </svg>
+        {lit.map(({ region: r, label }) => (
+          <div key={r.id} className="leader font-medium">
+            {label}
+          </div>
+        ))}
+      </div>
+    )
   if (!region) return null
   const count = region.pathways.length
   return (
@@ -44,22 +71,27 @@ const v = new Vector3()
 
 export function LeaderDriver({ layer }: { layer: RefObject<HTMLDivElement | null> }) {
   const region = useFaces()[0]?.region
-  const sides = useRef<{ of: Region | null; left: boolean[] }>({ of: null, left: [] })
+  const lit = useLitRegions()
+  const profileOpen = useProfile((s) => s.view !== null)
+  const sides = useRef<{ of: unknown; left: boolean[] }>({ of: null, left: [] })
+  const points = useMemo(
+    () => (lit.length ? lit.map((l) => l.region.anchor) : region ? pointsOf(region) : []),
+    [lit, region],
+  )
 
   // Runs after the camera controls, so the lines never trail the body.
   useFrame(({ camera, size }) => {
     const root = layer.current
-    if (!region || !root) return
+    if (!points.length || !root) return
     const labels = root.querySelectorAll<HTMLElement>('.leader')
     const lines = root.querySelectorAll('polyline')
-    const points = pointsOf(region)
     if (labels.length !== points.length) return
 
-    const inset = insetsFor(size.width, size.height, true, useStore.getState().bannerBottom)
+    const inset = insetsFor(size.width, size.height, true, useStore.getState().bannerBottom, profileOpen)
     const x0 = inset.left || MARGIN
     const x1 = size.width - inset.right - MARGIN
     const middle = (x0 + x1) / 2
-    if (sides.current.of !== region) sides.current = { of: region, left: [] }
+    if (sides.current.of !== points) sides.current = { of: points, left: [] }
     const { left } = sides.current
 
     const items = points.map((p, i) => {
@@ -68,7 +100,7 @@ export function LeaderDriver({ layer }: { layer: RefObject<HTMLDivElement | null
       const y = ((1 - v.y) / 2) * size.height
       // A small margin stops flicker. Keep it small: a left and a right point can sit
       // close to the middle, and a label stuck on the wrong side reads as the wrong side.
-      if (i === 0) left[i] = true
+      if (i === 0 && !lit.length) left[i] = true
       else if (left[i] === undefined) left[i] = x < middle
       else if (Math.abs(x - middle) > SIDE_MARGIN) left[i] = x < middle
       return { i, x, y, h: labels[i].offsetHeight, w: labels[i].offsetWidth, top: 0 }

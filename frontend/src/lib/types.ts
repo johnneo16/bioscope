@@ -106,3 +106,66 @@ export interface ParseResponse extends Entry {
   /** AI was asked for but did not answer, so this is the keyword result. */
   ai_unavailable: boolean
 }
+
+// --------------------------------------------------------------------------
+// Health profile: mirrors backend/app/profile_models.py
+// --------------------------------------------------------------------------
+
+export type YesNo = 'yes' | 'no' | 'unsure'
+
+export interface Medicine {
+  name: string
+  dose: string
+}
+
+/** Null, or an empty list without its `no_…` mark, means "not answered". It never means "no". */
+export interface Answers {
+  birth_year: number | null
+  sex: 'female' | 'male' | 'intersex' | null
+  pregnant: YesNo | null
+  height_cm: number | null
+  weight_kg: number | null
+  conditions: string[]
+  other_conditions: string[]
+  no_conditions: boolean
+  family: string[]
+  no_family: boolean
+  medicines: Medicine[]
+  no_medicines: boolean
+  blood_thinner: YesNo | null
+  allergies: string[]
+  no_allergies: boolean
+  smoking: 'no' | 'past' | 'yes' | null
+  alcohol: 'none' | 'some' | 'most' | null
+  active_days: '0' | '1-2' | '3-4' | '5-7' | null
+  sleep: 'under_6' | '6_to_8' | 'over_8' | null
+}
+
+export interface HealthPoint {
+  id: string
+  label: string
+  group: 'about' | 'conditions' | 'family' | 'medicines' | 'allergies' | 'lifestyle'
+  /** An organ to light up, "whole" for the whole body, or null when no single place fits. */
+  body: string | null
+  since: string
+}
+
+export interface Profile {
+  name: string
+  answers: Answers
+  points: HealthPoint[]
+  step: number
+  done: boolean
+  revision: number
+}
+
+export interface ProfileCatalog {
+  conditions: { id: string; label: string; body: string | null; common: boolean }[]
+  family: { id: string; label: string }[]
+}
+
+export interface OpenedProfile {
+  token: string
+  profile: Profile
+  recovery_code: string | null
+}

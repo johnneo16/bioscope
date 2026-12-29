@@ -1,0 +1,34 @@
+{
+  "about": "Answers offered in the health profile. `body` is an organ to light up, \"whole\" for the whole body, or null when it has no single place the 3D body can show. This file makes no medical claims.",
+  "conditions": [
+    { "id": "asthma", "label": "Asthma", "body": "lungs", "common": true },
+    { "id": "high_blood_pressure", "label": "High blood pressure", "body": "whole", "common": true },
+    { "id": "diabetes", "label": "Diabetes", "body": "whole", "common": true },
+    { "id": "heart_disease", "label": "Heart disease", "body": "heart", "common": true },
+    { "id": "stroke", "label": "Stroke or mini-stroke", "body": null, "common": true },
+    { "id": "blood_clot", "label": "Blood clot", "body": null, "common": true },
+    { "id": "kidney_disease", "label": "Kidney disease", "body": "kidneys", "common": true },
+    { "id": "cancer", "label": "Cancer", "body": null, "common": true },
+    { "id": "depression_anxiety", "label": "Depression or anxiety", "body": null, "common": true },
+    { "id": "arthritis", "label": "Arthritis", "body": null, "common": false },
+    { "id": "copd", "label": "COPD", "body": "lungs", "common": false },
+    { "id": "epilepsy", "label": "Epilepsy", "body": null, "common": false },
+    { "id": "heart_failure", "label": "Heart failure", "body": "heart", "common": false },
+    { "id": "high_cholesterol", "label": "High cholesterol", "body": "whole", "common": false },
+    { "id": "irregular_heartbeat", "label": "Irregular heartbeat", "body": "heart", "common": false },
+    { "id": "liver_disease", "label": "Liver disease", "body": "liver", "common": false },
+    { "id": "osteoporosis", "label": "Osteoporosis", "body": null, "common": false },
+    { "id": "stomach_ulcer", "label": "Stomach ulcer", "body": "stomach", "common": false },
+    { "id": "thyroid", "label": "Thyroid problem", "body": null, "common": false },
+    { "id": "weak_immune_system", "label": "Weakened immune system", "body": "whole", "common": false }
+  ],
+  "family": [
+    { "id": "early_heart_disease", "label": "Heart disease before 60" },
+    { "id": "stroke", "label": "Stroke" },
+    { "id": "high_blood_pressure", "label": "High blood pressure" },
+    { "id": "diabetes", "label": "Diabetes" },
+    { "id": "blood_clot", "label": "Blood clot" },
+    { "id": "breast_ovarian_cancer", "label": "Breast or ovarian cancer" },
+    { "id": "bowel_cancer", "label": "Bowel cancer" }
+  ]
+}

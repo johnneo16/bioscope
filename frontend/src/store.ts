@@ -365,5 +365,11 @@ export function useUnplacedSigns() {
   }, [signs, parsed])
 }
 
+/** An emergency on screen, with or without a place. Nothing may cover it. */
+export function useEmergency(): boolean {
+  const signs = useUnplacedSigns()
+  return useStore((s) => s.analysis?.triage.level === 'emergency') || signs.length > 0
+}
+
 export const toggle = <T extends string | Sensation>(list: T[], item: T): T[] =>
   list.includes(item) ? list.filter((x) => x !== item) : [...list, item]

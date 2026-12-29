@@ -10,12 +10,15 @@ from fastapi.staticfiles import StaticFiles
 
 from .engine import load_graph
 from .phrase_search import enabled, get_store
+from .profile_models import load_catalog
+from .profile_routes import router as profile_router
 from .routes import router
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     load_graph()  # Fail at startup, not on the first request, if the graph is invalid.
+    load_catalog()
     if enabled():
         get_store()
     yield
@@ -27,10 +30,11 @@ app.add_middleware(
     allow_origins=os.getenv(
         "BIOSCOPE_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
     ).split(","),
-    allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type"],
+    allow_methods=["GET", "POST", "PUT"],
+    allow_headers=["Content-Type", "Authorization"],
 )
 app.include_router(router)
+app.include_router(profile_router)
 
 # After `npm run build`, this one process serves the UI and the API.
 DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"

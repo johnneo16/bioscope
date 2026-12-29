@@ -8,12 +8,14 @@ React + Vite + TypeScript + three.js UI in `frontend/`, FastAPI rules service in
 - Triage stays deterministic. All medical content lives in `backend/app/data/anatomy_graph.json`. An LLM may turn text into tags, never decide the triage level.
 - Every red-flag rule needs a `source`. Adding a symptom must never lower the triage level.
 - A failed request must never leave an old "no red flag" result on screen.
-- `frontend/src/lib/types.ts` mirrors `backend/app/models.py`. Change both together.
+- `frontend/src/lib/types.ts` mirrors `backend/app/models.py` and `profile_models.py`. Change them together.
 - A rule with `"regions": "any"` holds in every place. Its symptom must be in the top-level `anywhere` list and be an emergency alone, because the page reacts to it before a place is known.
 - Regions with `paired: true` exist on both sides. The graph describes one side and `frontend/src/lib/sides.ts` mirrors it. No text in the graph may name a side for them.
 - `test_full_body.py` lists the known gaps: serious symptoms without a rule in older places. Never add to that list.
 - Phrase search only suggests. It never applies a tag and never removes what keywords read. Never tune `phrases.json` on `evals/holdout.json`.
-- What people type is health information. Never log or save it, and send it to the AI reader only after they agree.
+- What people type is health information. Never log or save it, and send it to the AI reader only after they agree. The one exception is the health profile: answers a logged-in person chooses to save, encrypted by `profile_store.py`.
+- Health profiles: never log answers, names, passwords, codes or tokens, not even in an error. The login token stays in memory (`profile.ts`), never in browser storage or a cookie. Test with `BIOSCOPE_PROFILES` set to a temporary folder, never on the real one.
+- A missing profile answer never means "no", and a profile never makes a result calmer. Nothing may cover an emergency (`useEmergency`).
 - A calm result (routine, soon) stays hidden while an open question could raise it (`may_rise`, `holdReason`). "Today" and "Emergency" are never hidden.
 
 ## Conventions
@@ -32,6 +34,7 @@ React + Vite + TypeScript + three.js UI in `frontend/`, FastAPI rules service in
 
 ## Not built yet
 
+- Health profile stories 2 to 4 in `_bmad-output/epic-health-profile`: topics to raise with a doctor, the profile in results and the brief, tracking, files
 - Clinician review of the graph
 - Head, whole body, back, lower belly and arm places (stories 2 to 4 in `_bmad-output/epic-full-body`)
 - Any run of the AI reader against the real API: so far only simulated replies

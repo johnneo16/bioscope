@@ -1,6 +1,7 @@
-import { PersonStanding, RotateCcw, ScanHeart } from 'lucide-react'
+import { PersonStanding, RotateCcw, ScanHeart, UserRound } from 'lucide-react'
 import { LAYERS } from '../lib/labels'
-import { type Preset, useStore } from '../store'
+import { useProfile } from '../profile'
+import { type Preset, useEmergency, useStore } from '../store'
 
 const PRESETS: { id: Preset; label: string; short: string; Icon: typeof PersonStanding }[] = [
   { id: 'anterior', label: 'Anterior', short: 'Anterior', Icon: PersonStanding },
@@ -14,6 +15,8 @@ export function LeftDock() {
   const setPreset = useStore((s) => s.setPreset)
   const view = useStore((s) => s.view)
   const nearest = Math.round(depth)
+  const emergency = useEmergency()
+  const name = useProfile((s) => s.profile?.name)
 
   return (
     <nav
@@ -80,6 +83,17 @@ export function LeftDock() {
               </button>
             )
           })}
+          <button
+            type="button"
+            disabled={emergency}
+            aria-label={name ? `Health profile of ${name}` : 'Health profile'}
+            onClick={() => void useProfile.getState().open()}
+            className="flex min-h-9 flex-1 items-center justify-center gap-2 rounded-md px-2 text-[13px] text-soft transition-colors hover:text-ink disabled:opacity-50 lg:mt-3 lg:justify-start lg:rounded-none lg:border-t lg:border-hairline lg:pt-3"
+          >
+            <UserRound className="size-4 shrink-0" aria-hidden />
+            <span className="lg:hidden">Profile</span>
+            <span className="hidden min-w-0 truncate lg:inline">{name ?? 'Health profile'}</span>
+          </button>
         </div>
       </div>
     </nav>

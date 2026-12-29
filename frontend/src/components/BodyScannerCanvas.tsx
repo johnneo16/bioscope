@@ -22,6 +22,7 @@ import type { Pathway, Region, Vec3 } from '../lib/types'
 import { type AnatomyParts, type DotLayer, useAnatomy } from '../three/anatomy'
 import { createPathMaterial } from '../three/materials'
 import { createOrganMaterial, createPointMaterial } from '../three/pointCloud'
+import { useLit, useProfile } from '../profile'
 import { type Preset, useEntry, useFaces, useStore } from '../store'
 import { LeaderDriver, Leaders } from './Leaders'
 
@@ -56,7 +57,9 @@ function useAccent(): string {
 function useRegionPointer(id: string | undefined) {
   const hover = useStore((s) => s.hover)
   const select = useStore((s) => s.select)
-  if (!id) return {}
+  const profileOpen = useProfile((s) => s.view !== null)
+  // Behind the profile the body only shows answers. A tap must not start a symptom check.
+  if (!id || profileOpen) return {}
   // Tapping a leg, lung or kidney also answers which side it is.
   const sideOf = (e: ThreeEvent<MouseEvent>) => (e.point.x > 0 ? 'left' : 'right')
   return {
@@ -85,6 +88,7 @@ function Organ({
   layer: { current: Record<keyof typeof DEPTH_CURVES, number> }
 }) {
   const known = useStore((s) => s.graph?.regions.some((r) => r.id === id) ?? false)
+  const lit = useLit().some((place) => place.id === id)
   const accent = useAccent()
   const pointer = useRegionPointer(known ? id : undefined)
   const material = useMemo(createOrganMaterial, [])
@@ -94,7 +98,7 @@ function Organ({
   useFrame((_, dt) => {
     const { selectedId, hoveredId, entries, graph } = useStore.getState()
     const active = selectedId === id
-    const hovered = hoveredId === id
+    const hovered = hoveredId === id || lit
     target.set(active ? accent : hovered ? '#FFFFFF' : '#9AA3AD')
     const t = 1 - Math.exp(-dt * 9)
     const u = material.uniforms
@@ -243,6 +247,7 @@ function ReferralPath({ path, color, delay }: { path: Pathway; color: string; de
 
 function Anatomy({ parts }: { parts: AnatomyParts }) {
   const regions = useStore((s) => s.graph?.regions)
+  const profileOpen = useProfile((s) => s.view !== null)
   const faces = useFaces()
   const accent = useAccent()
 
@@ -328,7 +333,8 @@ function Anatomy({ parts }: { parts: AnatomyParts }) {
         />
       ))}
 
-      {regions?.flatMap((region) =>
+      {!profileOpen &&
+        regions?.flatMap((region) =>
         facesOf(region, null).map((face) => <RegionMarker key={`${region.id}/${face.side}`} face={face} />),
       )}
       {faces.flatMap(({ side, region }) =>
@@ -372,6 +378,8 @@ const PRESETS: Record<Preset, { min: Vec3; max: Vec3; from: Vec3 }> = {
   posterior: { min: [-0.36, 0, 0], max: [0.36, 1.76, 0], from: [0, 0.03, -1] },
   thorax: { min: [-0.24, 1.06, 0], max: [0.24, 1.58, 0], from: [0.12, 0.06, 1] },
 }
+/** Head to waist, for the strip above a profile screen on a phone. */
+const UPPER_BODY = { min: [-0.24, 1.04, 0], max: [0.24, 1.78, 0], from: [0, 0.03, 1] } satisfies (typeof PRESETS)[Preset]
 const REGION_VIEWS: Record<Region['view'], Vec3> = {
   anterior: [0.2, 0.08, 1],
   posterior: [0.24, 0.12, -1],
@@ -388,6 +396,7 @@ function CameraRig() {
   const side = useStore((s) => (s.selectedId ? s.entries[s.selectedId]?.side : null) ?? null)
   const bannerBottom = useStore((s) => s.bannerBottom)
   const setCapture = useStore((s) => s.setCapture)
+  const profileOpen = useProfile((s) => s.view !== null)
   const first = useRef(true)
 
   useEffect(() => {
@@ -396,7 +405,8 @@ function CameraRig() {
     const box = new Box3()
     let from: Vec3
     if (view.kind === 'preset') {
-      const p = PRESETS[view.id]
+      // A phone has only a strip for the body there, so show the organs, not the feet.
+      const p = profileOpen && size.width < DESKTOP ? UPPER_BODY : PRESETS[view.id]
       box.set(new Vector3(...p.min), new Vector3(...p.max))
       from = p.from
     } else {
@@ -412,7 +422,7 @@ function CameraRig() {
       from = !region.paired ? [x, y, z] : [faces.length > 1 ? 0 : faces[0].side === 'left' ? x : -x, y, z]
     }
 
-    const inset = insetsFor(size.width, size.height, hasRegion, bannerBottom)
+    const inset = insetsFor(size.width, size.height, hasRegion, bannerBottom, profileOpen)
     const freeW = size.width - inset.left - inset.right
     const freeH = size.height - inset.top - inset.bottom
     const extent = box.getSize(new Vector3())
@@ -436,7 +446,7 @@ function CameraRig() {
       0,
       animate,
     )
-  }, [view, nonce, regions, side, hasRegion, bannerBottom, size.width, size.height])
+  }, [view, nonce, regions, side, hasRegion, bannerBottom, profileOpen, size.width, size.height])
 
   useEffect(() => {
     setCapture(() => {

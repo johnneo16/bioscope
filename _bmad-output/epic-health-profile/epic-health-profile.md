@@ -72,4 +72,4 @@ A person can finish onboarding in about three minutes, see which topics to raise
 
 - CLAUDE.md says never to save what people type. This epic changes that only for answers a logged-in person chooses to save. Free text stays unsaved.
 - The measurement rule agreed earlier stays: no automatic judgement of readings.
-- Open question: Does the owner approve these screens and the `cryptography` package?
+- The owner approved the redrawn screens and the `cryptography` package on 2026-12-29.
