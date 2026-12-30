@@ -263,6 +263,8 @@ class ParseRequest(Strict):
     text: str = Field(min_length=1, max_length=2000)
     # True only after the person agreed to send this text to the AI service.
     use_ai: bool = False
+    # The person does not want to wait for a model: listed words only.
+    quick: bool = False
 
 
 class ParseResponse(BaseModel):

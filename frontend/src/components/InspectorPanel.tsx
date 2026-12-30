@@ -100,6 +100,8 @@ function Progress() {
   )
 }
 
+const DOUBLE_CLICK_MS = 500
+
 function Foot({ region }: { region: Region }) {
   const step = useStore((s) => s.step)
   const steps = useStore((s) => s.steps)
@@ -107,33 +109,40 @@ function Foot({ region }: { region: Region }) {
   const status = useStore((s) => s.analysisStatus)
   const reading = useStore((s) => s.reading)
   const { next, back, startOver, setBriefOpen } = useStore.getState()
+  const last = useRef(0)
+  // Many people double-click. The second click must not answer a question nobody has seen.
+  const once = (go: () => void) => (e: { timeStamp: number }) => {
+    const again = e.timeStamp - last.current < DOUBLE_CLICK_MS
+    last.current = e.timeStamp
+    if (!again) go()
+  }
   const entry = useEntry()
   const hold = useHold()
 
   if (step === 'result')
     return (
       <footer className="panel-foot justify-between">
-        <button type="button" className="text-action" onClick={startOver}>
+        <button type="button" className="text-action" onClick={once(startOver)}>
           Start over
         </button>
         <button
           type="button"
           className="main-action inline-flex items-center gap-2"
           disabled={status !== 'ready' || reading || !!hold}
-          onClick={() => setBriefOpen(true)}
+          onClick={once(() => setBriefOpen(true))}
         >
           <ClipboardList className="size-4" aria-hidden /> Note for my doctor
         </button>
       </footer>
     )
   const needsSide = region.paired && !entry.side && (step === 'feel' || step === 'check')
-  const last = steps.indexOf(step) === steps.length - 2
+  const final = steps.indexOf(step) === steps.length - 2
   return (
     <footer className="panel-foot justify-between">
-      <button type="button" className="text-action" onClick={back}>
+      <button type="button" className="text-action" onClick={once(back)}>
         Back
       </button>
-      <button type="button" className="main-action" disabled={needsSide || reading} onClick={next}>
+      <button type="button" className="main-action" disabled={needsSide || reading} onClick={once(next)}>
         {needsSide
           ? 'Choose a side'
           : editing
@@ -142,7 +151,7 @@ function Foot({ region }: { region: Region }) {
               ? 'None of these'
               : step === 'check'
                 ? 'Yes, continue'
-                : last
+                : final
                   ? 'See what to do'
                   : 'Continue'}
       </button>
@@ -184,7 +193,7 @@ export function InspectorPanel() {
         type="button"
         onClick={() => setCollapsed((c) => !c)}
         aria-expanded={!collapsed}
-        className="flex min-h-9 w-full shrink-0 items-center justify-center gap-1.5 text-[12px] text-soft lg:hidden"
+        className="flex min-h-10 w-full shrink-0 items-center justify-center gap-1.5 text-[12px] text-soft lg:hidden"
       >
         {collapsed ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
         {collapsed ? 'Show the question' : 'See the whole body'}

@@ -6,7 +6,7 @@ import sys
 import pytest
 from fastapi.testclient import TestClient
 
-from app.apple_reader import AppleReader, Finding, Reading, get_apple_reader, merge
+from app.apple_reader import AppleReader, AppleReadError, Finding, Reading, get_apple_reader, merge
 from app.main import app
 from app.parser import KeywordParser
 
@@ -16,8 +16,8 @@ sys.stdin.readline()
 print(json.dumps({ready}), flush=True)
 for line in sys.stdin:
     text = json.loads(line)["text"]
-    if "slow" in text:
-        time.sleep(30)
+    if "late" in text:
+        time.sleep(1)
     if "crash" in text:
         sys.exit(1)
     if "refuse" in text:
@@ -66,36 +66,45 @@ def test_what_keywords_read_is_never_removed():
     assert (got.region_id, got.side, got.sensations) == (base.region_id, base.side, base.sensations)
 
 
-def test_recovers_after_a_slow_answer(tmp_path):
+async def started(tmp_path, **options):
+    r = reader(tmp_path, **options)
+    r.warm_up()
+    await r._starting
+    return r
+
+
+def test_nobody_waits_while_it_starts(tmp_path):
     async def go():
         r = reader(tmp_path)
-        await r.read("ok")  # Start it first, so that only the answer is slow.
-        r.timeout = 0.3
-        with pytest.raises(TimeoutError):
-            await r.read("slow")
-        r.timeout = 5.0
-        answer = await r.read("next")
+        with pytest.raises(AppleReadError):
+            await r.read("ok")
+        await r._starting
+        answer = await r.read("ok")
         await r.close()
         return answer
 
-    assert asyncio.run(go()).findings[0].words == "next"
+    assert asyncio.run(go()).findings[0].words == "ok"
 
 
-def test_one_that_waits_too_long_does_not_stop_the_other(tmp_path):
+def test_a_late_answer_never_belongs_to_the_next_text(tmp_path):
     async def go():
-        r = reader(tmp_path)
-        await r.read("ok")
+        r = await started(tmp_path, timeout=0.2)
         process = r._process
-        await r._busy.acquire()
-        r.timeout = 0.2
         with pytest.raises(TimeoutError):
-            await r.read("second")
-        alive = r._process is process
-        r._busy.release()
+            await r.read("late")
+        with pytest.raises(AppleReadError):  # At once, not after another wait.
+            await r.read("meanwhile")
+        await r._late
+        r._rest_until = 0.0
+        r.timeout = 5.0
+        answer = await r.read("next")
+        same = r._process is process
         await r.close()
-        return alive
+        return answer, same
 
-    assert asyncio.run(go())
+    answer, same = asyncio.run(go())
+    assert answer.findings[0].words == "next"
+    assert same, "a restart costs far more than waiting"
 
 
 @pytest.mark.parametrize("text", ["my knee, crash", "my knee, refuse"])
@@ -104,6 +113,12 @@ def test_every_failure_gives_the_keyword_result(tmp_path, caplog, text):
     app.dependency_overrides[get_apple_reader] = lambda: apple
     try:
         with TestClient(app) as client:
+
+            async def start():
+                apple.warm_up()
+                await apple._starting
+
+            client.portal.call(start)
             got = client.post("/api/parse-symptoms", json={"text": text}).json()
             assert got["ai_unavailable"] is True and got["region_id"] == "knee"
             client.portal.call(apple.close)
@@ -125,3 +140,31 @@ def test_page_does_not_promise_a_model_that_is_switched_off(tmp_path):
         assert TestClient(app).get("/api/regions").json()["device_reading"] is False
     finally:
         app.dependency_overrides.clear()
+
+
+def test_closing_leaves_no_program_behind(tmp_path):
+    async def go():
+        r = await started(tmp_path, timeout=0.1)
+        with pytest.raises(TimeoutError):
+            await r.read("late")
+        process = r._process
+        await r.close()
+        await asyncio.wait_for(process.wait(), 5)
+        return r._process
+
+    assert asyncio.run(go()) is None
+
+
+def test_quick_never_asks_the_model():
+    class Never:
+        available = True
+
+        async def read(self, text):
+            raise AssertionError("asked")
+
+    app.dependency_overrides[get_apple_reader] = lambda: Never()
+    try:
+        got = TestClient(app).post("/api/parse-symptoms", json={"text": "my knee hurts", "quick": True}).json()
+    finally:
+        app.dependency_overrides.clear()
+    assert got["region_id"] == "knee" and got["ai_unavailable"] is True

@@ -43,4 +43,7 @@ async def post_parse_symptoms(
     ai: Annotated[AIReader | None, Depends(get_ai_reader)],
     apple: Annotated[AppleReader | None, Depends(get_apple_reader)],
 ) -> ParseResponse:
+    if req.quick:
+        got = await read_symptoms(req.text, use_ai=False, ai=None)
+        return got.model_copy(update={"ai_unavailable": True})
     return await read_symptoms(req.text, use_ai=req.use_ai, ai=ai, apple=apple)

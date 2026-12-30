@@ -16,6 +16,7 @@ import json
 import logging
 import os
 import re
+import time
 from functools import lru_cache
 from pathlib import Path
 
@@ -30,9 +31,13 @@ log = logging.getLogger("bioscope.apple")
 HERE = Path(__file__).resolve().parent
 PROGRAM = HERE.parent / "apple" / "reader"
 INSTRUCTIONS = HERE / "data" / "apple_instructions.txt"
-# About 2 seconds on a free Mac, far more on a busy one. Then keywords must do.
-TIMEOUT_SECONDS = 8.0
-START_SECONDS = 60.0
+# 2 to 8 seconds on a free Mac, far more on a busy one. Then keywords must do.
+TIMEOUT_SECONDS = 12.0
+# The first answer after a start can take most of a minute.
+START_SECONDS = 120.0
+STUCK_SECONDS = 120.0
+# After a late answer nobody waits for the model for this long.
+REST_SECONDS = 60.0
 NEGATION = re.compile(r"\b(no|not|never|without|none|nor|cannot|can't|don't|doesn't|didn't|haven't|isn't|nahi|nahin)\b")
 PLAIN_PAIN, NO_TAG, NO_PLACE = "pain", "no_tag", "unclear"
 
@@ -68,6 +73,9 @@ class AppleReader:
         self._process: asyncio.subprocess.Process | None = None
         self._starting: asyncio.Task[None] | None = None
         self._busy = asyncio.Lock()
+        self._late: asyncio.Task[dict[str, object]] | None = None
+        self._rest_until = 0.0
+        self._closing = False
         # False once the Mac says that its model cannot be used.
         self.available = True
 
@@ -95,6 +103,8 @@ class AppleReader:
             self.available = answer.get("ready") is True
             if not self.available:
                 raise AppleReadError(f"not ready: {answer.get('reason')}")
+            async with asyncio.timeout(START_SECONDS):
+                await self._ask({"text": "my knee hurts"})  # Made up, only to load the model.
         except Exception as exc:
             log.warning("Apple reader did not start: %s", type(exc).__name__)
             self._stop()
@@ -106,28 +116,48 @@ class AppleReader:
 
     def warm_up(self) -> None:
         """Start in the background. Until it is ready, `read` fails at once."""
-        if self._starting is None or self._starting.done():
+        if not self._closing and (self._starting is None or self._starting.done()):
             self._starting = asyncio.create_task(self._start())
 
     async def close(self) -> None:
-        if self._starting is not None:
-            self._starting.cancel()
+        self._closing = True  # A cancelled answer must not start the program again.
+        tasks = [t for t in (self._starting, self._late) if t is not None]
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
         self._stop()
+        self._closing = False
+
+    async def _answer(self, text: str) -> dict[str, object]:
+        async with self._busy:  # One text at a time.
+            try:
+                async with asyncio.timeout(STUCK_SECONDS):
+                    return await self._ask({"text": text})
+            except BaseException:
+                # The next line would be the answer to this text, not to the next one.
+                self._stop()
+                self.warm_up()
+                raise
 
     async def read(self, text: str) -> Reading:
-        async with asyncio.timeout(self.timeout):
-            if self._process is None:
-                self.warm_up()
-            if self._starting is not None:
-                await asyncio.shield(self._starting)
-            async with self._busy:  # One text at a time; whoever waits harms nobody.
-                try:
-                    answer = await self._ask({"text": text})
-                except BaseException:
-                    # A late answer would be taken for the answer to the next text.
-                    self._stop()
-                    self.warm_up()
-                    raise
+        """Fails after `timeout`, and at once while the model is starting or known to be slow."""
+        if self._process is None:
+            self.warm_up()
+        if self._starting is not None and not self._starting.done():
+            raise AppleReadError("starting")
+        if self._late is not None and not self._late.done():
+            raise AppleReadError("still busy")
+        if time.monotonic() < self._rest_until:
+            raise AppleReadError("slow")
+        task = asyncio.create_task(self._answer(text))
+        done, _ = await asyncio.wait({task}, timeout=self.timeout)
+        if not done:
+            # Let it finish and drop the answer. A restart would cost far more time.
+            task.add_done_callback(lambda t: t.cancelled() or t.exception())
+            self._late = task
+            self._rest_until = time.monotonic() + REST_SECONDS
+            raise TimeoutError
+        answer = task.result()
         if "reading" not in answer:
             raise AppleReadError(str(answer.get("error")))
         return Reading.model_validate(answer["reading"])

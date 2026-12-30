@@ -20,5 +20,5 @@ export const analyze = (regionId: string, entry: Entry, unconfirmed: Suggested |
   request<Analysis>('/analyze', { region_id: regionId, ...entry, unconfirmed }, signal)
 
 /** `useAI` only after the person agreed to send this text to the AI service. */
-export const parseSymptoms = (text: string, useAI: boolean, signal: AbortSignal) =>
-  request<ParseResponse>('/parse-symptoms', { text, use_ai: useAI }, signal)
+export const parseSymptoms = (text: string, useAI: boolean, signal: AbortSignal, quick = false) =>
+  request<ParseResponse>('/parse-symptoms', { text, use_ai: useAI, quick }, signal)

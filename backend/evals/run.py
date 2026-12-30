@@ -114,7 +114,7 @@ async def main() -> None:
     if opt.apple:
         from app import apple_reader
 
-        apple = apple_reader.AppleReader()
+        apple = apple_reader.AppleReader(timeout=100)  # Quality first; the app itself waits less.
         apple.warm_up()
         await apple._starting
 
@@ -172,7 +172,9 @@ async def main() -> None:
     print(f"Wrong suggestions:       {sum(len(s['extra']) for _, s in rows)} in {sum(bool(s['extra']) for _, s in rows)} sentences")
     if apple:
         seconds.sort()
-        print(f"Fell back to keywords:   {failed}/{n}")
+        print(f"No answer:               {failed}/{n}")
+        late = sum(s > apple_reader.TIMEOUT_SECONDS for s in seconds)
+        print(f"Too late for the app:    {late}/{n}")
         print(f"Time:                    median {seconds[len(seconds) // 2]:.1f} s, slowest {seconds[-1]:.1f} s")
     elif opt.search:
         print(f"Slowest search:          {1000 * max(seconds):.0f} ms")

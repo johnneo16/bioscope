@@ -9,10 +9,10 @@ import { ReviewCards } from './ReviewCards'
 
 const link = 'min-h-6 text-signal underline underline-offset-[3px] hover:text-ink'
 
-/** Only listed words were compared, because the model did not answer in time. */
+/** Only listed words were compared, because the model did not answer or the person did not wait. */
 export const SlowNote = () => (
   <p className="text-[13px] leading-snug text-[#fcd34d]">
-    The full reading did not work this time, so only common words were matched. Please check that nothing is missing.
+    Only common words were matched this time. Please check that nothing is missing.
   </p>
 )
 
@@ -93,15 +93,21 @@ export function SymptomInput({ first }: { first: boolean }) {
     el.style.height = `${Math.min(Math.max(el.scrollHeight + 2, first ? 88 : 44), 180)}px`
   }, [text, first])
 
-  async function submit(e: FormEvent) {
+  function submit(e: FormEvent) {
     e.preventDefault()
-    if (!text.trim() || busy) return
+    if (!busy) void read(false)
+  }
+
+  /** `quick` skips the model, for a person who does not want to wait. */
+  async function read(quick: boolean) {
+    if (!text.trim()) return
+    request.current?.abort()
     const { setReading, applyParsed, markUnread } = useStore.getState()
     const controller = new AbortController()
     request.current = controller
     setReading(true)
     try {
-      const parsed = await parseSymptoms(text.trim(), useAI, controller.signal)
+      const parsed = await parseSymptoms(text.trim(), useAI, controller.signal, quick)
       if (controller.signal.aborted) return
       applyParsed(parsed)
       if (!first) setMore('')
@@ -153,7 +159,20 @@ export function SymptomInput({ first }: { first: boolean }) {
       </button>
 
       <div ref={feedback} aria-live="polite" className="space-y-2 text-[13px] leading-snug [&>p:first-child]:mt-2">
-        {busy ? slow && <p className="text-soft">This can take a few more seconds.</p> : <ReadNote />}
+        {busy ? (
+          slow && (
+            <div className="mt-2 flex items-center justify-between gap-3">
+              <p className="text-soft">This can take a few more seconds.</p>
+              {(onDevice || useAI) && (
+                <button type="button" className="text-action shrink-0" onClick={() => void read(true)}>
+                  Don’t wait
+                </button>
+              )}
+            </div>
+          )
+        ) : (
+          <ReadNote />
+        )}
       </div>
       <ReviewCards />
 
